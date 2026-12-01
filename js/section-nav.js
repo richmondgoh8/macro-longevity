@@ -1,102 +1,95 @@
-const shortcuts = [...document.querySelectorAll('.section-links a[href^="#"]')]
-  .map((link) => ({
-    link,
-    target: document.getElementById(link.hash.slice(1)),
-  }))
+const r = document.documentElement;
+const l = [...document.querySelectorAll('.story-rail .section-links a[href^="#"]')]
+  .map((link) => ({ link, target: document.getElementById(link.hash.slice(1)) }))
   .filter(({ target }) => target);
-const root = document.documentElement;
-let positions = [];
-let scrollPadding = 0;
-let scrollLimit = 0;
-let current;
-let frame;
-let pendingLink;
-let pendingTimer;
+const b = document.querySelector('[data-current-beat]'), t = document.querySelectorAll('[data-chapters]');
+let p = [], pad = 0, limit = 0, c, f, u, m;
 
-function setCurrent(next) {
-  if (next === current) return;
-  current?.removeAttribute("aria-current");
-  next?.setAttribute("aria-current", "location");
-  current = next;
+function orderNav(){const c=document.querySelector('.story-rail .section-links');if(!c)return;const o=[...l].sort((a,z)=>a.target.getBoundingClientRect().top-z.target.getBoundingClientRect().top);if(o.some(({link},i)=>c.children[i]!==link))c.replaceChildren(...o.map(({link})=>link))}
+
+orderNav();
+
+function set(n) {
+  if (n === c) return;
+  c?.removeAttribute('aria-current');
+  n?.setAttribute('aria-current', 'location');
+  c = n;
+  if (b && n) b.textContent = n.textContent.trim();
+  if (n) {
+    const box = n.parentElement, a = n.getBoundingClientRect(), z = box.getBoundingClientRect();
+    if (a.left < z.left || a.right > z.right) box.scrollLeft += a.left - z.left - 8;
+  }
 }
 
-function clearPending() {
-  if (!pendingLink) return;
-  pendingLink = undefined;
-  clearTimeout(pendingTimer);
-  pendingTimer = undefined;
+function clear() {
+  clearTimeout(m);
+  u = m = undefined;
 }
 
-function targetScrollY(link) {
-  const match = positions.find((entry) => entry.link === link);
-  return match
-    ? Math.min(Math.max(0, match.top - scrollPadding), scrollLimit)
-    : null;
+function dest(a) {
+  const hit = p.find((x) => x.link === a);
+  return hit ? Math.min(Math.max(0, hit.top - pad), limit) : null;
 }
 
-function updateCurrent() {
-  frame = undefined;
-  const y = window.scrollY;
-  if (pendingLink) {
-    const dest = targetScrollY(pendingLink);
-    if (dest !== null && Math.abs(y - dest) <= 4) clearPending();
+function update() {
+  f = undefined;
+  const y = scrollY, max = r.scrollHeight - r.clientHeight;
+  r.style.setProperty('--read-progress', max > 0 ? Math.min(1, Math.max(0, y / max)) : 0);
+  if (u) {
+    const to = dest(u);
+    if (to !== null && Math.abs(y - to) <= 4) clear();
     else return;
   }
-  const readingLine = y + Math.min(160, window.innerHeight / 4);
-  // Prefer the anchor when multiple sections share a row or a jump is clamped at the bottom.
-  const anchored = positions.find(
-    ({ link, top }) =>
-      link.hash === location.hash &&
-      Math.abs(y - Math.min(Math.max(0, top - scrollPadding), scrollLimit)) <=
-        4,
-  );
-  const visible =
-    scrollLimit > 0 && y >= scrollLimit - 2
-      ? positions.at(-1)
-      : positions.findLast(({ top }) => top <= readingLine);
-  setCurrent((anchored ?? visible)?.link);
+  const line = y + Math.max(160, pad + 8);
+  const hit = p.find(({ link, top }) => link.hash === location.hash && Math.abs(y - Math.min(Math.max(0, top - pad), limit)) <= 4);
+  set((hit ?? (limit > 0 && y >= limit - 2 ? p.at(-1) : p.findLast(({ top }) => top <= line)))?.link);
 }
 
-function queueUpdate() {
-  frame ??= requestAnimationFrame(updateCurrent);
+const queue = () => (f ??= requestAnimationFrame(update));
+
+function size() {
+  orderNav();
+  const y = scrollY;
+  p = l.map(({ target, link }) => ({ link, top: target.getBoundingClientRect().top + y }))
+    .sort((a, z) => a.top - z.top);
+  pad = parseFloat(getComputedStyle(r).scrollPaddingTop) || 0;
+  limit = r.scrollHeight - r.clientHeight;
+  queue();
 }
 
-function measure() {
-  const y = window.scrollY;
-  positions = shortcuts
-    .map(({ target, link }) => ({
-      link,
-      top: target.getBoundingClientRect().top + y,
-    }))
-    .sort((first, second) => first.top - second.top);
-  scrollPadding = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
-  scrollLimit = root.scrollHeight - root.clientHeight;
-  queueUpdate();
-}
-
-const layout = new ResizeObserver(measure);
-layout.observe(document.querySelector("main"));
-for (const { link, target } of shortcuts) {
-  if (!target.hasAttribute("tabindex")) target.tabIndex = -1;
-  layout.observe(target.closest("section, article") ?? target);
-  link.addEventListener("click", () => {
-    clearPending();
-    pendingLink = link;
-    setCurrent(link);
-    pendingTimer = setTimeout(() => {
-      clearPending();
-      queueUpdate();
-    }, 1500);
+if (t.length) {
+  const dialog = document.querySelector('#chapter-sheet');
+  let loading;
+  for (const trigger of t) trigger.addEventListener('click', async () => {
+    if (!dialog) return;
+    if (dialog.open) { dialog.close(); return; }
+    loading ??= import('./chapter-sheet.js?v=2').then(({ initChapterSheet }) => initChapterSheet(dialog));
+    try {
+      await loading;
+      if (!dialog.open) dialog.showModal();
+    } catch {
+      loading = undefined;
+    }
   });
 }
-const cancelPending = () => {
-  if (!pendingLink) return;
-  clearPending();
-  queueUpdate();
+
+const ro = new ResizeObserver(size);
+ro.observe(document.body);
+for (const { link, target } of l) {
+  if (!target.hasAttribute('tabindex')) target.tabIndex = -1;
+  ro.observe(target.closest('section, article') ?? target);
+  link.addEventListener('click', () => {
+    clear();
+    u = link;
+    set(link);
+    m = setTimeout(() => { clear(); queue(); }, 4000);
+  });
+}
+const cancel = () => {
+  clear();
+  queue();
 };
-window.addEventListener("scrollend", cancelPending, { passive: true });
-window.addEventListener("wheel", cancelPending, { passive: true });
-window.addEventListener("touchstart", cancelPending, { passive: true });
-window.addEventListener("resize", measure);
-window.addEventListener("scroll", queueUpdate, { passive: true });
-window.addEventListener("hashchange", queueUpdate);
+addEventListener('scrollend', cancel);
+addEventListener('resize', size);
+addEventListener('scroll', queue, { passive: true });
+addEventListener('hashchange', queue);

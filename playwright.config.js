@@ -1,5 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
+const port = process.env.PORT || "4174";
+
 export default defineConfig({
   testDir: "./tests",
   outputDir: "test-results",
@@ -14,14 +16,14 @@ export default defineConfig({
     // Use the same Chromium binary in headed and headless runs, including font metrics.
     channel: "chromium",
     launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] },
-    baseURL: "http://127.0.0.1:4173",
+    baseURL: `http://127.0.0.1:${port}`,
     serviceWorkers: "block",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },
   webServer: {
-    command: "python3 tests/static-server.py",
-    url: "http://127.0.0.1:4173",
+    command: `PORT=${port} python3 tests/static-server.py`,
+    url: `http://127.0.0.1:${port}`,
     reuseExistingServer: !process.env.CI,
   },
   projects: [

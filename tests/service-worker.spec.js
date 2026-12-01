@@ -1,15 +1,21 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import { pages } from "../scripts/site-map.mjs";
 
 const swVersion = readFileSync("sw.js", "utf8").match(
   /CACHE_PREFIX\}(v\d+)/,
 )?.[1];
 expect(swVersion).toBeTruthy();
 
+const destinations = pages.map((page) => [
+  page.route === "index.html" ? "" : page.route,
+  page.route === "index.html" ? "Control what moves healthspan" : page.title,
+]);
+
 test.use({ serviceWorkers: "allow" });
 
 for (const scope of ["/", "/macro-longevity/"]) {
-  test(`installed app serves all six destinations offline at ${scope}`, async ({
+  test(`installed app serves all 21 destinations offline at ${scope}`, async ({
     page,
     context,
   }) => {
@@ -17,142 +23,72 @@ for (const scope of ["/", "/macro-longevity/"]) {
     await page.waitForFunction(() => navigator.serviceWorker.controller);
     await expect(page.getByRole("button", { name: "Update app" })).toBeHidden();
     await context.setOffline(true);
-    const nav = page.getByRole("navigation", { name: "Primary" });
-    for (const [label, heading] of [
-      ["Food", "Weekday meals"],
-      ["Food Labels", "Read food labels"],
-      ["Health", "Screening and results"],
-      ["Supplements", "Supplements"],
-      ["Skin Care", "Skin care"],
-      ["Overview", "Live healthier for longer"],
-    ]) {
-      await nav.getByRole("link", { name: label, exact: true }).click();
+    for (const [path, heading] of destinations) {
+      await page.goto(`${scope}${path}`);
       await expect(
         page.getByRole("heading", { level: 1, name: heading }),
       ).toBeVisible();
       expect(new URL(page.url()).pathname.startsWith(scope)).toBe(true);
-      if (label === "Food") {
-        expect(
-          await page
-            .locator(".food-image")
-            .evaluate((img) => img.decode().then(() => img.naturalWidth)),
-        ).toBeGreaterThan(0);
-        const plate = page.locator(".meal-plate img");
-        await plate.scrollIntoViewIfNeeded();
-        expect(
-          await plate.evaluate((img) =>
-            img.decode().then(() => img.naturalWidth),
-          ),
-        ).toBeGreaterThan(0);
-        await page
-          .getByRole("link", { name: "Glucose and HbA1c", exact: true })
-          .click();
-        await expect(
-          page.getByRole("heading", {
-            name: "Build meals for steadier glucose",
-          }),
-        ).toBeInViewport();
-        await expect(
-          page.getByRole("link", { name: "Glucose and HbA1c", exact: true }),
-        ).toHaveAttribute("aria-current", "location");
-        await page
-          .getByRole("link", { name: "Hydration", exact: true })
-          .click();
-        await expect(
-          page.getByRole("heading", { name: "Drink water regularly" }),
-        ).toBeInViewport();
-      }
-      if (label === "Food Labels") {
-        await expect(
-          page.getByRole("heading", { name: "Spot ultra-processed foods" }),
-        ).toBeVisible();
-        const scale = page.locator(".sugar-comparison img");
-        await scale.scrollIntoViewIfNeeded();
-        expect(
-          await scale.evaluate((img) =>
-            img.decode().then(() => img.naturalWidth),
-          ),
-        ).toBeGreaterThan(0);
-      }
-      if (label === "Supplements") {
-        await expect(
-          page.getByRole("heading", { name: "Creatine monohydrate" }),
-        ).toBeVisible();
-        await page
-          .getByRole("link", { name: "Psyllium husk", exact: true })
-          .click();
-        await expect(
-          page.getByRole("heading", { name: "Psyllium husk", exact: true }),
-        ).toBeInViewport();
-      }
-      if (label === "Skin Care") {
-        await expect(
-          page.getByRole("heading", {
-            name: "Singapore cosmetic safety warnings",
-          }),
-        ).toBeVisible();
-        await page
-          .getByRole("link", { name: "What to do after suspected exposure" })
-          .click();
-        expect(new URL(page.url()).pathname).toBe(
-          `${scope}pages/food-labels.html`,
-        );
-        await expect(
-          page.getByRole("heading", {
-            name: "Suspected mercury or heavy-metal exposure",
-          }),
-        ).toBeInViewport();
-      }
-      if (label === "Health") {
-        await expect(
-          page.getByRole("button", { name: "Save results" }),
-        ).toBeEnabled();
-        expect(
-          await page
-            .locator(".report-example img")
-            .evaluate((img) => img.decode().then(() => img.naturalWidth)),
-        ).toBeGreaterThan(0);
-        await page.getByText("Open the HbA1c log", { exact: true }).click();
-        await expect(page.getByLabel("Date on the report")).toBeVisible();
-        const [download] = await Promise.all([
-          page.waitForEvent("download"),
-          page.getByRole("button", { name: "Download health results" }).click(),
-        ]);
-        expect(download.suggestedFilename()).toBe(
-          "macro-longevity-health-results.json",
-        );
-      }
     }
+
+    await page.goto(`${scope}pages/biomarkers/tracker.html`);
     await expect(
-      page.getByRole("heading", { name: "Illness prevention and recovery" }),
-    ).toBeVisible();
-    await page
-      .getByRole("link", { name: "Moderate aerobic activity each week" })
-      .click();
-    const walkingWeek = page.locator(".walking-plan img");
-    await walkingWeek.scrollIntoViewIfNeeded();
+      page.getByRole("button", { name: "Save results" }),
+    ).toBeEnabled();
     expect(
-      await walkingWeek.evaluate((img) =>
-        img.decode().then(() => img.naturalWidth),
-      ),
+      await page
+        .locator(".report-example img")
+        .evaluate((img) => img.decode().then(() => img.naturalWidth)),
     ).toBeGreaterThan(0);
-    await page
-      .getByRole("link", { name: "Sleep and insomnia guide", exact: true })
-      .click();
-    await page
-      .getByRole("link", { name: "Chamomile, glycine and taurine" })
-      .click();
+    await expect(page.getByLabel("Date on the report")).toBeVisible();
+
+    await page.goto(`${scope}pages/nutrition/meals.html`);
     await expect(
-      page.getByRole("heading", { name: "Tea and supplements for sleep" }),
-    ).toBeInViewport();
-    expect(new URL(page.url()).pathname).toBe(`${scope}pages/supplements.html`);
-    await page.goto(`${scope}pages/workout.html`);
+      page.getByRole("heading", {
+        name: "Shabu Sai and the Singapore hotpot playbook",
+      }),
+    ).toBeVisible();
+    expect(
+      await page
+        .locator(".food-image")
+        .evaluate((img) => img.decode().then(() => img.naturalWidth)),
+    ).toBeGreaterThan(0);
+
+    await page.goto(`${scope}pages/nutrition/supplements.html`);
+    const scorecard = page.locator(
+      "#cholesterol-supplements .infographic-card img",
+    );
+    await scorecard.scrollIntoViewIfNeeded();
+    expect(
+      await scorecard.evaluate((img) => img.decode().then(() => img.naturalWidth)),
+    ).toBeGreaterThan(0);
+
+    await page.goto(`${scope}pages/movement/strength.html`);
+    await expect(page.locator(".tier-grid .tier-move")).toHaveCount(5);
+
+    await page.goto(`${scope}pages/sleep/environment.html`);
+    await expect(
+      page.getByRole("heading", { name: /Night shifts/ }),
+    ).toBeVisible();
+
+    await page.goto(`${scope}pages/nutrition/labels.html`);
+    await expect(
+      page.getByRole("heading", { name: "Spot ultra-processed foods" }),
+    ).toBeVisible();
+    const scale = page.locator(".sugar-comparison img");
+    await scale.scrollIntoViewIfNeeded();
+    expect(
+      await scale.evaluate((img) => img.decode().then(() => img.naturalWidth)),
+    ).toBeGreaterThan(0);
+
+    await page.goto(`${scope}pages/protection/skin.html`);
+    await expect(
+      page.getByRole("heading", { name: "Singapore cosmetic safety warnings" }),
+    ).toBeVisible();
+
+    await page.goto(`${scope}pages/missing.html`);
     await expect(
       page.getByRole("heading", { name: "This page is unavailable offline" }),
-    ).toBeVisible();
-    await page.getByRole("link", { name: "Overview" }).click();
-    await expect(
-      page.getByRole("heading", { name: "High-impact priorities" }),
     ).toBeVisible();
   });
 }
@@ -183,6 +119,7 @@ test("Update app activates the waiting release and preserves saved results", asy
 }) => {
   const prefix = "/macro-longevity/";
   const worker = `${prefix}sw.js`;
+  const tracker = `${prefix}pages/biomarkers/tracker.html`;
   await page.goto(`${prefix}offline.html`);
   await page.evaluate(async (worker) => {
     localStorage.setItem(
@@ -197,11 +134,13 @@ test("Update app activates the waiting release and preserves saved results", asy
   await page.waitForFunction(() =>
     navigator.serviceWorker.controller?.scriptURL.endsWith("?legacy"),
   );
-  await page.goto(`${prefix}pages/finance.html`);
+  await page.goto(tracker);
   await expect(
-    page.getByRole("heading", { name: "Finance & FIRE" }),
+    page.getByRole("heading", {
+      level: 1,
+      name: "Personal Tracker & SG Screening",
+    }),
   ).toBeVisible();
-  await page.goto(`${prefix}pages/blood.html`);
   await expect
     .poll(() =>
       page.evaluate(
@@ -224,7 +163,7 @@ test("Update app activates the waiting release and preserves saved results", asy
   await page.setViewportSize(viewport);
 
   const otherTab = await context.newPage();
-  await otherTab.goto(`${prefix}pages/blood.html`);
+  await otherTab.goto(tracker);
   await expect(
     otherTab.getByRole("button", { name: "Update app" }),
   ).toBeVisible();
@@ -294,7 +233,7 @@ test("Update app activates the waiting release and preserves saved results", asy
   await expect(otherUpdate).toBeHidden();
   await expect(otherReading).toHaveValue("98");
   await context.setOffline(false);
-  for (const path of ["finance", "protocol", "avoid", "workout"]) {
+  for (const path of ["workout", "finance", "protocol", "avoid"]) {
     expect((await page.goto(`${prefix}pages/${path}.html`)).status()).toBe(404);
   }
 });

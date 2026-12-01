@@ -1,3 +1,4 @@
+import os
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 
@@ -37,4 +38,4 @@ self.addEventListener('fetch', (event) => {
         super().do_GET()
 
 
-ThreadingHTTPServer(('127.0.0.1', 4173), Handler).serve_forever()
+ThreadingHTTPServer(('127.0.0.1', int(os.environ.get('PORT', '4173'))), Handler).serve_forever()

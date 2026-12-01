@@ -36,6 +36,9 @@ Thumbs.db
 __pycache__/
 *.py[cod]
 
+# Local knowledge graph
+graphify-out/
+
 # Cloudflare local state and secrets
 .wrangler/
 .dev.vars*

@@ -1,7 +1,26 @@
-const serviceWorkerPath = window.location.pathname.includes('/pages/') ? '../sw.js' : 'sw.js';
+const pagesPath = window.location.pathname.split('/pages/')[1];
+const serviceWorkerPath = pagesPath
+  ? `${'../'.repeat(pagesPath.split('/').length)}sw.js`
+  : 'sw.js';
 const updateButton = document.querySelector('[data-update-app]');
 const updateStatus = document.querySelector('[data-update-status]');
 const workers = navigator.serviceWorker;
+
+addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault();
+  window.installPrompt = event;
+});
+
+const off = document.createElement('p');
+off.className = 'offline-pill';
+off.setAttribute('data-offline-pill', '');
+off.setAttribute('role', 'status');
+off.textContent = 'Offline · saved pages still work';
+const net = () => (off.hidden = navigator.onLine);
+net();
+addEventListener('online', net);
+addEventListener('offline', net);
+document.body.append(off);
 
 if (workers && updateButton && updateStatus) {
   setupUpdates();

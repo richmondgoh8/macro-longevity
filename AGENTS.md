@@ -72,7 +72,7 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 ## 5. Project-specific architecture
 
 - Keep Macro Longevity a dependency-free, multi-page Singapore preventive-health app. Use semantic HTML, shared CSS, browser-native modules, and local assets.
-- Keep six destinations on each app page: **Overview, Food, Food Labels, Health, Supplements, Skin Care**. The Overview is a read-only prevention guide and Health owns the local results log.
+- Keep eight destinations on each app page: **Overview, Lipids & Glucose, Movement & Bones, Sleep, Daily Meals, Supplements, Food Labels, Skin Care**. The Overview is a read-only control guide plus the daily rhythm map; Lipids & Glucose owns the local results log.
 - Keep route scripts local to the pages that use them. Reuse shared design tokens and CSS. Verify clinical guidance against primary sources and keep citations close to the content. The files in `reference/` are research inputs and stay out of deployment.
 - Preserve the manifest identity, scoped service-worker installation, and root and project-path hosting. Bump the worker cache name and changed asset versions when updating the precache.
 - Preserve browser records and their original units. Use Singapore report units as defaults. Unit selection labels the entered value and never performs conversion. Lp(a) has no fixed mass-to-molar conversion.

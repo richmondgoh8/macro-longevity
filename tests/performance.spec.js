@@ -16,12 +16,14 @@ test("routes stay lean and avoid layout shift", async ({ page }, testInfo) => {
 
   const runs = [];
   for (const [url, ready] of [
-    ["/", "#priorities-title"],
-    ["/pages/stack.html", "#oats"],
-    ["/pages/food-labels.html", "#quick-title"],
-    ["/pages/supplements.html", "#options-title"],
-    ["/pages/skin-care.html", "#routine-title"],
-    ["/pages/blood.html", "#results-form button"],
+    ["/", "#pillars-title"],
+    ["/pages/biomarkers/tracker.html", "#results-form button"],
+    ["/pages/movement/strength.html", "#calisthenics"],
+    ["/pages/sleep/environment.html", "#bedroom"],
+    ["/pages/nutrition/meals.html", "#oats"],
+    ["/pages/nutrition/labels.html", "#quick-title"],
+    ["/pages/nutrition/supplements.html", "#timing-matrix"],
+    ["/pages/protection/skin.html", "#routine-title"],
   ]) {
     await page.goto(url, { waitUntil: "load" });
     await page.locator(ready).first().waitFor({ state: "visible" });
@@ -38,7 +40,10 @@ test("routes stay lean and avoid layout shift", async ({ page }, testInfo) => {
     runs.push({ url, ...metrics });
     expect(metrics.cls, url).toBeLessThanOrEqual(0.1);
     expect(metrics.bytes, url).toBeLessThan(160_000);
-    expect(metrics.scripts, url).toBeLessThan(16_000);
+    // 26 KB ceiling: the pre-paint theme bootstrap, service-worker glue,
+    // section navigation and the tracker's validation/range feedback are
+    // part of the heaviest route. The dated HbA1c log loads lazily.
+    expect(metrics.scripts, url).toBeLessThan(26_000);
   }
   await testInfo.attach("route-metrics", {
     body: JSON.stringify(runs, null, 2),

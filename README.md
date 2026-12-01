@@ -2,14 +2,14 @@
 
 A local-first preventive-health app for Singapore. It works as a static website and as an installable web app on supported devices.
 
-| Page | What you can do |
+| Pillar | Sub-pillar pages |
 | --- | --- |
-| Overview | Choose prevention habits, find urgent help, and review optional recovery practices. |
-| Food | Choose lower-GI meals and prepare, store and reheat them safely. |
-| Food Labels | Compare packaged foods, check allergens and recalls, and review packaging and contaminants. |
-| Health | Check screening and vaccinations, record core readings and dated HbA1c results, and export data. |
-| Supplements | Decide which supplements fit a specific need and check labels before buying. |
-| Skin Care | Follow a simple routine, compare products, and check cosmetic safety alerts. |
+| Overview | The five controllable pillars, the daily rhythm and synergy map, the ranked roadmap, and what experimental hype to skip. |
+| Nutrition | Daily meals and eating out, supermarket and label audits, supplements and timing. |
+| Movement | Walking and cardio fitness, home strength and calisthenics, bone density and loading. |
+| Sleep | Circadian and behavioural anchors, sleep-aid evidence, bedroom and travel/shift recovery. |
+| Biomarkers | Lipids and ApoB, glucose and HbA1c, the private tracker and Singapore screening. |
+| Protection | Illness and sick-day recovery, skin and UV, food and packaging safety. |
 
 Give each topic one home based on the decision the reader needs to make. Use a direct link from related pages, and keep urgent actions easy to reach on mobile and offline.
 
@@ -22,17 +22,21 @@ For development, use Node.js 22 or newer.
 ```sh
 npm ci
 npx playwright install chromium
+npm run sync-chrome
 make audit
 npm run test:quick
+npm run test:visual
 npm run test:ui
 npm run test:perf
 ```
+
+Navigation, sub-navigation, the chapter sheet and the pager are generated from `scripts/site-map.mjs` by `npm run sync-chrome`. Edit the site map and re-run it instead of hand-editing the marked `@chrome:` blocks; the command is idempotent.
 
 ## Data and offline use
 
 Result values stay in this browser. Health offers a health-only JSON download for core results and dated HbA1c entries, plus a full archive that may include private records from retired features such as finance. Clearing site data removes the browser’s copy.
 
-After the first successful online cache install, the six pages and results log work offline. When a new version is ready, **Update app** appears in the header. Select it to apply the update and reload the current page. If you’re upgrading from a version without the button, close all app tabs and reopen once. Each host keeps its own browser records. On mobile, use the browser’s install or Add to Home Screen action where supported.
+After the first successful online cache install, all 21 pages and the results log work offline. When a new version is ready, **Update app** appears in the header. Select it to apply the update and reload the current page. If you’re upgrading from a version without the button, close all app tabs and reopen once. Each host keeps its own browser records. On mobile, use the browser’s install or Add to Home Screen action where supported.
 
 ## Deployment
 

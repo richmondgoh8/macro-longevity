@@ -1,4 +1,4 @@
-import { A1C_HISTORY_KEY } from './data/screening.js?v=3';
+import { A1C_HISTORY_KEY } from './data/screening.js?v=4';
 
 const panel = document.querySelector('[data-history]');
 const form = panel.querySelector('form');
@@ -118,6 +118,7 @@ form.addEventListener('submit', (event) => {
       status.textContent = 'Could not save the result. Your draft is still here.';
     }
   }
+  status.textContent = 'Saving…';
   if (navigator.locks) navigator.locks.request(A1C_HISTORY_KEY, save);
   else save();
 });

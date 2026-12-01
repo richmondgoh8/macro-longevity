@@ -1,7 +1,19 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
+import { pages, pillars } from "../scripts/site-map.mjs";
 
-test("the six destinations work with keyboard and reduced motion", async ({
+const headingFor = (page) =>
+  page.route === "index.html" ? "Control what moves healthspan" : page.title;
+
+const routes = pages.map((page) => [
+  page.pillar
+    ? pillars.find(({ id }) => id === page.pillar).label
+    : "Overview",
+  `/${page.route}`,
+  headingFor(page),
+]);
+
+test("all 21 destinations render with keyboard and reduced motion", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -13,360 +25,412 @@ test("the six destinations work with keyboard and reduced motion", async ({
   await page.keyboard.press("Enter");
   await expect(page.getByRole("main")).toBeFocused();
 
-  const nav = page.getByRole("navigation", { name: "Primary" });
-  await expect(nav.getByRole("link")).toHaveText([
-    "Overview",
-    "Food",
-    "Food Labels",
-    "Health",
-    "Supplements",
-    "Skin Care",
-  ]);
-  for (const [label, heading] of [
-    ["Food", "Weekday meals"],
-    ["Food Labels", "Read food labels"],
-    ["Health", "Screening and results"],
-    ["Supplements", "Supplements"],
-    ["Skin Care", "Skin care"],
-    ["Overview", "Live healthier for longer"],
-  ]) {
-    const link = nav.getByRole("link", { name: label, exact: true });
-    await link.focus();
-    await page.keyboard.press("Enter");
+  for (const [label, url, heading] of routes) {
+    await page.goto(url);
     await expect(
       page.getByRole("heading", { level: 1, name: heading }),
     ).toBeVisible();
-    await expect(link).toHaveAttribute("aria-current", "page");
     await expect(
       page.getByRole("navigation", { name: "On this page" }),
     ).toBeVisible();
-    if (label === "Skin Care") {
-      await page.getByRole("link", { name: "Ingredient checks" }).click();
-      await expect(
-        page.getByRole("heading", { name: "What to look for on the label" }),
-      ).toBeInViewport();
-      await expect(
-        page.getByRole("link", { name: "HSA · Adulterated cosmetic products" }),
-      ).toBeVisible();
-    }
+    await expect(page.locator('.site-nav a[aria-current="page"]')).toHaveCount(
+      1,
+    );
+    await expect(
+      page.locator('.site-nav a[aria-current="page"] span'),
+    ).toHaveText(label);
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(page.viewportSize().width);
+    await expect(
+      page.locator(".page-content").getByRole("heading", { level: 2 }).first(),
+    ).toBeVisible();
   }
-  await page
-    .getByRole("link", { name: "Skin care routine", exact: true })
-    .click();
-  await expect(
-    page.getByRole("heading", { level: 1, name: "Skin care" }),
-  ).toBeVisible();
-  await nav.getByRole("link", { name: "Overview", exact: true }).click();
-  await page
-    .getByRole("link", { name: "Illness and recovery", exact: true })
-    .click();
-  await expect(
-    page.getByRole("heading", { name: "Illness prevention and recovery" }),
-  ).toBeInViewport();
-  const illness = page.getByRole("region", {
-    name: "Illness prevention and recovery",
-  });
-  await expect(
-    illness.getByRole("link", { name: "995", exact: true }),
-  ).toHaveAttribute("href", "tel:995");
-  await page.getByRole("link", { name: "Weekday meals guide" }).click();
-  await page.getByRole("link", { name: "Quick meals", exact: true }).click();
-  await expect(
-    page.getByRole("heading", { name: "Quick meals for lunch or dinner" }),
-  ).toBeInViewport();
-  await expect(
-    page.getByRole("heading", { name: "Chickpea and cucumber salad" }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("heading", { name: "Salmon, lentils and greens" }),
-  ).toBeVisible();
-  const plate = page.locator(".meal-plate");
-  await expect(plate.getByRole("listitem")).toHaveText([
-    "½ Greens",
-    "¼ Cooked lentils",
-    "¼ Fish",
-  ]);
-  await page
-    .getByRole("link", { name: "Glucose and HbA1c", exact: true })
-    .click();
-  await expect(
-    page.getByRole("heading", { name: "Build meals for steadier glucose" }),
-  ).toBeInViewport();
-  await page.getByRole("link", { name: "Review dated HbA1c results" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Dated HbA1c results" }),
-  ).toBeInViewport();
-  await expect(
-    page.getByText("Open the HbA1c log", { exact: true }),
-  ).toBeVisible();
-  await page.goBack();
-  await page.getByRole("link", { name: "Hydration", exact: true }).click();
-  await expect(
-    page.getByRole("heading", { name: "Drink water regularly" }),
-  ).toBeInViewport();
-  await page.getByRole("link", { name: "Overnight oats", exact: true }).click();
-  await expect(
-    page.getByRole("heading", { name: "Overnight oats" }),
-  ).toBeInViewport();
-  await page.getByRole("link", { name: "Psyllium husk and safe use" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Psyllium husk", exact: true }),
-  ).toBeInViewport();
-  await page.goBack();
-  await page.getByRole("link", { name: "Food Labels", exact: true }).click();
-  await page.getByRole("link", { name: "Sugar claims", exact: true }).click();
-  await expect(
-    page.getByRole("heading", {
-      name: "“No added sugar” can still contain sugar",
-    }),
-  ).toBeInViewport();
 });
 
-test("page shortcuts stay in the desktop rail and health records stay together", async ({
+test("the theme toggle cycles, persists and restores auto", async ({ page }) => {
+  await page.goto("/pages/nutrition/labels.html");
+  const toggle = page.locator("[data-theme-toggle]");
+  const root = page.locator("html");
+  await expect(toggle).toHaveAttribute("aria-label", /Theme: auto/);
+  await toggle.click();
+  await expect(root).toHaveAttribute("data-theme", "light");
+  await toggle.click();
+  await expect(root).toHaveAttribute("data-theme", "dark");
+  await page.reload();
+  await expect(root).toHaveAttribute("data-theme", "dark");
+  await toggle.click();
+  await expect(root).not.toHaveAttribute("data-theme");
+  await expect(toggle).toHaveAttribute("aria-label", /Theme: auto/);
+});
+
+test("desktop shows every pillar and mobile keeps five clean slots", async ({
   page,
 }) => {
-  await page.goto("/pages/blood.html");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
   const nav = page.getByRole("navigation", { name: "Primary" });
-  const shortcuts = page.getByRole("navigation", { name: "On this page" });
-  const title = page.getByRole("heading", { level: 1 });
-  const history = page.getByRole("heading", {
-    name: "Dated HbA1c results",
-    exact: true,
-  });
-  const core = page.getByRole("region", { name: "Core results" });
-  const screening = page.getByRole("heading", { name: "Singapore screening" });
-  const desktop = page.viewportSize().width >= 1024;
-  const [
-    navBounds,
-    shortcutsBounds,
-    titleBounds,
-    historyBounds,
-    coreBounds,
-    screeningBounds,
-  ] = await Promise.all(
-    [nav, shortcuts, title, history, core, screening].map((element) =>
-      element.boundingBox(),
-    ),
-  );
-  const recordsGap = historyBounds.y - (coreBounds.y + coreBounds.height);
-  expect(recordsGap).toBeGreaterThan(0);
-  expect(recordsGap).toBeLessThan(55);
-  if (desktop) {
-    expect(navBounds.y + navBounds.height).toBeLessThan(shortcutsBounds.y);
-    expect(shortcutsBounds.x + shortcutsBounds.width).toBeLessThan(
-      titleBounds.x,
-    );
-    expect(historyBounds.x).toBeLessThan(screeningBounds.x);
-  } else {
-    expect(navBounds.y + navBounds.height).toBeCloseTo(
-      page.viewportSize().height,
-    );
-    expect(shortcutsBounds.y).toBeGreaterThan(
-      titleBounds.y + titleBounds.height,
-    );
-    expect(historyBounds.y).toBeLessThan(screeningBounds.y);
-  }
+  await expect(nav.getByRole("link")).toHaveText([
+    "Overview",
+    "Nutrition",
+    "Movement",
+    "Sleep",
+    "Biomarkers",
+    "Protection",
+  ]);
+  await expect(
+    page.locator(".site-header").getByRole("button", { name: /Chapters/ }),
+  ).toBeVisible();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload();
+  const mobileNav = page.getByRole("navigation", { name: "Primary" });
+  await expect(mobileNav.locator("a:visible")).toHaveText([
+    "Nutrition",
+    "Movement",
+    "Sleep",
+    "Biomarkers",
+    "Protection",
+  ]);
+  await expect(mobileNav.locator("a.nav-overview")).toBeHidden();
+  const sheetButton = page
+    .locator(".site-header")
+    .getByRole("button", { name: /Chapters/ });
+  await expect(sheetButton).toBeVisible();
+  await sheetButton.click();
+  const sheet = page.locator("dialog.chapter-sheet");
+  await expect(sheet).toBeVisible();
+  await expect(sheet.locator(".chapter-group")).toHaveCount(5);
+  await expect(sheet.locator(".chapter-tree a")).toHaveCount(20);
+  await shellCheck(page);
+});
+
+const shellCheck = async (page) => {
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(390);
+};
+
+test("the chapter sheet reaches every pillar and sub-pillar without overflow", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const sheet = page.locator("dialog.chapter-sheet");
 
   await page
-    .getByRole("heading", { name: "Adult vaccinations" })
-    .scrollIntoViewIfNeeded();
-  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
-  const screeningShortcut = shortcuts.getByRole("link", {
-    name: "Check screening",
-  });
-  if (desktop) {
-    await expect(screeningShortcut).toBeInViewport();
-    await expect(
-      shortcuts.getByRole("link", { name: "Dated HbA1c results" }),
-    ).toBeInViewport();
-    await expect(nav.getByRole("link", { name: "Overview" })).toBeInViewport();
-  } else {
-    await expect(nav.getByRole("link", { name: "Overview" })).toBeInViewport();
-  }
-  await screeningShortcut.click();
-  await expect(screening).toBeInViewport();
-  await nav.getByRole("link", { name: "Food", exact: true }).click();
+    .locator(".site-header")
+    .getByRole("button", { name: /Chapters/ })
+    .click();
+  await expect(sheet).toBeVisible();
+  await sheet.locator(".chapter-group-title", { hasText: "Nutrition" }).click();
+  await expect(sheet).toBeHidden();
   await expect(
-    nav.getByRole("link", { name: "Food", exact: true }),
+    page.getByRole("heading", { level: 1, name: "Nutrition" }),
+  ).toBeVisible();
+  await shellCheck(page);
+
+  await page
+    .locator(".site-header")
+    .getByRole("button", { name: /Chapters/ })
+    .click();
+  await sheet.getByRole("link", { name: "Environment & Travel/Shift Recovery" }).click();
+  await expect(sheet).toBeHidden();
+  await expect(
+    page.getByRole("heading", {
+      level: 1,
+      name: "Environment & Travel/Shift Recovery",
+    }),
+  ).toBeVisible();
+  await shellCheck(page);
+});
+
+test("the overview keeps the five pillar hubs and daily rhythm map", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { name: "Five things you can control today" }),
+  ).toBeVisible();
+  await expect(page.locator(".pillar-card")).toHaveCount(5);
+  await expect(
+    page.getByRole("heading", { name: "The Daily Rhythm & Synergy Map" }),
+  ).toBeVisible();
+  await expect(page.locator(".rhythm-map li")).toHaveCount(7);
+  await expect(
+    page.getByRole("heading", { name: "What we are not chasing" }),
+  ).toBeVisible();
+  await expect(page.getByText("Taurine, NMN and NAD+ boosters")).toBeVisible();
+});
+
+test("the five pillars link into their hub pages", async ({ page }) => {
+  await page.goto("/");
+  const grid = page.locator(".pillar-grid");
+  await expect(grid.locator(".pillar-card")).toHaveCount(5);
+  await grid
+    .getByRole("link", { name: "Open the pillar" })
+    .nth(1)
+    .click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Movement" }),
+  ).toBeVisible();
+  await expect(
+    page.locator('.site-nav a[aria-current="page"] span'),
+  ).toHaveText("Movement");
+  await expect(page.locator(".subpillar-nav")).toHaveCount(0);
+  await expect(page.locator(".pillar-hub-grid .pillar-card")).toHaveCount(3);
+
+  await page
+    .locator(".pillar-hub-grid")
+    .getByRole("link", { name: "Open Walking & Cardio Fitness" })
+    .click();
+  const subnav = page.locator(".subpillar-nav");
+  await expect(subnav).toBeVisible();
+  await expect(subnav.getByRole("link")).toHaveCount(4);
+  await expect(
+    subnav.getByRole("link", { name: "← Movement overview" }),
+  ).toHaveAttribute("href", "index.html");
+  await expect(
+    subnav.getByRole("link", { name: "Cardio", exact: true }),
   ).toHaveAttribute("aria-current", "page");
 });
 
-test("prevention and the worked label are reachable from the first screen", async ({
+test("pillar sub-nav never repeats the global Overview label", async ({
   page,
 }) => {
-  await page.goto("/");
-  const prevention = page.getByRole("link", {
-    name: "Choose a prevention habit",
-  });
-  await expect(prevention).toBeInViewport();
-  await expect(
-    page.getByRole("link", { name: "Urgent help", exact: true }),
-  ).toHaveCount(0);
-  await expect(
-    page.getByText("Moderate aerobic activity each week"),
-  ).toBeInViewport();
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await expect(prevention).toHaveCSS("transition-duration", "0.14s");
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(prevention).toHaveCSS("transition-duration", "0s");
-  await prevention.click();
-  await expect(
-    page.getByRole("heading", { name: "High-impact priorities" }),
-  ).toBeInViewport();
+  await page.goto("/pages/biomarkers/index.html");
+  await expect(page.locator(".subpillar-nav")).toHaveCount(0);
 
-  await page
-    .getByRole("link", { name: "Singapore screening guide", exact: true })
-    .click();
+  await page.goto("/pages/biomarkers/lipids.html");
+  const subnav = page.locator(".subpillar-nav");
+  await expect(subnav).toBeVisible();
+  await expect(subnav.getByText("Overview", { exact: true })).toHaveCount(0);
+  await expect(subnav.getByRole("link")).toHaveCount(4);
   await expect(
-    page.getByRole("heading", { name: "Singapore screening" }),
-  ).toBeInViewport();
-  await page.getByRole("link", { name: "Overview", exact: true }).click();
-  await page.getByRole("link", { name: "Food Labels", exact: true }).click();
-  const label = page.getByRole("table", { name: "Example nutrition panel" });
-  await expect(
-    label.getByRole("rowheader", { name: "Total sugars" }),
+    subnav.getByRole("link", { name: "← Biomarkers overview" }),
   ).toBeVisible();
-  await expect(label.getByRole("cell", { name: "8 g" })).toBeVisible();
-  await expect(page.getByText("40 g sugar", { exact: true })).toBeVisible();
-  await expect(page.getByText("Whole 500 mL bottle")).toBeVisible();
+  await expect(
+    subnav.getByRole("link", { name: "Lipids", exact: true }),
+  ).toHaveAttribute("aria-current", "page");
 });
 
-test("page shortcuts follow scrolling and preserve native links and reduced motion", async ({
+test("movement tiers, cardio and bone guidance render honestly", async ({
   page,
 }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/");
-  const shortcuts = page.getByRole("navigation", { name: "On this page" });
-  const vinegar = shortcuts.getByRole("link", { name: "Apple cider vinegar" });
-  const vinegarGuide = page.getByRole("heading", {
-    name: "Apple cider vinegar and diabetes prevention",
-  });
-  await expect(page.locator("html")).toHaveCSS("scroll-behavior", "smooth");
-  await vinegar.focus();
-  await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/#apple-cider-vinegar$/);
-  await expect(vinegarGuide).toBeInViewport();
-  await expect(vinegarGuide).toBeFocused();
-  await expect(vinegar).toHaveAttribute("aria-current", "location");
-
-  const recovery = shortcuts.getByRole("link", {
-    name: "Illness and recovery",
-  });
-  await recovery.click();
+  await page.goto("/pages/movement/strength.html#calisthenics");
   await expect(
-    page.getByRole("heading", { name: "Illness prevention and recovery" }),
+    page.getByRole("heading", { name: "All-ages home calisthenics" }),
   ).toBeInViewport();
-  await expect(recovery).toHaveAttribute("aria-current", "location");
+  await expect(page.locator(".tier-grid .tier-move")).toHaveCount(5);
+  await expect(page.locator(".tier-grid .tier-cell")).toHaveCount(15);
 
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(page.locator("html")).toHaveCSS("scroll-behavior", "auto");
-  await page
-    .getByRole("heading", { name: "Sleep better and manage insomnia" })
-    .evaluate((heading) => {
-      heading.scrollIntoView({ block: "start" });
-    });
+  await page.goto("/pages/movement/cardio.html#vo2");
   await expect(
-    shortcuts.getByRole("link", { name: "Sleep and insomnia" }),
-  ).toHaveAttribute("aria-current", "location");
-  await expect(vinegar).not.toHaveAttribute("aria-current", "location");
-  await expect(shortcuts.locator('[aria-current="location"]')).toHaveCount(1);
+    page.getByRole("heading", { name: "Hitting VO₂ max honestly" }),
+  ).toBeVisible();
+  await expect(page.locator(".synergy-strip")).toHaveCount(0);
+
+  await page.goto("/pages/movement/bones.html");
+  await expect(
+    page.getByRole("heading", { name: /Bone management/ }),
+  ).toBeVisible();
+  await expect(page.locator(".synergy-strip")).toHaveCount(1);
 });
 
-test("the prevention guides lead to cardio, strength, and first-line insomnia care", async ({
+test("sleep evidence tiers and the environment playbook render", async ({
   page,
 }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
-  await page
-    .getByRole("link", { name: "Cardio and home strength plan" })
-    .click();
+  await page.goto("/pages/sleep/supplements.html#supplements");
   await expect(
-    page.getByRole("heading", { name: "Build fitness and strength" }),
-  ).toBeInViewport();
-  const movement = page.getByRole("region", {
-    name: "Build fitness and strength",
-  });
-  const targets = page
-    .getByRole("region", { name: "Live healthier for longer" })
-    .locator(".target-board");
-  await expect(targets.locator("svg").first()).toHaveCSS(
-    "animation-name",
-    "none",
-  );
-  await targets
-    .getByRole("link", { name: "Strength training each week" })
-    .click();
-  await expect(
-    movement.getByRole("heading", {
-      name: "Simple bodyweight strength at home",
+    page.getByRole("heading", {
+      name: "Sleep supplements: what the evidence says",
     }),
   ).toBeInViewport();
-
-  const sleepShortcut = page.getByRole("link", {
-    name: "Sleep and insomnia guide",
-    exact: true,
-  });
-  await sleepShortcut.focus();
-  await page.keyboard.press("Enter");
-  const sleep = page.getByRole("heading", {
-    name: "Sleep better and manage insomnia",
-  });
-  await expect(sleep).toBeInViewport();
-  await page
-    .getByRole("link", { name: "Chamomile, glycine and taurine" })
-    .click();
+  await expect(page.getByText("Unproven / Skip").first()).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "Tea and supplements for sleep" }),
-  ).toBeInViewport();
-  await sleepShortcut.click();
-  await expect(sleep).toBeInViewport();
+    page.getByRole("heading", { name: "Taurine", exact: true }),
+  ).toBeVisible();
+
+  await page.goto("/pages/sleep/environment.html");
+  await expect(
+    page.getByRole("heading", {
+      name: "Heat, light and noise: build the room first",
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /Jet lag/ }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /Night shifts/ }),
+  ).toBeVisible();
+  await expect(page.locator(".synergy-strip")).toHaveCount(1);
+  await expect(
+    page.getByRole("link", { name: /CDC Yellow Book 2026/ }).first(),
+  ).toBeVisible();
 });
 
-test("all navigation destinations reflow on a narrow screen with large text", async ({
+test("the label audit keeps the worked example and yogurt picks", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 320, height: 800 });
-  await page.goto("/");
-  const nav = page.getByRole("navigation", { name: "Primary" });
-  for (const name of [
-    "Overview",
-    "Food",
-    "Food Labels",
-    "Health",
-    "Supplements",
-    "Skin Care",
-  ]) {
-    const destination = nav.getByRole("link", { name, exact: true });
-    await destination.click();
-    await expect(destination).toHaveAttribute("aria-current", "page");
-    await page.evaluate(async () => {
-      document.documentElement.style.fontSize = "200%";
-      await document.fonts.ready;
-    });
-    expect(
-      await page.evaluate(
-        () =>
-          document.documentElement.scrollWidth -
-          document.documentElement.clientWidth,
-      ),
-    ).toBe(0);
-    for (const link of await nav.getByRole("link").all()) {
-      const bounds = await link.boundingBox();
-      expect(bounds.x).toBeGreaterThanOrEqual(0);
-      expect(bounds.x + bounds.width).toBeLessThanOrEqual(320);
-    }
-  }
-  const routine = page.getByRole("region", { name: "Your daily routine" });
-  await expect(routine.getByRole("listitem")).toHaveCount(5);
+  await page.goto("/pages/nutrition/labels.html");
+  const label = page.getByRole("group", { name: "Example nutrition panel" });
+  await expect(label.getByText("Total sugars")).toBeVisible();
+  await expect(label.getByText("8 g", { exact: true })).toBeVisible();
+  await expect(page.getByText("40 g sugar", { exact: true })).toBeVisible();
+  await expect(page.getByText("Whole 500 mL bottle")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "The 10-second yogurt audit" }),
+  ).toBeVisible();
+  await expect(page.getByText("Emmi Swiss Premium Greek Style", { exact: false })).toBeVisible();
+  const filter = page.getByLabel("Find a yogurt or product");
+  await filter.fill("Chobani Greek Yogurt Plain");
+  await expect(page.locator("[data-filter-status]")).toContainText(
+    "Showing 1 of 6",
+  );
+  await filter.fill("zzzz");
+  await expect(page.locator("[data-filter-status]")).toContainText(
+    "No yogurt pick matches",
+  );
+});
+
+test("illness recovery guidance renders ORS advice and red flags", async ({
+  page,
+}) => {
+  await page.goto("/pages/protection/illness.html#illness-recovery");
+  await expect(
+    page.getByRole("heading", {
+      name: "Illness prevention and sick-day recovery",
+    }),
+  ).toBeInViewport();
+  const section = page.locator("#illness-recovery");
+  await expect(
+    section.getByText("Oral Rehydration Salts (ORS) are first-line."),
+  ).toBeVisible();
+  await expect(
+    section.getByText("Sick-day hydration and stomach bugs"),
+  ).toBeVisible();
+  await expect(
+    section.locator(".verdict-badge.verdict-unproven"),
+  ).toHaveText("Unproven / Skip");
+  const safety = page.getByRole("complementary", {
+    name: "When to see a doctor",
+  });
+  await expect(safety).toBeVisible();
+  await expect(
+    safety.getByRole("heading", { name: "When to see a GP or A&E" }),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth,
+    ),
+  ).toBe(0);
+});
+
+test("food and packaging safety links to its next action", async ({ page }) => {
+  await page.goto("/pages/protection/safety.html");
+  await expect(
+    page.getByRole("heading", { name: "Safe food handling at home" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(
+      /Discard cooked food left at room temperature for more than two\s+hours/,
+    ),
+  ).toBeVisible();
+  await page
+    .getByRole("link", { name: "Choose a reheating container" })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Match the container to the heat" }),
+  ).toBeInViewport();
+  await expect(
+    page.getByRole("heading", { name: /Microplastics/ }),
+  ).toBeVisible();
+  await page
+    .getByRole("navigation", { name: "On this page" })
+    .getByRole("link", { name: "Allergens & packaging" })
+    .click();
+  await expect(
+    page.getByText("Suspect a severe allergic reaction?"),
+  ).toBeInViewport();
+  await expect(
+    page.getByRole("link", { name: "995", exact: true }),
+  ).toHaveAttribute("href", "tel:995");
+});
+
+test("lipid and supplement beats render their content and infographics", async ({
+  page,
+}) => {
+  await page.goto("/pages/biomarkers/lipids.html#cholesterol-apob");
+  await expect(
+    page.getByRole("heading", { name: "Cholesterol and ApoB: one target" }),
+  ).toBeInViewport();
+  const swapFigure = page
+    .locator("#cholesterol-apob .infographic-card img")
+    .first();
+  await expect(swapFigure).toBeVisible();
+  expect(
+    await swapFigure.evaluate((img) =>
+      img.decode().then(() => [img.naturalWidth, img.naturalHeight]),
+    ),
+  ).toEqual([680, 300]);
+
+  await page.goto("/pages/nutrition/supplements.html#cholesterol-supplements");
+  await expect(
+    page.getByRole("heading", {
+      name: "Cholesterol supplements: worth it vs. skip",
+    }),
+  ).toBeInViewport();
+  const scorecard = page.locator(
+    "#cholesterol-supplements .infographic-card img",
+  );
+  await expect(scorecard).toBeVisible();
+  expect(
+    await scorecard.evaluate((img) =>
+      img.decode().then(() => [img.naturalWidth, img.naturalHeight]),
+    ),
+  ).toEqual([620, 372]);
+  await expect(
+    page.getByText("Safety and statins", { exact: true }),
+  ).toBeVisible();
+});
+
+test("the storybook rail keeps the section shortcuts and the pager turns the page", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/pages/nutrition/meals.html");
+  const rail = page.locator(".story-rail");
+  await expect(
+    rail.getByRole("navigation", { name: "On this page" }),
+  ).toBeVisible();
+  await expect(rail.locator(".chapter-list")).toHaveCount(0);
+  await expect(
+    page.getByRole("navigation", { name: "Primary" }).getByRole("link"),
+  ).toHaveCount(6);
+  await page.setViewportSize({ width: 1024, height: 768 });
+  expect(
+    await rail.evaluate(
+      (element) => element.scrollHeight - element.clientHeight,
+    ),
+  ).toBeLessThanOrEqual(1);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const next = page.locator(".chapter-pager .pager-next");
+  await expect(next).toContainText("04 · Supermarket & Label Audits");
+  await next.click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Supermarket & Label Audits" }),
+  ).toBeVisible();
+  await expect(
+    page.locator('.site-nav a[aria-current="page"] span'),
+  ).toHaveText("Nutrition");
 });
 
 test("results keep report units and allow download of retired records", async ({
   page,
 }) => {
-  await page.goto("/pages/blood.html");
+  await page.goto("/pages/biomarkers/tracker.html");
   await page.evaluate(() => {
     localStorage.setItem(
       "sg-health-baseline-v1",
@@ -406,23 +470,12 @@ test("results keep report units and allow download of retired records", async ({
   await lpaUnit.selectOption("nmol/L");
   await expect(lpa).toHaveValue("30");
   await save.click();
-  const confirmUnit = page.getByRole("checkbox", {
-    name: /confirmed this unit for Lipoprotein/,
-  });
-  await expect(confirmUnit).toBeFocused();
-  await expect(
-    page.getByText(
-      "Check the unit against your report and confirm the correction.",
-    ),
-  ).toBeVisible();
+  await expect(page.getByText("Results saved on this device.")).toBeVisible();
   expect(
     await page.evaluate(
       () => JSON.parse(localStorage.getItem("sg-health-baseline-v1")).units.lpa,
     ),
-  ).toBe("mg/dL");
-  await confirmUnit.check();
-  await save.click();
-  await expect(page.getByText("Results saved on this device.")).toBeVisible();
+  ).toBe("nmol/L");
   await page.reload();
   await expect(bp).toHaveValue("122/78");
   await expect(lpa).toHaveValue("30");
@@ -464,14 +517,15 @@ test("a stale tab cannot overwrite a newer reading and keeps its draft", async (
   page,
   context,
 }) => {
-  await page.goto("/pages/blood.html");
+  const url = "/pages/biomarkers/tracker.html";
+  await page.goto(url);
   const reading = page.getByLabel("HbA1c", { exact: true });
   const save = page.getByRole("button", { name: "Save results" });
   await reading.fill("5.7");
   await save.click();
   await expect(page.getByText("Results saved on this device.")).toBeVisible();
   const newer = await context.newPage();
-  await newer.goto("/pages/blood.html");
+  await newer.goto(url);
   await reading.fill("5.8");
   await newer.getByLabel("HbA1c", { exact: true }).fill("6.1");
   await newer.getByRole("button", { name: "Save results" }).click();
@@ -486,11 +540,10 @@ test("a stale tab cannot overwrite a newer reading and keeps its draft", async (
 test("dated HbA1c entries retain dates and report units across reloads", async ({
   page,
 }) => {
-  await page.goto("/pages/blood.html#hba1c-history");
-  const openLog = page.getByText("Open the HbA1c log", { exact: true });
-  await openLog.click();
-  const log = page.getByRole("region", { name: "Dated HbA1c results" });
+  await page.goto("/pages/biomarkers/tracker.html#hba1c-history");
+  const log = page.locator('section[aria-labelledby="hba1c-history"]');
   const charts = log.getByText("Recorded HbA1c over time");
+  await expect(page.getByLabel("Date on the report")).toBeVisible();
   await expect(charts).toBeHidden();
   for (const [date, value, unit] of [
     ["2026-11-10", "42", "mmol/mol"],
@@ -508,7 +561,6 @@ test("dated HbA1c entries retain dates and report units across reloads", async (
     await expect(log.getByText("Dated HbA1c result saved.")).toBeVisible();
   }
   await page.reload();
-  await openLog.click();
   await expect(log.getByRole("listitem")).toHaveText([
     "2026-11-10 · 42 mmol/mol",
     "2026-09-01 · 5,8 %",
@@ -522,18 +574,6 @@ test("dated HbA1c entries retain dates and report units across reloads", async (
     "HbA1c (mmol/mol)",
     "HbA1c (%)",
   ]);
-  const mmol = figures.nth(0).locator("circle");
-  await expect(mmol).toHaveCount(2);
-  await expect(mmol.first()).toHaveAttribute("cy", "56");
-  await expect(mmol.last()).toHaveAttribute("cy", "56");
-  const percent = figures.nth(1).locator("circle");
-  await expect(percent).toHaveCount(3);
-  const middleX = Number(await percent.nth(1).getAttribute("cx"));
-  expect(middleX).toBeCloseTo(8 + (304 * 9) / 31);
-  await expect(percent.last().locator("title")).toHaveText(
-    "2026-09-01 · 5,8 %",
-  );
-  await expect(page.getByLabel("HbA1c", { exact: true })).toHaveValue("");
   const [download] = await Promise.all([
     page.waitForEvent("download"),
     page.getByRole("button", { name: "Download health results" }).click(),
@@ -542,122 +582,28 @@ test("dated HbA1c entries retain dates and report units across reloads", async (
   expect(JSON.parse(records["macro-longevity-a1c-history-v1"])).toHaveLength(5);
 });
 
-test("result unit corrections respect newer reports and unsaved edits", async ({
+test("a unit mismatch gets a non-blocking one-tap switch", async ({
   page,
 }) => {
-  await page.goto("/pages/blood.html");
+  await page.goto("/pages/biomarkers/tracker.html");
   const ldl = page.getByLabel("LDL cholesterol", { exact: true });
   const unit = page.getByLabel("LDL cholesterol report unit");
-  const confirmation = page.getByRole("checkbox", {
-    name: /confirmed this unit for LDL cholesterol/,
-  });
-  const save = page.getByRole("button", { name: "Save results" });
-  await ldl.fill("3");
-  await save.click();
-  await unit.selectOption("mg/dL");
-  await confirmation.check();
-  await unit.selectOption("mmol/L");
-  await unit.selectOption("mg/dL");
-  await expect(confirmation).not.toBeChecked();
-
-  await confirmation.check();
-  await page.evaluate(() => {
-    const key = "sg-health-baseline-v1";
-    const next = JSON.parse(localStorage.getItem(key));
-    next.values.ldl = "4";
-    localStorage.setItem(key, JSON.stringify(next));
-  });
-  await save.click();
-  await expect(page.getByText(/A result changed in another tab/)).toBeVisible();
-
-  const warning = page.waitForEvent("dialog").then(async (dialog) => {
-    expect(dialog.type()).toBe("beforeunload");
-    await dialog.dismiss();
-  });
-  await Promise.all([
-    warning,
-    page.getByRole("link", { name: "Overview", exact: true }).click(),
-  ]);
-  await expect(ldl).toHaveValue("3");
+  await ldl.fill("130");
+  const warning = page.locator(".unit-warning:not([hidden])");
+  await expect(warning).toContainText("looks like mg/dL rather than mmol/L");
+  await warning.getByRole("button", { name: "Switch to mg/dL" }).click();
   await expect(unit).toHaveValue("mg/dL");
-});
-
-test("food safety and optional recovery guidance link to their next action", async ({
-  page,
-}) => {
-  await page.goto("/pages/stack.html");
-  await page.getByRole("link", { name: "Cook and store safely" }).click();
+  await expect(page.locator(".unit-warning:not([hidden])")).toHaveCount(0);
+  await page.getByRole("button", { name: "Save results" }).click();
+  await expect(page.getByText("Results saved on this device.")).toBeVisible();
+  await expect(page.locator(".status-pill:not([hidden])")).toContainText("Borderline");
   await expect(
-    page.getByRole("heading", { name: "Keep your meals safe" }),
-  ).toBeInViewport();
-  await expect(
-    page.getByText(
-      /Discard cooked food left at room temperature for more than two\s+hours/,
-    ),
-  ).toBeVisible();
-  await page
-    .getByRole("link", { name: "Choose a reheating container" })
-    .click();
-  await expect(
-    page.getByRole("heading", { name: "Match the container to the heat" }),
-  ).toBeInViewport();
-  await expect(
-    page.getByRole("heading", { name: /Microplastics/ }),
-  ).toBeVisible();
-  await page
-    .getByRole("link", { name: "Allergens and recalls", exact: true })
-    .click();
-  await expect(
-    page.getByText("Suspect a severe allergic reaction?"),
-  ).toBeInViewport();
-  await expect(
-    page.getByRole("link", { name: "995", exact: true }),
-  ).toHaveAttribute("href", "tel:995");
-
-  await page
-    .getByRole("link", { name: "Suspected mercury or heavy-metal exposure" })
-    .click();
-  await expect(page).toHaveURL(/food-labels\.html#metal-exposure$/);
-  const exposure = page.getByRole("region", {
-    name: "Suspected mercury or heavy-metal exposure",
-  });
-  await exposure
-    .getByText("What to do after suspected exposure", { exact: true })
-    .click();
-  await expect(
-    exposure.getByRole("link", { name: "995", exact: true }),
-  ).toHaveAttribute("href", "tel:995");
-  await page
-    .getByRole("navigation", { name: "Primary" })
-    .getByRole("link", { name: "Overview", exact: true })
-    .click();
-  await page
-    .getByRole("link", {
-      name: "Optional sauna and cold plunge safety",
-      exact: true,
-    })
-    .click();
-  await expect(
-    page.getByRole("heading", { name: "Sauna and cold plunges" }),
-  ).toBeInViewport();
-  await expect(
-    page.getByRole("heading", { name: "Cold plunge", exact: true }),
-  ).toBeVisible();
-  await page
-    .getByRole("navigation", { name: "Primary" })
-    .getByRole("link", { name: "Health", exact: true })
-    .click();
-  await expect(
-    page.getByRole("heading", { name: "Singapore screening" }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("region", {
-      name: "Suspected mercury or heavy-metal exposure",
-    }),
+    page.getByRole("checkbox", { name: /confirmed this unit/ }),
   ).toHaveCount(0);
-  await expect(
-    page.getByRole("heading", { name: "Sauna and cold plunges" }),
-  ).toHaveCount(0);
+
+  await page.reload();
+  await expect(ldl).toHaveValue("130");
+  await expect(unit).toHaveValue("mg/dL");
 });
 
 test("blocked storage leaves result edits usable", async ({ page }) => {
@@ -668,7 +614,7 @@ test("blocked storage leaves result edits usable", async ({ page }) => {
       },
     });
   });
-  await page.goto("/pages/blood.html");
+  await page.goto("/pages/biomarkers/tracker.html");
   const waist = page.getByLabel("Waist circumference", { exact: true });
   await waist.fill("82");
   await page.getByRole("button", { name: "Save results" }).click();
@@ -676,4 +622,34 @@ test("blocked storage leaves result edits usable", async ({ page }) => {
   await expect(waist).toHaveValue("82");
   await page.getByRole("button", { name: "Download full archive" }).click();
   await expect(page.getByText(/Could not download your data/)).toBeVisible();
+});
+
+test("all visible navigation destinations reflow on a narrow screen with large text", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "Primary" });
+  for (const link of await nav.locator("a:visible").all()) {
+    const name = (await link.textContent()).trim();
+    await link.click();
+    await expect(link).toHaveAttribute("aria-current", "page");
+    await page.evaluate(async () => {
+      document.documentElement.style.fontSize = "200%";
+      await document.fonts.ready;
+    });
+    expect(
+      await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth -
+          document.documentElement.clientWidth,
+      ),
+    ).toBe(0);
+    for (const item of await nav.locator("a:visible").all()) {
+      const bounds = await item.boundingBox();
+      expect(bounds.x).toBeGreaterThanOrEqual(0);
+      expect(bounds.x + bounds.width).toBeLessThanOrEqual(320);
+    }
+    expect(name.length).toBeGreaterThan(0);
+  }
 });

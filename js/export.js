@@ -1,4 +1,4 @@
-import { BASELINE_KEY, A1C_HISTORY_KEY } from './data/screening.js?v=3';
+import { BASELINE_KEY, A1C_HISTORY_KEY } from './data/screening.js?v=4';
 
 const recordKeys = [
   'macro-longevity-checklist-v1', BASELINE_KEY, A1C_HISTORY_KEY, 'blueprint-marker-results-v1',
