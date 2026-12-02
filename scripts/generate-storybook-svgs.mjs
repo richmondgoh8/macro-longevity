@@ -437,7 +437,7 @@ const drains = barChart({
 
 const mortality = svg(
   680,
-  392,
+  349,
   title("Human mortality risk reductions", "Observational associations sit beside randomised causal evidence.") +
     text(8, 66, "●", 10, teal, 400) +
     text(22, 66, "Prospective cohort or meta-analysis (association)", 12, mute, 400) +
@@ -447,17 +447,16 @@ const mortality = svg(
       .map((index) => {
         const x = 220 + (340 / 5) * index;
         return (
-          rule(x, 98, x, 356) +
-          text(x, 372, `${index * 20}%`, 12, mute, 400, ` text-anchor="middle" font-family="${mono}"`)
+          rule(x, 98, x, 313) +
+          text(x, 329, `${index * 20}%`, 12, mute, 400, ` text-anchor="middle" font-family="${mono}"`)
         );
       })
       .join("") +
-    rule(220, 98, 220, 356, ink, 1.5) +
+    rule(220, 98, 220, 313, ink, 1.5) +
     [
       ["Cardiorespiratory fitness", "Elite vs. low · HR 0.20", 80, teal, "80% lower"],
       ["Systolic BP <120 vs <140", "SPRINT · HR 0.73 · RCT", 27, terra, "27% lower"],
       ["High dietary fibre intake", "Meta-analysis · HR 0.77", 23, teal, "23% lower"],
-      ["Strong social connection", "Vs. isolation · OR 1.29", 22, teal, "~22% lower"],
       ["Strength 30–60 min/wk", "Momma 2022 · cohort", 17, teal, "10–17% lower"],
       ["7–8 hours sleep per night", "Vs. ≤6h · RR 1.12", 11, teal, "~11% lower"],
     ]

@@ -1,6 +1,6 @@
 const SITE_SCOPE = new URL("./", self.location.href);
 const CACHE_PREFIX = `macro-longevity:${SITE_SCOPE.pathname}:`;
-const CACHE_NAME = `${CACHE_PREFIX}v41`;
+const CACHE_NAME = `${CACHE_PREFIX}v62-3ba066`;
 const STATIC_ASSETS = [
   "./",
   "index.html",
@@ -25,22 +25,23 @@ const STATIC_ASSETS = [
   "pages/protection/skin.html",
   "pages/protection/safety.html",
   "offline.html",
-  "css/variables.css?v=12",
-  "css/style.css?v=29",
+  "css/variables.css?v=14",
+  "css/style.css?v=35",
   "js/theme.js?v=1",
-  "js/register-sw.js?v=9",
+  "js/register-sw.js?v=10",
   "js/section-nav.js?v=10",
   "js/install-app.js?v=2",
+  "js/search.js?v=1",
+  "js/command-palette.js?v=1",
+  "js/data/search-index.json",
   "js/chapter-sheet.js?v=2",
   "js/filter-list.js?v=2",
   "js/health-dashboard.js?v=9",
   "js/data/screening.js?v=4",
   "js/export.js?v=5",
   "js/a1c-history.js?v=5",
-  "fonts/instrument-serif-400.woff2",
+  "fonts/libre-baskerville-400.woff2",
   "fonts/inter-latin.woff2",
-  "fonts/dm-serif-display-400-italic.woff2",
-  "fonts/google-sans-code-latin.woff2",
   "images/weekday-meals.webp?v=3",
   "favicon.svg",
   "manifest.json",
@@ -83,26 +84,40 @@ self.addEventListener("install", (event) => {
 });
 
 self.addEventListener("message", (event) => {
-  if (event.data?.type === "SKIP_WAITING") event.waitUntil(self.skipWaiting());
+  if (event.data?.type !== "SKIP_WAITING") return;
+  const skipped = self.skipWaiting();
+  // MessageEvent is extendable in Chrome, but never let the API shape
+  // decide whether the release activates.
+  if (typeof event.waitUntil === "function") event.waitUntil(skipped);
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
-      const keys = await caches.keys();
-      await Promise.all(
-        keys
-          .filter(
-            (key) =>
-              key !== CACHE_NAME &&
-              (key.startsWith(CACHE_PREFIX) ||
-                key.startsWith("macro-longevity-offline-")),
-          )
-          .map((key) => caches.delete(key)),
-      );
-      // Previous versions enabled navigation preload for network revalidation.
-      await self.registration.navigationPreload?.disable();
+      // Claim before cleanup: a failed cache delete must never leave this
+      // release activated but invisible to the page.
       await self.clients.claim();
+      try {
+        const keys = await caches.keys();
+        await Promise.all(
+          keys
+            .filter(
+              (key) =>
+                key !== CACHE_NAME &&
+                (key.startsWith(CACHE_PREFIX) ||
+                  key.startsWith("macro-longevity-offline-")),
+            )
+            .map((key) => caches.delete(key)),
+        );
+      } catch {
+        // Storage pressure or a locked cache should not block the update.
+      }
+      // Previous versions enabled navigation preload for network revalidation.
+      try {
+        await self.registration.navigationPreload?.disable();
+      } catch {
+        // Not every browser exposes navigation preload.
+      }
     })(),
   );
 });

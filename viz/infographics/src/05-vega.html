@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vector chart (Vega-Lite)</title>
+<style>
+/* Infographic base — neutral editorial defaults.
+   Override by injecting a project theme (any CSS defining these custom properties). */
+
+:root {
+  --paper: #f6f5f2;
+  --surface: #ffffff;
+  --ink: #16181c;
+  --ink2: #3a3f46;
+  --mute: #6a7280;
+  --hair: #d8d6d1;
+  --accent: #1f5fbf;
+  --accent-2: #b4471f;
+
+  --font-display: ui-serif, Georgia, "Times New Roman", serif;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --pad: 64px;
+  --gap: 24px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+body { font-family: var(--font-sans); font-size: 16px; line-height: 1.5; }
+
+.poster {
+  width: 100%;
+  height: 100%;
+  padding: var(--pad);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  margin: 0;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.rule { height: 1px; background: var(--hair); border: 0; margin: 0; }
+
+.num {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 0.86;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.src {
+  margin-top: auto;
+  padding-top: 18px;
+  border-top: 1px solid var(--hair);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--mute);
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--hair);
+  border-radius: 4px;
+  padding: 20px;
+}
+
+.big-num {
+  font-family: var(--font-mono);
+  font-size: 34px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.label { font-size: 12px; color: var(--mute); letter-spacing: 0.02em; }
+
+.spark { display: block; width: 100%; height: 34px; }
+
+.accent { color: var(--accent); }
+.accent-fill { fill: var(--accent); }
+
+/* Charts: no gridlines, no borders, labels direct. */
+.chart-note {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  color: var(--mute);
+}
+
+.axis-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  fill: var(--mute);
+}
+
+.value-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--ink2);
+  font-variant-numeric: tabular-nums;
+}
+
+</style>
+<link rel="stylesheet" href="../../../css/variables.css">
+<style>
+  @page { size: A4 portrait; margin: 0; }
+  .hdr { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 14px; border-bottom: 1px solid var(--hair); }
+  .title { font-size: 46px; max-width: 18ch; margin-top: 34px; }
+  .sub { font-size: 16px; color: var(--ink2); margin: 12px 0 0; max-width: 56ch; line-height: 1.55; }
+  .block { margin-top: 30px; }
+  .block-h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+  .block-h h2 { font-family: var(--font-sans); font-size: 13px; font-weight: 600; margin: 0; }
+  .block-h span { font-family: var(--font-mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
+  .chart svg { width: 100%; height: auto; display: block; }
+  .takeaways { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: auto; padding-top: 24px; border-top: 1px solid var(--hair); }
+  .takeaways .k { font-family: var(--font-mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+  .takeaways p { margin: 7px 0 0; font-size: 13px; line-height: 1.5; color: var(--ink2); max-width: 27ch; }
+  .src { margin-top: 24px; }
+</style>
+</head>
+<body>
+<main class="poster">
+
+  <div class="hdr">
+    <span class="eyebrow">Example · Vega-Lite 6</span>
+    <span class="eyebrow">Vector output</span>
+  </div>
+
+  <h1 class="title">The same chart, sharp at any zoom</h1>
+  <p class="sub">Compiled from a Vega-Lite spec to inline SVG before rendering, so chart text stays vector in the PDF instead of becoming pixels.</p>
+
+  <section class="block">
+    <div class="block-h"><h2>Adoption by team</h2><span>2021 → 2026</span></div>
+    <div class="chart"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="marks" width="670" height="425" viewBox="0 0 670 425"><g fill="none" stroke-miterlimit="4" transform="translate(5,34)"><g class="mark-group role-frame root" role="graphics-object" aria-roledescription="group mark container"><g transform="translate(0,0)"><path class="background" aria-hidden="true" d="M0,0h660v355h-660Z"/><g><g class="mark-group role-axis" aria-hidden="true"><g transform="translate(0.5,355.5)"><path class="background" aria-hidden="true" d="M0,0h0v0h0Z" pointer-events="none"/><g><g class="mark-rule role-axis-grid" pointer-events="none"><line transform="translate(198,0)" x2="0" y2="-355" stroke="rgba(17,24,21,0.10)" stroke-width="1" opacity="1"/><line transform="translate(330,0)" x2="0" y2="-355" stroke="rgba(17,24,21,0.10)" stroke-width="1" opacity="1"/><line transform="translate(462,0)" x2="0" y2="-355" stroke="rgba(17,24,21,0.10)" stroke-width="1" opacity="1"/><line transform="translate(594,0)" x2="0" y2="-355" stroke="rgba(17,24,21,0.10)" stroke-width="1" opacity="1"/></g></g><path class="foreground" aria-hidden="true" d="" pointer-events="none" display="none"/></g></g><g class="mark-group role-axis" role="graphics-symbol" aria-roledescription="axis" aria-label="X-axis titled '% of organisations' for a linear scale with values from −30 to 70"><g transform="translate(0.5,355.5)"><path class="background" aria-hidden="true" d="M0,0h0v0h0Z" pointer-events="none"/><g><g class="mark-text role-axis-label" pointer-events="none"><text text-anchor="middle" transform="translate(198,11)" font-family="Inter, sans-serif" font-size="12px" fill="#3b4742" opacity="1">0</text><text text-anchor="middle" transform="translate(330,11)" font-family="Inter, sans-serif" font-size="12px" fill="#3b4742" opacity="1">20</text><text text-anchor="middle" transform="translate(461.99999999999994,11)" font-family="Inter, sans-serif" font-size="12px" fill="#3b4742" opacity="1">40</text><text text-anchor="middle" transform="translate(594,11)" font-family="Inter, sans-serif" font-size="12px" fill="#3b4742" opacity="1">60</text></g><g class="mark-text role-axis-title" pointer-events="none"><text text-anchor="middle" transform="translate(330,29)" font-family="Inter, sans-serif" font-size="10px" font-weight="bold" fill="#6a7280" opacity="1">% of organisations</text></g></g><path class="foreground" aria-hidden="true" d="" pointer-events="none" display="none"/></g></g><g class="mark-group role-axis"><g transform="translate(0.5,0.5)"><path class="background" aria-hidden="true" d="M0,0h0v0h0Z" pointer-events="none"/><g/><path class="foreground" aria-hidden="true" d="" pointer-events="none" display="none"/></g></g><g class="mark-rule role-mark layer_0_marks" role="graphics-object" aria-roledescription="rule mark container"><line aria-label="2021: 32; team: Product; 2026: 61" role="graphics-symbol" aria-roledescription="rule mark" transform="translate(409.2,35.5)" x2="191.40000000000003" y2="0" stroke="#b3c1bb" stroke-width="2.5"/><line aria-label="2021: 32; team: Product; 2026: 61" role="graphics-symbol" aria-roledescription="rule mark" transform="translate(409.2,35.5)" x2="191.40000000000003" y2="0" stroke="#b3c1bb" stroke-width="2.5"/><line aria-label="2021: 24; team: Engineering; 2026: 49" role="graphics-symbol" aria-roledescription="rule mark" transform="translate(356.40000000000003,106.5)" x2="164.99999999999994" y2="0" stroke="#b3c1bb" stroke-width="2.5"/><line aria-label="2021: 24; team: Engineering; 2026: 49" role="graphics-symbol" aria-roledescription="rule mark" transform="translate(356.40000000000003,106.5)" x2="164.99999999999994" y2="0" stroke="#b3c1bb" stroke-width="2.5"/><line aria-label="2021: 19; team: Design; 2026: 37" role="graphics-symbol" aria-roledescription="rule mark" transform="translate(323.4,177.5)" x2="118.80000000000007" y2="0" stroke="#b3c1bb" stroke-width="2.5"/><line aria-label="2021: 19; team: Design; 2026: 37" role="graphics-symbol" aria-roledescription="rule mark" transform="translate(323.4,177.5)" x2="118.80000000000007" y2="0" stroke="#b3c1bb" stroke-width="2.5"/><line aria-label="2021: 7; team: Finance; 2026: 14" role="graphics-symbol" aria-roledescription="rule mark" transform="translate(244.2,248.5)" x2="46.19999999999999" y2="0" stroke="#b3c1bb" stroke-width="2.5"/><line aria-label="2021: 7; team: Finance; 2026: 14" role="graphics-symbol" aria-roledescription="rule mark" transform="translate(244.2,248.5)" x2="46.19999999999999" y2="0" stroke="#b3c1bb" stroke-width="2.5"/><line aria-label="2021: 4; team: Legal; 2026: 8" role="graphics-symbol" aria-roledescription="rule mark" transform="translate(224.4,319.5)" x2="26.400000000000006" y2="0" stroke="#b3c1bb" stroke-width="2.5"/><line aria-label="2021: 4; team: Legal; 2026: 8" role="graphics-symbol" aria-roledescription="rule mark" transform="translate(224.4,319.5)" x2="26.400000000000006" y2="0" stroke="#b3c1bb" stroke-width="2.5"/></g><g class="mark-symbol role-mark layer_1_marks" role="graphics-object" aria-roledescription="symbol mark container"><path aria-label="value: 32; team: Product; year: 2021" role="graphics-symbol" aria-roledescription="point" transform="translate(409.2,35.5)" d="M4.873,0A4.873,4.873,0,1,1,-4.873,0A4.873,4.873,0,1,1,4.873,0" fill="#7a8a84" stroke-width="2" opacity="0.7"/><path aria-label="value: 61; team: Product; year: 2026" role="graphics-symbol" aria-roledescription="point" transform="translate(600.6,35.5)" d="M4.873,0A4.873,4.873,0,1,1,-4.873,0A4.873,4.873,0,1,1,4.873,0" fill="#0f6b5a" stroke-width="2" opacity="0.7"/><path aria-label="value: 24; team: Engineering; year: 2021" role="graphics-symbol" aria-roledescription="point" transform="translate(356.40000000000003,106.5)" d="M4.873,0A4.873,4.873,0,1,1,-4.873,0A4.873,4.873,0,1,1,4.873,0" fill="#7a8a84" stroke-width="2" opacity="0.7"/><path aria-label="value: 49; team: Engineering; year: 2026" role="graphics-symbol" aria-roledescription="point" transform="translate(521.4,106.5)" d="M4.873,0A4.873,4.873,0,1,1,-4.873,0A4.873,4.873,0,1,1,4.873,0" fill="#0f6b5a" stroke-width="2" opacity="0.7"/><path aria-label="value: 19; team: Design; year: 2021" role="graphics-symbol" aria-roledescription="point" transform="translate(323.4,177.5)" d="M4.873,0A4.873,4.873,0,1,1,-4.873,0A4.873,4.873,0,1,1,4.873,0" fill="#7a8a84" stroke-width="2" opacity="0.7"/><path aria-label="value: 37; team: Design; year: 2026" role="graphics-symbol" aria-roledescription="point" transform="translate(442.20000000000005,177.5)" d="M4.873,0A4.873,4.873,0,1,1,-4.873,0A4.873,4.873,0,1,1,4.873,0" fill="#0f6b5a" stroke-width="2" opacity="0.7"/><path aria-label="value: 7; team: Finance; year: 2021" role="graphics-symbol" aria-roledescription="point" transform="translate(244.2,248.5)" d="M4.873,0A4.873,4.873,0,1,1,-4.873,0A4.873,4.873,0,1,1,4.873,0" fill="#7a8a84" stroke-width="2" opacity="0.7"/><path aria-label="value: 14; team: Finance; year: 2026" role="graphics-symbol" aria-roledescription="point" transform="translate(290.4,248.5)" d="M4.873,0A4.873,4.873,0,1,1,-4.873,0A4.873,4.873,0,1,1,4.873,0" fill="#0f6b5a" stroke-width="2" opacity="0.7"/><path aria-label="value: 4; team: Legal; year: 2021" role="graphics-symbol" aria-roledescription="point" transform="translate(224.4,319.5)" d="M4.873,0A4.873,4.873,0,1,1,-4.873,0A4.873,4.873,0,1,1,4.873,0" fill="#7a8a84" stroke-width="2" opacity="0.7"/><path aria-label="value: 8; team: Legal; year: 2026" role="graphics-symbol" aria-roledescription="point" transform="translate(250.8,319.5)" d="M4.873,0A4.873,4.873,0,1,1,-4.873,0A4.873,4.873,0,1,1,4.873,0" fill="#0f6b5a" stroke-width="2" opacity="0.7"/></g><g class="mark-text role-mark layer_2_marks" role="graphics-object" aria-roledescription="text mark container"><text aria-label="value: 61; team: Product" role="graphics-symbol" aria-roledescription="text mark" text-anchor="start" transform="translate(608.6,38.5)" font-family="ui-monospace, monospace" font-size="10px" fill="#0f6b5a">61</text><text aria-label="value: 49; team: Engineering" role="graphics-symbol" aria-roledescription="text mark" text-anchor="start" transform="translate(529.4,109.5)" font-family="ui-monospace, monospace" font-size="10px" fill="#0f6b5a">49</text><text aria-label="value: 37; team: Design" role="graphics-symbol" aria-roledescription="text mark" text-anchor="start" transform="translate(450.20000000000005,180.5)" font-family="ui-monospace, monospace" font-size="10px" fill="#0f6b5a">37</text><text aria-label="value: 14; team: Finance" role="graphics-symbol" aria-roledescription="text mark" text-anchor="start" transform="translate(298.4,251.5)" font-family="ui-monospace, monospace" font-size="10px" fill="#0f6b5a">14</text><text aria-label="value: 8; team: Legal" role="graphics-symbol" aria-roledescription="text mark" text-anchor="start" transform="translate(258.8,322.5)" font-family="ui-monospace, monospace" font-size="10px" fill="#0f6b5a">8</text></g><g class="mark-text role-mark layer_3_marks" role="graphics-object" aria-roledescription="text mark container"><text aria-label="value: 32; team: Product" role="graphics-symbol" aria-roledescription="text mark" text-anchor="end" transform="translate(401.2,38.5)" font-family="ui-monospace, monospace" font-size="10px" fill="#7d8f88">32</text><text aria-label="value: 24; team: Engineering" role="graphics-symbol" aria-roledescription="text mark" text-anchor="end" transform="translate(348.40000000000003,109.5)" font-family="ui-monospace, monospace" font-size="10px" fill="#7d8f88">24</text><text aria-label="value: 19; team: Design" role="graphics-symbol" aria-roledescription="text mark" text-anchor="end" transform="translate(315.4,180.5)" font-family="ui-monospace, monospace" font-size="10px" fill="#7d8f88">19</text><text aria-label="value: 7; team: Finance" role="graphics-symbol" aria-roledescription="text mark" text-anchor="end" transform="translate(236.2,251.5)" font-family="ui-monospace, monospace" font-size="10px" fill="#7d8f88">7</text><text aria-label="value: 4; team: Legal" role="graphics-symbol" aria-roledescription="text mark" text-anchor="end" transform="translate(216.4,322.5)" font-family="ui-monospace, monospace" font-size="10px" fill="#7d8f88">4</text></g><g class="mark-text role-mark layer_4_marks" role="graphics-object" aria-roledescription="text mark container"><text aria-label="team: Product" role="graphics-symbol" aria-roledescription="text mark" text-anchor="start" transform="translate(0,39.5)" font-family="Inter, sans-serif" font-size="12px" fill="#3b4742">Product</text><text aria-label="team: Product" role="graphics-symbol" aria-roledescription="text mark" text-anchor="start" transform="translate(0,39.5)" font-family="Inter, sans-serif" font-size="12px" fill="#3b4742">Product</text><text aria-label="team: Engineering" role="graphics-symbol" aria-roledescription="text mark" text-anchor="start" transform="translate(0,110.5)" font-family="Inter, sans-serif" font-size="12px" fill="#3b4742">Engineering</text><text aria-label="team: Engineering" role="graphics-symbol" aria-roledescription="text mark" text-anchor="start" transform="translate(0,110.5)" font-family="Inter, sans-serif" font-size="12px" fill="#3b4742">Engineering</text><text aria-label="team: Design" role="graphics-symbol" aria-roledescription="text mark" text-anchor="start" transform="translate(0,181.5)" font-family="Inter, sans-serif" font-size="12px" fill="#3b4742">Design</text><text aria-label="team: Design" role="graphics-symbol" aria-roledescription="text mark" text-anchor="start" transform="translate(0,181.5)" font-family="Inter, sans-serif" font-size="12px" fill="#3b4742">Design</text><text aria-label="team: Finance" role="graphics-symbol" aria-roledescription="text mark" text-anchor="start" transform="translate(0,252.5)" font-family="Inter, sans-serif" font-size="12px" fill="#3b4742">Finance</text><text aria-label="team: Finance" role="graphics-symbol" aria-roledescription="text mark" text-anchor="start" transform="translate(0,252.5)" font-family="Inter, sans-serif" font-size="12px" fill="#3b4742">Finance</text><text aria-label="team: Legal" role="graphics-symbol" aria-roledescription="text mark" text-anchor="start" transform="translate(0,323.5)" font-family="Inter, sans-serif" font-size="12px" fill="#3b4742">Legal</text><text aria-label="team: Legal" role="graphics-symbol" aria-roledescription="text mark" text-anchor="start" transform="translate(0,323.5)" font-family="Inter, sans-serif" font-size="12px" fill="#3b4742">Legal</text></g><g class="mark-group role-legend" role="graphics-symbol" aria-roledescription="legend" aria-label="Symbol legend for fill color with 2 values: 2021, 2026"><g transform="translate(0,-29)"><path class="background" aria-hidden="true" d="M0,0h106v11h-106Z" pointer-events="none"/><g><g class="mark-group role-legend-entry"><g transform="translate(0,0)"><path class="background" aria-hidden="true" d="M0,0h0v0h0Z" pointer-events="none"/><g><g class="mark-group role-scope" role="graphics-object" aria-roledescription="group mark container"><g transform="translate(0,0)"><path class="background" aria-hidden="true" d="M0,0h48v11h-48Z" pointer-events="none" opacity="1"/><g><g class="mark-symbol role-legend-symbol" pointer-events="none"><path transform="translate(6,6)" d="M5,0A5,5,0,1,1,-5,0A5,5,0,1,1,5,0" fill="#7a8a84" stroke-width="1.5" opacity="0.7"/></g><g class="mark-text role-legend-label" pointer-events="none"><text text-anchor="start" transform="translate(16,9)" font-family="Inter, sans-serif" font-size="10px" fill="#000" opacity="1">2021</text></g></g><path class="foreground" aria-hidden="true" d="" pointer-events="none" display="none"/></g><g transform="translate(58,0)"><path class="background" aria-hidden="true" d="M0,0h48v11h-48Z" pointer-events="none" opacity="1"/><g><g class="mark-symbol role-legend-symbol" pointer-events="none"><path transform="translate(6,6)" d="M5,0A5,5,0,1,1,-5,0A5,5,0,1,1,5,0" fill="#0f6b5a" stroke-width="1.5" opacity="0.7"/></g><g class="mark-text role-legend-label" pointer-events="none"><text text-anchor="start" transform="translate(16,9)" font-family="Inter, sans-serif" font-size="10px" fill="#000" opacity="1">2026</text></g></g><path class="foreground" aria-hidden="true" d="" pointer-events="none" display="none"/></g></g></g><path class="foreground" aria-hidden="true" d="" pointer-events="none" display="none"/></g></g></g><path class="foreground" aria-hidden="true" d="" pointer-events="none" display="none"/></g></g></g><path class="foreground" aria-hidden="true" d="" display="none"/></g></g></g></svg></div>
+  </section>
+
+  <section class="takeaways">
+    <div><span class="k">01 · Read the ends</span><p>Grey is 2021, accent is 2026; every value is printed at its dot.</p></div>
+    <div><span class="k">02 · Read the gap</span><p>The rule is the change. Product moved 29 points; Legal 4.</p></div>
+    <div><span class="k">03 · Why vector</span><p>SVG text stays sharp in the PDF at any zoom; a canvas chart would pixelate.</p></div>
+  </section>
+
+  <footer class="src">
+    <span>Example data for layout testing — replace before publishing.</span>
+    <span>Source · pricing survey, n=412</span>
+  </footer>
+
+</main>
+</body>
+</html>

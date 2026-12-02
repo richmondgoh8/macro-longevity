@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chart.js board</title>
+<style>
+/* Infographic base — neutral editorial defaults.
+   Override by injecting a project theme (any CSS defining these custom properties). */
+
+:root {
+  --paper: #f6f5f2;
+  --surface: #ffffff;
+  --ink: #16181c;
+  --ink2: #3a3f46;
+  --mute: #6a7280;
+  --hair: #d8d6d1;
+  --accent: #1f5fbf;
+  --accent-2: #b4471f;
+
+  --font-display: ui-serif, Georgia, "Times New Roman", serif;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --pad: 64px;
+  --gap: 24px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+body { font-family: var(--font-sans); font-size: 16px; line-height: 1.5; }
+
+.poster {
+  width: 100%;
+  height: 100%;
+  padding: var(--pad);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  margin: 0;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.rule { height: 1px; background: var(--hair); border: 0; margin: 0; }
+
+.num {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 0.86;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.src {
+  margin-top: auto;
+  padding-top: 18px;
+  border-top: 1px solid var(--hair);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--mute);
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--hair);
+  border-radius: 4px;
+  padding: 20px;
+}
+
+.big-num {
+  font-family: var(--font-mono);
+  font-size: 34px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.label { font-size: 12px; color: var(--mute); letter-spacing: 0.02em; }
+
+.spark { display: block; width: 100%; height: 34px; }
+
+.accent { color: var(--accent); }
+.accent-fill { fill: var(--accent); }
+
+/* Charts: no gridlines, no borders, labels direct. */
+.chart-note {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  color: var(--mute);
+}
+
+.axis-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  fill: var(--mute);
+}
+
+.value-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--ink2);
+  font-variant-numeric: tabular-nums;
+}
+
+</style>
+<link rel="stylesheet" href="../../../css/variables.css">
+<script src="../vendor/js/chart.umd.min.js"></script>
+<script src="../vendor/js/chartjs-plugin-datalabels.min.js"></script>
+<style>
+  @page { size: A4 portrait; margin: 0; }
+  .hdr { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 14px; border-bottom: 1px solid var(--hair); }
+  .title { font-size: 44px; max-width: 18ch; margin-top: 34px; }
+  .sub { font-size: 16px; color: var(--ink2); margin: 12px 0 0; max-width: 56ch; line-height: 1.55; }
+  .block { margin-top: 26px; }
+  .block-h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .block-h h2 { font-family: var(--font-sans); font-size: 13px; font-weight: 600; margin: 0; }
+  .block-h span { font-family: var(--font-mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
+  .canvas-wrap { position: relative; width: 100%; }
+  .src { margin-top: auto; }
+</style>
+</head>
+<body>
+<main class="poster">
+
+  <div class="hdr">
+    <span class="eyebrow">Example · Chart.js 4.6</span>
+    <span class="eyebrow">2021 — 2026</span>
+  </div>
+
+  <h1 class="title">Interactive charts, rendered to print</h1>
+  <p class="sub">Canvas charts read their colours from the project tokens at load time, so the same file works on a page and in a PDF.</p>
+
+  <section class="block">
+    <div class="block-h"><h2>Teams using the tool</h2><span>% of surveyed orgs</span></div>
+    <div class="canvas-wrap" style="height: 265px"><canvas id="bars"></canvas></div>
+  </section>
+
+  <section class="block">
+    <div class="block-h"><h2>Cost per seat, index</h2><span>2021 = 100</span></div>
+    <div class="canvas-wrap" style="height: 345px"><canvas id="line"></canvas></div>
+  </section>
+
+  <footer class="src">
+    <span>Example data for layout testing — replace before publishing.</span>
+    <span>Source · pricing survey, n=412</span>
+  </footer>
+
+</main>
+<script>
+  let built = [];
+
+  function buildCharts() {
+    built.forEach((c) => c.destroy());
+    built = [];
+
+    const css = getComputedStyle(document.documentElement);
+    const tok = (n) => css.getPropertyValue(n).trim();
+    const ink = tok("--ink");
+    const accent = tok("--accent");
+    const hair = tok("--hair");
+    const mute = tok("--mute");
+
+    Chart.defaults.font.family = tok("--font-sans") || "sans-serif";
+    Chart.defaults.font.size = 11;
+    Chart.defaults.color = tok("--ink2") || ink;
+    Chart.defaults.animation = false;
+    Chart.register(ChartDataLabels);
+
+    // category labels in a fixed left column, aligned to the page margin
+    const leftLabels = {
+      id: "leftLabels",
+      afterDatasetsDraw(chart) {
+        const { ctx } = chart;
+        const meta = chart.getDatasetMeta(0);
+        ctx.save();
+        ctx.font = `400 12px ${Chart.defaults.font.family}`;
+        ctx.fillStyle = Chart.defaults.color;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        chart.data.labels.forEach((label, i) => {
+          const el = meta.data[i];
+          if (el) ctx.fillText(label, 2, el.y);
+        });
+        ctx.restore();
+      },
+    };
+
+    const endLabels = {
+      id: "endLabels",
+      afterDatasetsDraw(chart) {
+        const { ctx } = chart;
+        ctx.save();
+        ctx.font = `500 11px ${Chart.defaults.font.family}`;
+        chart.data.datasets.forEach((ds, i) => {
+          const meta = chart.getDatasetMeta(i);
+          const last = meta.data[meta.data.length - 1];
+          const first = meta.data[0];
+          if (!last) return;
+          ctx.fillStyle = ds.borderColor;
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          const text = `${ds.data[ds.data.length - 1]} · ${ds.label}`;
+          const w = ctx.measureText(text).width;
+          ctx.fillText(text, Math.min(last.x + 8, chart.width - w - 4), last.y - 9);
+          if (i === 0 && first) ctx.fillText("100", first.x + 6, first.y - 12);
+        });
+        ctx.restore();
+      },
+    };
+
+    built.push(new Chart(document.getElementById("bars"), {
+      type: "bar",
+      plugins: [leftLabels],
+      data: {
+        labels: ["Product", "Engineering", "Design", "Finance", "Legal"],
+        datasets: [{
+          data: [61, 49, 37, 14, 8],
+          backgroundColor: [accent, accent, accent, hair, hair],
+          borderRadius: 2,
+          barThickness: 18,
+        }],
+      },
+      options: {
+        indexAxis: "y",
+        responsive: true,
+        maintainAspectRatio: false,
+        layout: { padding: { right: 30, left: 112 } },
+        plugins: {
+          legend: { display: false },
+          datalabels: { anchor: "end", align: "right", offset: 4, color: ink, font: { size: 11, weight: "500" } },
+        },
+        scales: {
+          x: { display: false, max: 72 },
+          y: { display: false },
+        },
+      },
+    }));
+
+    built.push(new Chart(document.getElementById("line"), {
+      type: "line",
+      plugins: [endLabels],
+      data: {
+        labels: ["2021", "2022", "2023", "2024", "2025", "2026"],
+        datasets: [
+          { label: "Indexed cost", data: [100, 92, 84, 74, 64, 58], borderColor: accent, borderWidth: 2, pointRadius: 0, tension: 0.25 },
+          { label: "Discount paid", data: [100, 97, 94, 90, 86, 82], borderColor: mute, borderWidth: 1.5, borderDash: [4, 4], pointRadius: 0, tension: 0.25 },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        layout: { padding: { right: 130, top: 14 } },
+        plugins: { legend: { display: false }, datalabels: { display: false } },
+        scales: {
+          x: { grid: { display: false }, border: { color: hair }, ticks: { color: mute, font: { size: 10 } } },
+          y: { display: true, suggestedMin: 50, suggestedMax: 105, border: { display: false }, grid: { color: "rgba(17,24,21,0.08)", drawTicks: false }, ticks: { display: false } },
+        },
+      },
+    }));
+  }
+
+  window.__vizInit = buildCharts;
+  buildCharts();
+</script>
+</body>
+</html>

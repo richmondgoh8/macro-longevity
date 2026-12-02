@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { pages } from "../scripts/site-map.mjs";
 
 const swVersion = readFileSync("sw.js", "utf8").match(
-  /CACHE_PREFIX\}(v\d+)/,
+  /CACHE_PREFIX\}(v\d+(?:-[0-9a-f]+)?)/,
 )?.[1];
 expect(swVersion).toBeTruthy();
 
@@ -236,4 +236,54 @@ test("Update app activates the waiting release and preserves saved results", asy
   for (const path of ["workout", "finance", "protocol", "avoid"]) {
     expect((await page.goto(`${prefix}pages/${path}.html`)).status()).toBe(404);
   }
+});
+
+test("a waiting release that ignores the update message still recovers", async ({
+  page,
+}) => {
+  const prefix = "/macro-longevity/";
+  await page.goto(prefix);
+  await page.waitForFunction(() => navigator.serviceWorker.controller);
+
+  // Queue a release with no SKIP_WAITING handler, the state that used to
+  // leave the reader staring at "Updating…" and then a dead retry button.
+  await page.evaluate(
+    (worker) => navigator.serviceWorker.register(worker),
+    `${prefix}sw.js?legacy`,
+  );
+  await expect
+    .poll(
+      () =>
+        page.evaluate(
+          async () =>
+            (await navigator.serviceWorker.getRegistration())?.waiting
+              ?.scriptURL ?? "",
+        ),
+      { timeout: 15_000 },
+    )
+    .toContain("?legacy");
+
+  const update = page.getByRole("button", { name: "Update app" });
+  await expect(update).toBeVisible();
+  await Promise.all([
+    page.waitForEvent(
+      "framenavigated",
+      (frame) => frame === page.mainFrame(),
+    ),
+    update.click(),
+  ]);
+
+  await page.waitForFunction(
+    () => navigator.serviceWorker.controller?.scriptURL.endsWith("/sw.js"),
+    null,
+    { timeout: 15_000 },
+  );
+  await expect(update).toBeHidden();
+  expect(
+    await page.evaluate(
+      async () =>
+        (await navigator.serviceWorker.getRegistration())?.waiting?.state ??
+        null,
+    ),
+  ).toBeNull();
 });

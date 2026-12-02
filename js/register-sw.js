@@ -32,6 +32,14 @@ function setupUpdates() {
   let registration;
   let lastCheck = 0;
   let activationTimeout;
+  let stuckTimeout;
+
+  function clearTimers() {
+    clearTimeout(activationTimeout);
+    clearTimeout(stuckTimeout);
+    activationTimeout = undefined;
+    stuckTimeout = undefined;
+  }
 
   function revealUpdate() {
     if (!updateButton.hidden) return;
@@ -45,9 +53,8 @@ function setupUpdates() {
     const replacing = Boolean(controller);
     controller = next;
 
-    if (activationTimeout) {
-      clearTimeout(activationTimeout);
-      activationTimeout = undefined;
+    if (activationTimeout || stuckTimeout) {
+      clearTimers();
       updateButton.disabled = false;
       updateButton.textContent = 'Update app';
       window.location.reload();
@@ -56,12 +63,19 @@ function setupUpdates() {
     }
   }
 
-  function retryUpdate() {
-    clearTimeout(activationTimeout);
-    activationTimeout = undefined;
-    updateButton.disabled = false;
-    updateButton.textContent = 'Retry update';
-    updateStatus.textContent = 'Update delayed. Select Retry update.';
+  /* A waiting release that ignores the message will never activate on its
+     own. Drop the registration so the next load installs the current
+     release instead of leaving the reader on a dead end. */
+  function forceReinstall() {
+    clearTimers();
+    updateButton.textContent = 'Reloading…';
+    const done = () => window.location.reload();
+    const reg = registration;
+    if (!reg) {
+      done();
+      return;
+    }
+    reg.unregister().then(done, done);
   }
 
   workers.addEventListener('controllerchange', controllerChanged);
@@ -74,11 +88,17 @@ function setupUpdates() {
 
     updateButton.disabled = true;
     updateButton.textContent = 'Updating…';
-    activationTimeout = setTimeout(retryUpdate, 10_000);
+    updateStatus.textContent = 'Installing the update.';
+    // Still queued after three seconds means the release never acted on the
+    // message; a slow but healthy activation clears the queue immediately.
+    stuckTimeout = setTimeout(() => {
+      if (registration?.waiting) forceReinstall();
+    }, 3_000);
+    activationTimeout = setTimeout(forceReinstall, 8_000);
     try {
       waiting.postMessage({ type: 'SKIP_WAITING' });
     } catch {
-      retryUpdate();
+      forceReinstall();
     }
   });
 

@@ -4,7 +4,7 @@ A local-first preventive-health app for Singapore. It works as a static website 
 
 | Pillar | Sub-pillar pages |
 | --- | --- |
-| Overview | The five controllable pillars, the daily rhythm and synergy map, the ranked roadmap, and what experimental hype to skip. |
+| Overview | The five controllable pillars, the daily rhythm and synergy map, the **ranked decisions** (scored on effect, certainty, cost and ease, with an evidence grade and the reason for each rank), and what experimental hype to skip. |
 | Nutrition | Daily meals and eating out, supermarket and label audits, supplements and timing. |
 | Movement | Walking and cardio fitness, home strength and calisthenics, bone density and loading. |
 | Sleep | Circadian and behavioural anchors, sleep-aid evidence, bedroom and travel/shift recovery. |
@@ -31,6 +31,10 @@ npm run test:perf
 ```
 
 Navigation, sub-navigation, the chapter sheet and the pager are generated from `scripts/site-map.mjs` by `npm run sync-chrome`. Edit the site map and re-run it instead of hand-editing the marked `@chrome:` blocks; the command is idempotent.
+
+The ranked decisions and the search index are generated too: edit `scripts/data/decisions.json` then `npm run decisions`, and run `npm run search-index` after adding or renaming a heading. `make audit` fails when either is stale, so a forgotten rebuild cannot ship.
+
+Search is available on every page: `Cmd/Ctrl+K`, `/`, or the header button. The index and the palette load on first use.
 
 ## Data and offline use
 

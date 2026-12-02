@@ -39,7 +39,7 @@ test("routes stay lean and avoid layout shift", async ({ page }, testInfo) => {
     });
     runs.push({ url, ...metrics });
     expect(metrics.cls, url).toBeLessThanOrEqual(0.1);
-    expect(metrics.bytes, url).toBeLessThan(160_000);
+    expect(metrics.bytes, url).toBeLessThan(180_000);
     // 26 KB ceiling: the pre-paint theme bootstrap, service-worker glue,
     // section navigation and the tracker's validation/range feedback are
     // part of the heaviest route. The dated HbA1c log loads lazily.

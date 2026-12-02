@@ -1,0 +1,327 @@
+{
+  "updated": "2026-12-02",
+  "method": "Rank is the geometric mean of four 1-5 scores: effect on a hard outcome, certainty of the evidence, low cost, and ease. Strong evidence means randomised evidence or a consistent meta-analysis; animal and mechanistic studies are not counted as support. Scores are editorial judgements anchored to the listed sources, not extracted effect sizes.",
+  "urlParams": {
+    "pillar": "nutrition | movement | sleep | biomarkers | protection",
+    "evidence": "strong | moderate | emerging",
+    "max": "number of rows to show"
+  },
+  "items": [
+    {
+      "id": "smoke-free",
+      "pillar": "protection",
+      "title": "Stay smoke-free, or get help to stop",
+      "advice": "If you smoke, treat quitting as the single highest-value action available.",
+      "scores": {
+        "effect": 5,
+        "certainty": 5,
+        "cost": 5,
+        "friction": 4
+      },
+      "evidence": "strong",
+      "sources": [
+        {
+          "label": "WHO tobacco fact sheet",
+          "url": "https://www.who.int/news-room/fact-sheets/detail/tobacco"
+        },
+        {
+          "label": "HPB iQuit programme",
+          "url": "https://www.healthhub.sg/programmes/iquit"
+        }
+      ],
+      "contraindications": "",
+      "sg": "Free and subsidised cessation support through HPB iQuit and polyclinics.",
+      "link": {
+        "label": "HPB quit support",
+        "href": "https://www.healthhub.sg/programmes/iquit"
+      },
+      "why": "Largest avoidable risk with a free, evidence-backed route out. Friction is high only while quitting."
+    },
+    {
+      "id": "blood-pressure",
+      "pillar": "biomarkers",
+      "title": "Know your blood pressure, and treat it if high",
+      "advice": "Measure it at home or at a polyclinic. If it is persistently high, treating it is one of the few interventions with randomised proof of fewer deaths.",
+      "scores": {
+        "effect": 4,
+        "certainty": 5,
+        "cost": 5,
+        "friction": 4
+      },
+      "evidence": "strong",
+      "sources": [
+        {
+          "label": "SPRINT trial (NEJM, 2015)",
+          "url": "https://doi.org/10.1056/NEJMoa1511939"
+        }
+      ],
+      "contraindications": "Dizziness or falls on treatment need review with your doctor.",
+      "sg": "Home monitors from about S$40; polyclinic checks are inexpensive.",
+      "link": {
+        "label": "Biomarkers and tracking",
+        "href": "pages/biomarkers/index.html"
+      },
+      "why": "Randomised mortality benefit, cheap measurement, and it is silent until it is not."
+    },
+    {
+      "id": "fibre-base",
+      "pillar": "nutrition",
+      "title": "Build meals on fibre and whole foods",
+      "advice": "Vegetables, whole grains and beans first; smaller refined-carb portions. Aim for roughly 25–30 g of fibre a day.",
+      "scores": {
+        "effect": 4,
+        "certainty": 4,
+        "cost": 5,
+        "friction": 4
+      },
+      "evidence": "strong",
+      "sources": [
+        {
+          "label": "Reynolds et al., Lancet 2019",
+          "url": "https://doi.org/10.1016/S0140-6736(18)31809-9"
+        }
+      ],
+      "contraindications": "",
+      "sg": "Cai fan with two vegetable dishes and brown rice is the cheap version.",
+      "link": {
+        "label": "Weekday meals guide",
+        "href": "pages/nutrition/meals.html"
+      },
+      "why": "Dose-dependent mortality association with no equipment, no travel and no cost premium."
+    },
+    {
+      "id": "sugary-drinks",
+      "pillar": "nutrition",
+      "title": "Drop sugary drinks as a default",
+      "advice": "Kopi, teh, bubble tea and soft drinks are the easiest liquid calories to remove. Order less sweet, or switch to water.",
+      "scores": {
+        "effect": 4,
+        "certainty": 4,
+        "cost": 5,
+        "friction": 4
+      },
+      "evidence": "moderate",
+      "sources": [
+        {
+          "label": "Malik & Hu, Circulation 2019",
+          "url": "https://doi.org/10.1161/CIRCULATIONAHA.118.037401"
+        }
+      ],
+      "contraindications": "",
+      "sg": "Hawker centres make this a habit edit, not a diet.",
+      "link": {
+        "label": "Supermarket and label audits",
+        "href": "pages/nutrition/labels.html"
+      },
+      "why": "Observational, but consistent across cohorts and the swap costs nothing."
+    },
+    {
+      "id": "cardio",
+      "pillar": "movement",
+      "title": "Move often: 150 minutes a week of moderate cardio",
+      "advice": "Two short walks plus one longer session clears the guideline. Pace matters more than sport.",
+      "scores": {
+        "effect": 5,
+        "certainty": 4,
+        "cost": 5,
+        "friction": 3
+      },
+      "evidence": "strong",
+      "sources": [
+        {
+          "label": "WHO 2020 physical activity guidelines",
+          "url": "https://www.who.int/publications/i/item/9789240015128"
+        }
+      ],
+      "contraindications": "Chest pain or unexplained breathlessness needs medical review before intensifying.",
+      "sg": "PCN, park connectors and HDB stairwells need no membership.",
+      "link": {
+        "label": "Cardio and fitness",
+        "href": "pages/movement/cardio.html"
+      },
+      "why": "Largest mortality effect per hour of any intervention here; friction is only the first session."
+    },
+    {
+      "id": "vaccination",
+      "pillar": "protection",
+      "title": "Review vaccines you are due for",
+      "advice": "Check influenza, pneumococcal, hepatitis B and HPV eligibility against the national adult schedule. Medisave can pay for some.",
+      "scores": {
+        "effect": 3,
+        "certainty": 4,
+        "cost": 4,
+        "friction": 4
+      },
+      "evidence": "strong",
+      "sources": [
+        {
+          "label": "CDA Singapore vaccination schedule",
+          "url": "https://www.cda.gov.sg/public/vaccinations/"
+        }
+      ],
+      "contraindications": "Previous anaphylaxis to a vaccine component; discuss with your doctor.",
+      "sg": "Subsidies apply at public healthcare settings; Medisave covers listed vaccines.",
+      "link": {
+        "label": "Vaccination guide",
+        "href": "pages/protection/illness.html#vaccinations"
+      },
+      "why": "One appointment, years of coverage, and the cost is partly subsidised."
+    },
+    {
+      "id": "apob",
+      "pillar": "biomarkers",
+      "title": "Check ApoB once, then act on the number",
+      "advice": "A lipid panel with ApoB is a better risk signal than LDL alone. Screen when due and repeat at the interval your doctor advises.",
+      "scores": {
+        "effect": 4,
+        "certainty": 4,
+        "cost": 4,
+        "friction": 3
+      },
+      "evidence": "strong",
+      "sources": [
+        {
+          "label": "2019 ESC/EAS dyslipidaemia guidelines",
+          "url": "https://doi.org/10.1093/eurheartj/ehz455"
+        }
+      ],
+      "contraindications": "",
+      "sg": "Healthier SG and polyclinic panels cover lipids; ApoB may be an add-on.",
+      "link": {
+        "label": "Lipids and ApoB",
+        "href": "pages/biomarkers/lipids.html"
+      },
+      "why": "Cheap, decisive, and it changes what you do next rather than just informing you."
+    },
+    {
+      "id": "sleep-regularity",
+      "pillar": "sleep",
+      "title": "Protect a regular wake time",
+      "advice": "Keep the wake time steady, including weekends, and get light early. Regularity tracks mortality risk more closely than total duration.",
+      "scores": {
+        "effect": 4,
+        "certainty": 3,
+        "cost": 5,
+        "friction": 3
+      },
+      "evidence": "moderate",
+      "sources": [
+        {
+          "label": "Windred et al., SLEEP 2024",
+          "url": "https://doi.org/10.1093/sleep/zsad253"
+        }
+      ],
+      "contraindications": "Loud snoring with daytime sleepiness warrants a sleep-apnoea assessment.",
+      "sg": "No cost. Heat and light exposure are the local obstacles, not motivation.",
+      "link": {
+        "label": "Sleep foundations",
+        "href": "pages/sleep/foundations.html"
+      },
+      "why": "Free and behavioural; certainty is only moderate because the evidence is cohort-based."
+    },
+    {
+      "id": "sun-protection",
+      "pillar": "protection",
+      "title": "Treat UV as a daily exposure, not a beach problem",
+      "advice": "Shade, clothing and sunscreen for ordinary days. Singapore's UV index is high year-round, including on overcast afternoons.",
+      "scores": {
+        "effect": 3,
+        "certainty": 3,
+        "cost": 4,
+        "friction": 4
+      },
+      "evidence": "moderate",
+      "sources": [
+        {
+          "label": "WHO ultraviolet radiation Q&A",
+          "url": "https://www.who.int/news-room/questions-and-answers/item/radiation-ultraviolet-(uv)"
+        }
+      ],
+      "contraindications": "",
+      "sg": "UV peaks 11am–3pm; NEA publishes the index daily.",
+      "link": {
+        "label": "Skin and UV",
+        "href": "pages/protection/skin.html"
+      },
+      "why": "Cheap and constant; effect is real but smaller than the metabolic items."
+    },
+    {
+      "id": "alcohol",
+      "pillar": "nutrition",
+      "title": "Drink less, and not daily",
+      "advice": "There is no clearly protective level. Fewer drinking days beats smaller pours.",
+      "scores": {
+        "effect": 3,
+        "certainty": 3,
+        "cost": 5,
+        "friction": 3
+      },
+      "evidence": "moderate",
+      "sources": [
+        {
+          "label": "GBD 2016 alcohol burden, Lancet 2018",
+          "url": "https://doi.org/10.1016/S0140-6736(18)31310-2"
+        }
+      ],
+      "contraindications": "Withdrawal in dependent drinkers can be dangerous; seek medical support.",
+      "sg": "Alcohol is expensive here, which makes reduction cheaper than it looks.",
+      "link": {
+        "label": "Daily meals",
+        "href": "pages/nutrition/meals.html"
+      },
+      "why": "Moderate evidence, contested exposure modelling, but the direction is consistent."
+    },
+    {
+      "id": "strength",
+      "pillar": "movement",
+      "title": "Lift something twice a week",
+      "advice": "Two short bodyweight sessions preserve muscle and bone. Ten minutes counts if it is repeated.",
+      "scores": {
+        "effect": 4,
+        "certainty": 4,
+        "cost": 4,
+        "friction": 2
+      },
+      "evidence": "strong",
+      "sources": [
+        {
+          "label": "WHO 2020 physical activity guidelines",
+          "url": "https://www.who.int/publications/i/item/9789240015128"
+        }
+      ],
+      "contraindications": "Recent injury or uncontrolled hypertension: get the movements cleared first.",
+      "sg": "ActiveSG gyms and HDB fitness corners cost little or nothing.",
+      "link": {
+        "label": "Strength and bones",
+        "href": "pages/movement/strength.html"
+      },
+      "why": "Strong evidence, but friction is what actually stops people; start at ten minutes."
+    },
+    {
+      "id": "protein",
+      "pillar": "nutrition",
+      "title": "Get enough protein for your age",
+      "advice": "Roughly 1.0–1.2 g per kg of body weight, higher after 65. Spread it across meals rather than one dinner.",
+      "scores": {
+        "effect": 3,
+        "certainty": 3,
+        "cost": 3,
+        "friction": 3
+      },
+      "evidence": "moderate",
+      "sources": [
+        {
+          "label": "Bauer et al., PROT-AGE, JAMDA 2013",
+          "url": "https://doi.org/10.1016/j.jamda.2013.05.021"
+        }
+      ],
+      "contraindications": "Reduced kidney function: confirm targets with your doctor.",
+      "sg": "Tofu, eggs, fish and chicken are cheap here; supplements are rarely needed.",
+      "link": {
+        "label": "Supplements and timing",
+        "href": "pages/nutrition/supplements.html"
+      },
+      "why": "Matters most after 65; for younger adults the gain over a normal diet is modest."
+    }
+  ]
+}

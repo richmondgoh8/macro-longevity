@@ -181,8 +181,7 @@ test("the five pillars link into their hub pages", async ({ page }) => {
   await expect(page.locator(".pillar-hub-grid .pillar-card")).toHaveCount(3);
 
   await page
-    .locator(".pillar-hub-grid")
-    .getByRole("link", { name: "Open Walking & Cardio Fitness" })
+    .locator('.pillar-hub-grid a[href="cardio.html#walking"]')
     .click();
   const subnav = page.locator(".subpillar-nav");
   await expect(subnav).toBeVisible();
@@ -652,4 +651,39 @@ test("all visible navigation destinations reflow on a narrow screen with large t
     }
     expect(name.length).toBeGreaterThan(0);
   }
+});
+
+test("ranked decisions are scored, graded and explained", async ({ page }) => {
+  await page.goto("/");
+  const rows = page.locator(".decision-row");
+  await expect(rows).toHaveCount(12);
+  await expect(page.locator(".decision-method")).toBeVisible();
+
+  const first = rows.first();
+  await expect(first.locator(".verdict-badge")).toBeVisible();
+  await expect(first.locator(".decision-meta")).toContainText("Effect");
+  expect(await first.locator(".decision-sources a").count()).toBeGreaterThan(0);
+
+  await first.locator("summary").click();
+  await expect(first.locator("details")).toHaveAttribute("open", "");
+});
+
+test("command palette finds a section and reports an empty result", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("Control+k");
+
+  const input = page.locator(".palette-input");
+  await expect(input).toBeVisible();
+
+  await input.fill("apob");
+  await expect(page.locator(".palette-option").first()).toContainText("ApoB");
+  await expect(input).toHaveAttribute("aria-expanded", "true");
+
+  await input.fill("zzzzzz");
+  await expect(page.locator(".palette-empty")).toBeVisible();
+  await expect(input).toHaveAttribute("aria-expanded", "false");
+  expect(await input.getAttribute("aria-activedescendant")).toBeNull();
+
+  await page.keyboard.press("Escape");
+  await expect(page.locator("dialog.palette")).not.toBeVisible();
 });

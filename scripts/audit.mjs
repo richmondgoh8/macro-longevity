@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { byRoute, navItems, pages, pillars, routes } from "./site-map.mjs";
+import { buildIndex } from "./build-search-index.mjs";
+import { render as renderDecisions } from "./build-decisions.mjs";
 
 const read = (file) => readFileSync(file, "utf8");
 const local = (file, reference) =>
@@ -25,6 +28,41 @@ for (const asset of cacheAssets) {
   const file = assetPath(asset);
   assert(existsSync(file), `Missing cached asset: ${file}`);
 }
+
+// The cache identity must track the precache contents, so a returning reader is
+// never served a list that no longer matches the site (AGENTS.md §5).
+const staticAssets = [
+  ...read("sw.js")
+    .split("const STATIC_ASSETS = [")[1]
+    .split("];")[0]
+    .matchAll(/'([^']+)'|"([^"]+)"/g),
+].map(([, single, double]) => (single ?? double).trim());
+// The identity has to change when a precached file's contents change, not just
+// when the list changes: editing a page otherwise left installed readers on the
+// old copy, because the cache name stayed the same. "./" maps to index.html.
+const assetContents = staticAssets
+  .map((asset) => {
+    const file = asset.split("?")[0].replace(/^\.\//u, "");
+    if (file === "" || file.endsWith("/")) return "";
+    try {
+      return read(file);
+    } catch {
+      return "";
+    }
+  })
+  .join("\n");
+const assetDigest = createHash("sha256")
+  .update(JSON.stringify(staticAssets))
+  .update(assetContents)
+  .digest("hex")
+  .slice(0, 6);
+const cacheName = read("sw.js").match(/const CACHE_NAME = `\$\{CACHE_PREFIX\}([^`]+)`/u)?.[1];
+assert(cacheName, "sw.js: CACHE_NAME must derive from CACHE_PREFIX");
+assert.match(
+  cacheName,
+  new RegExp(`^v\\d+-${assetDigest}$`, "u"),
+  `sw.js: STATIC_ASSETS changed without bumping CACHE_NAME. Expected vN-${assetDigest}`,
+);
 
 const navLabels = [...navItems.map(({ label }) => label), "Chapters"];
 
@@ -174,6 +212,20 @@ for (const file of [
 assert.match(read("_headers"), /script-src 'self';/);
 assert.match(read(".assetsignore"), /^reference\/$/m);
 
+// Ranked decisions: the data file is the source of truth. Compare the whole
+// rendered block, not a hash of the input, so a change to the builder or a hand
+// edit inside the markers fails here too.
+const decisionData = JSON.parse(read("scripts/data/decisions.json"));
+const overview = read("index.html");
+const decisionBlock = overview.match(/<!-- @decisions:start -->[\s\S]*?<!-- \/decisions:end -->/u);
+assert(decisionBlock, "index.html is missing the decisions block");
+assert.equal(decisionBlock[0], renderDecisions(decisionData), "index.html decisions are stale: run npm run decisions");
+
+// The palette index is derived from the pages, so a stale copy would return
+// sections that no longer exist. Compare it byte for byte.
+assert.equal(read("js/data/search-index.json"), JSON.stringify(buildIndex()), "search index is stale: run npm run search-index");
+assert.match(read("sw.js"), /"js\/search\.js\?v=\d+"/u, "palette loader must be precached");
+
 console.log(
-  `Navigation, metadata, anchors, offline assets and ${routes.length} routes verified.`,
+  `Navigation, metadata, anchors, offline assets, ${decisionData.items.length} decisions and ${routes.length} routes verified.`,
 );

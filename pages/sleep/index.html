@@ -19,10 +19,10 @@
     <link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png" />
     <link rel="manifest" href="../../manifest.json" />
-    <link rel="preload" href="../../fonts/instrument-serif-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../../fonts/libre-baskerville-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="../../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="../../css/variables.css?v=12" />
-    <link rel="stylesheet" href="../../css/style.css?v=29" />
+    <link rel="stylesheet" href="../../css/variables.css?v=14" />
+    <link rel="stylesheet" href="../../css/style.css?v=35" />
     <title>Sleep · Macro Longevity</title>
   </head>
   <body>
@@ -194,11 +194,6 @@
           <p class="tldr-box"><strong>TL;DR:</strong> A fixed wake time, morning light, an 8–10 hour caffeine cutoff and a cool dark room do more than any capsule.</p>
         <p>The eight-in-ten gains come from boring behaviour: wake at the same time, get outdoor light early, keep caffeine far from bed and protect the last hour from bright screens. Stimulus control and CBT-I are first-line for chronic insomnia, and they outperform sleeping pills over the long term.</p>
         <p>The bedroom page translates that into a Singapore flat: air-conditioning plus fan airflow, blackout, acoustic masking and a plan for jet lag or shift work. The supplement page keeps glycine and magnesium in the limited-evidence tier and explains why taurine is not a sleep treatment.</p>
-          <div class="priority-links">
-          <a class="text-link" href="foundations.html">Foundations</a>
-          <a class="text-link" href="supplements.html">Sleep Aids</a>
-          <a class="text-link" href="environment.html">Environment</a>
-          </div>
         </section>
 
         <section id="problems" class="priorities" aria-labelledby="problems-title">
@@ -206,29 +201,56 @@
             <span class="beat-num">1.2</span> Three problems, three pages
           </p>
           <h2 id="problems-title">What this pillar solves</h2>
-          <div class="pillar-hub-grid">
-            <article class="pillar-card">
-              <span class="pillar-num">Problem 01</span>
-              <h3>Circadian & Behavioural Anchors</h3>
-              <p class="problem-question">How do I fix sleep timing, daytime energy and insomnia at the root?</p>
-              <p>Wake time, morning light, caffeine cutoff, apnoea red flags and CBT-I.</p>
-              <a class="text-link" href="foundations.html">Open Circadian & Behavioural Anchors</a>
-            </article>
-            <article class="pillar-card">
-              <span class="pillar-num">Problem 02</span>
-              <h3>Sleep Supplements Audit</h3>
-              <p class="problem-question">Which sleep aids have real human evidence, and which are hype?</p>
-              <p>Glycine, magnesium glycinate, taurine and melatonin caveats.</p>
-              <a class="text-link" href="supplements.html">Open Sleep Supplements Audit</a>
-            </article>
-            <article class="pillar-card">
-              <span class="pillar-num">Problem 03</span>
-              <h3>Environment & Travel/Shift Recovery</h3>
-              <p class="problem-question">How do I set up a bedroom in Singapore and recover from jet lag or shift work?</p>
-              <p>Temperature, light, noise, time-zone travel and late nights.</p>
-              <a class="text-link" href="environment.html">Open Environment & Travel/Shift Recovery</a>
-            </article>
-          </div>
+                <div class="pillar-hub-grid">
+      <article class="pillar-card">
+        <div class="hub-door-main">
+          <span class="pillar-num">Page 1</span>
+          <h3>Circadian &amp; Behavioural Anchors</h3>
+          <p class="problem-question">How do I fix sleep timing, daytime energy and insomnia at the root?</p>
+          <a class="text-link" href="foundations.html#behaviours" aria-label="Start with the wake-time anchor — Circadian &amp; Behavioural Anchors">Start with the wake-time anchor</a>
+        </div>
+        <div class="hub-door-more">
+          <p class="hub-door-label">Inside this page</p>
+          <ul>
+        <li>A fixed wake time, morning light and the caffeine cutoff</li>
+        <li>Apnoea and insomnia red flags to act on</li>
+        <li>CBT-I and what to try before any pill</li>
+          </ul>
+        </div>
+      </article>
+      <article class="pillar-card">
+        <div class="hub-door-main">
+          <span class="pillar-num">Page 2</span>
+          <h3>Sleep Supplements Audit</h3>
+          <p class="problem-question">Which sleep aids have real human evidence, and which are hype?</p>
+          <a class="text-link" href="supplements.html#supplements" aria-label="Start with the evidence tiers — Sleep Supplements Audit">Start with the evidence tiers</a>
+        </div>
+        <div class="hub-door-more">
+          <p class="hub-door-label">Inside this page</p>
+          <ul>
+        <li>Glycine, magnesium glycinate and melatonin caveats</li>
+        <li>What the trials show, and what they do not</li>
+        <li>Tea, taurine and the hype worth skipping</li>
+          </ul>
+        </div>
+      </article>
+      <article class="pillar-card">
+        <div class="hub-door-main">
+          <span class="pillar-num">Page 3</span>
+          <h3>Environment &amp; Travel/Shift Recovery</h3>
+          <p class="problem-question">How do I set up a bedroom in Singapore and recover from jet lag or shift work?</p>
+          <a class="text-link" href="environment.html#bedroom" aria-label="Start with the bedroom — Environment &amp; Travel/Shift Recovery">Start with the bedroom</a>
+        </div>
+        <div class="hub-door-more">
+          <p class="hub-door-label">Inside this page</p>
+          <ul>
+        <li>Temperature, light and noise for a Singapore bedroom</li>
+        <li>Jet lag: shifting the clock with light first</li>
+        <li>Night shifts, late nights and the recovery day</li>
+          </ul>
+        </div>
+      </article>
+      </div>
         </section>
       </div>
       <!-- @chrome:footer -->
@@ -245,7 +267,8 @@
     <!-- /@chrome:footer -->
     </main>
     <dialog class="chapter-sheet" id="chapter-sheet"></dialog>
-    <script src="../../js/register-sw.js?v=9" defer></script>
+    <script src="../../js/register-sw.js?v=10" defer></script>
+    <script type="module" src="../../js/search.js?v=1"></script>
     <script type="module" src="../../js/section-nav.js?v=10"></script>
   </body>
 </html>

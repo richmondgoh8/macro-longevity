@@ -19,10 +19,10 @@
     <link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png" />
     <link rel="manifest" href="../../manifest.json" />
-    <link rel="preload" href="../../fonts/instrument-serif-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../../fonts/libre-baskerville-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="../../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="../../css/variables.css?v=12" />
-    <link rel="stylesheet" href="../../css/style.css?v=29" />
+    <link rel="stylesheet" href="../../css/variables.css?v=14" />
+    <link rel="stylesheet" href="../../css/style.css?v=35" />
     <title>Movement · Macro Longevity</title>
   </head>
   <body>
@@ -194,11 +194,6 @@
           <p class="tldr-box"><strong>TL;DR:</strong> Walking builds the base, strength preserves muscle, and loading protects bone. None replaces the others.</p>
         <p>Walking is the easiest lever and the one with the clearest mortality signal. Post-meal loops also blunt glucose spikes without extra insulin. But walking alone rarely preserves muscle or maximises cardiorespiratory fitness, so the cardio page adds honest VO₂ work rather than more steps.</p>
         <p>Strength is the insurance policy for independence. Two short home sessions a week cover the body, and the three-tier calisthenics table lets you start where you are rather than where you hope to be. Bone needs its own signal: progressive resistance and impact, with calcium and vitamin D as materials rather than the whole plan.</p>
-          <div class="priority-links">
-          <a class="text-link" href="cardio.html">Cardio</a>
-          <a class="text-link" href="strength.html">Strength</a>
-          <a class="text-link" href="bones.html">Bones</a>
-          </div>
         </section>
 
         <section id="problems" class="priorities" aria-labelledby="problems-title">
@@ -206,29 +201,56 @@
             <span class="beat-num">1.2</span> Three problems, three pages
           </p>
           <h2 id="problems-title">What this pillar solves</h2>
-          <div class="pillar-hub-grid">
-            <article class="pillar-card">
-              <span class="pillar-num">Problem 01</span>
-              <h3>Walking & Cardio Fitness</h3>
-              <p class="problem-question">How do I raise VO₂ max and blunt post-meal glucose without running marathons?</p>
-              <p>Daily steps, post-meal loops and practical VO₂ intervals.</p>
-              <a class="text-link" href="cardio.html">Open Walking & Cardio Fitness</a>
-            </article>
-            <article class="pillar-card">
-              <span class="pillar-num">Problem 02</span>
-              <h3>Home Strength & Calisthenics</h3>
-              <p class="problem-question">How do I build and preserve strength at home at any age?</p>
-              <p>Five movements, three tiers, no gym required.</p>
-              <a class="text-link" href="strength.html">Open Home Strength & Calisthenics</a>
-            </article>
-            <article class="pillar-card">
-              <span class="pillar-num">Problem 03</span>
-              <h3>Bone Density & Loading</h3>
-              <p class="problem-question">How do I protect bone density decades before frailty?</p>
-              <p>Impact and resistance loading plus calcium and vitamin D.</p>
-              <a class="text-link" href="bones.html">Open Bone Density & Loading</a>
-            </article>
-          </div>
+                <div class="pillar-hub-grid">
+      <article class="pillar-card">
+        <div class="hub-door-main">
+          <span class="pillar-num">Page 1</span>
+          <h3>Walking &amp; Cardio Fitness</h3>
+          <p class="problem-question">How do I raise VO₂ max and blunt post-meal glucose without running marathons?</p>
+          <a class="text-link" href="cardio.html#walking" aria-label="Start with daily walking — Walking &amp; Cardio Fitness">Start with daily walking</a>
+        </div>
+        <div class="hub-door-more">
+          <p class="hub-door-label">Inside this page</p>
+          <ul>
+        <li>Daily walking and post-meal loops that fit a working day</li>
+        <li>Hitting VO₂ max honestly, with intervals you can repeat</li>
+        <li>How much cardio actually moves mortality risk</li>
+          </ul>
+        </div>
+      </article>
+      <article class="pillar-card">
+        <div class="hub-door-main">
+          <span class="pillar-num">Page 2</span>
+          <h3>Home Strength &amp; Calisthenics</h3>
+          <p class="problem-question">How do I build and preserve strength at home at any age?</p>
+          <a class="text-link" href="strength.html#calisthenics" aria-label="Start with the five movements — Home Strength &amp; Calisthenics">Start with the five movements</a>
+        </div>
+        <div class="hub-door-more">
+          <p class="hub-door-label">Inside this page</p>
+          <ul>
+        <li>Five movements scaled into three tiers</li>
+        <li>Weekly sets, progression and what “strong enough” means</li>
+        <li>No gym required: floor, chair and a wall</li>
+          </ul>
+        </div>
+      </article>
+      <article class="pillar-card">
+        <div class="hub-door-main">
+          <span class="pillar-num">Page 3</span>
+          <h3>Bone Density &amp; Loading</h3>
+          <p class="problem-question">How do I protect bone density decades before frailty?</p>
+          <a class="text-link" href="bones.html#bones" aria-label="Start with loading — Bone Density &amp; Loading">Start with loading</a>
+        </div>
+        <div class="hub-door-more">
+          <p class="hub-door-label">Inside this page</p>
+          <ul>
+        <li>Impact and resistance loading that actually reaches bone</li>
+        <li>Calcium, vitamin D and protein targets</li>
+        <li>The decades-long window before the first fracture</li>
+          </ul>
+        </div>
+      </article>
+      </div>
         </section>
       </div>
       <!-- @chrome:footer -->
@@ -245,7 +267,8 @@
     <!-- /@chrome:footer -->
     </main>
     <dialog class="chapter-sheet" id="chapter-sheet"></dialog>
-    <script src="../../js/register-sw.js?v=9" defer></script>
+    <script src="../../js/register-sw.js?v=10" defer></script>
+    <script type="module" src="../../js/search.js?v=1"></script>
     <script type="module" src="../../js/section-nav.js?v=10"></script>
   </body>
 </html>

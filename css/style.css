@@ -75,14 +75,14 @@ h2 {
 }
 h1 {
   max-width: 19ch;
-  font-size: clamp(2.85rem, 5.4vw, 4.6rem);
+  font-size: clamp(2.35rem, 4.5vw, 4.05rem);
   line-height: var(--lh-display);
-  letter-spacing: -0.025em;
+  letter-spacing: -0.005em;
 }
 h2 {
   font-size: clamp(1.95rem, 3.2vw, 2.75rem);
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+  line-height: 1.14;
+  letter-spacing: -0.01em;
 }
 h3 {
   font-size: 1.25rem;
@@ -110,15 +110,15 @@ p {
 .chapter-badge,
 .beat-eyebrow,
 .as-of {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   line-height: 1.4;
 }
 .eyebrow {
   margin-block-end: 0.75rem;
   color: var(--accent-text);
   font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.12em;
+  font-weight: 600;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 .chapter-badge {
@@ -126,7 +126,8 @@ p {
   margin-block-end: 0.75rem;
   color: var(--mute);
   font-size: 0.75rem;
-  letter-spacing: 0.1em;
+  font-weight: 600;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 .deck,
@@ -189,7 +190,7 @@ p {
   min-height: 44px;
   color: var(--ink);
   font-family: var(--font-display);
-  font-size: 1.45rem;
+  font-size: clamp(1.15rem, 0.9rem + 0.9vw, 1.45rem);
   letter-spacing: -0.01em;
   text-decoration: none;
 }
@@ -328,16 +329,16 @@ p {
 .target-board h2 {
   margin-bottom: 0.75rem;
   color: var(--green-muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.75rem;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   text-wrap: wrap;
 }
 .habit-targets {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.5rem), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.375rem;
   margin: 0;
 }
@@ -360,7 +361,6 @@ p {
 }
 .habit-targets a {
   display: flex;
-  min-height: 44px;
   color: inherit;
   text-decoration: none;
 }
@@ -393,12 +393,16 @@ p {
   align-items: center;
   gap: 0.5rem;
   color: var(--green-ink);
-  font-family: var(--font-display);
-  font-size: clamp(1.1rem, 3.75vw, 1.9rem);
+  font-family: var(--font-sans);
+  font-size: clamp(1.2rem, 2.4vw, 1.7rem);
+  font-weight: 600;
+  font-variant-numeric: proportional-nums lining-nums;
   line-height: 1;
   letter-spacing: -0.01em;
 }
 .habit-targets small {
+  display: block;
+  margin-block-start: 0.15rem;
   color: var(--green-muted);
   font-family: var(--font-sans);
   font-size: 0.75rem;
@@ -420,15 +424,6 @@ p {
   color: var(--leaf);
 }
 
-/* ---------- editorial grid and splits ---------- */
-.editorial-grid {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: 24px;
-}
-.editorial-grid > * {
-  grid-column: 1 / -1;
-}
 .measure {
   max-width: var(--measure-prose);
 }
@@ -441,6 +436,12 @@ p {
   padding-block-start: 28px;
   border-block-start: 1px solid var(--hair);
 }
+/* The hero already closes with a rule; a second one 48px below it reads as
+   an empty framed band. */
+.page-content > .bottom-line:first-child {
+  border-block-start: 0;
+  padding-block-start: 0;
+}
 .bottom-line .measure p {
   color: var(--ink2);
 }
@@ -448,12 +449,16 @@ p {
   padding-inline-start: 28px;
   border-inline-start: 1px solid var(--hair);
 }
+/* Standalone display figures use one voice: proportional lining
+   figures in the text face. The display serif never sets a number. */
 .big-num {
   color: var(--accent-text);
-  font-family: var(--font-display);
-  font-size: clamp(3.8rem, 6.4vw, 5.8rem);
-  line-height: 0.92;
-  letter-spacing: -0.03em;
+  font-family: var(--font-sans);
+  font-size: clamp(2.7rem, 4.4vw, 4rem);
+  font-weight: 600;
+  font-variant-numeric: proportional-nums lining-nums;
+  letter-spacing: -0.01em;
+  line-height: 1;
 }
 .big-caption {
   max-width: 34ch;
@@ -461,6 +466,24 @@ p {
   color: var(--mute);
   font-size: 0.92rem;
   line-height: 1.5;
+}
+/* Figures that sit in a column, are compared, or are typed by the reader
+   keep fixed-width digits so nothing shifts as values change. Standalone
+   display figures stay proportional: tabular widths open gaps around 1s. */
+.editorial-table .num-col,
+.report-reading strong,
+.nutrition-panel dd,
+.sugar-comparison dd,
+.walking-days,
+.history-scales,
+.rhythm-map .rhythm-time,
+.chapter-num,
+.beat-num,
+.sources-list li::before,
+.routine-steps li::before,
+.pillar-card .pillar-num,
+:is([data-history-form], .reading-controls, .filter-search) :is(input, select) {
+  font-variant-numeric: tabular-nums lining-nums;
 }
 .pillars {
   display: grid;
@@ -473,47 +496,11 @@ p {
   padding-block-start: 20px;
   border-block-start: 1px solid var(--hair);
 }
-.pillar-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
-  margin-block-end: 0.75rem;
-}
+
 .pillar h3 {
   margin: 0;
 }
-.frame-compare {
-  display: grid;
-  gap: 0.6rem;
-  margin-block-start: 1rem;
-}
-.frame-compare p {
-  max-width: 46ch;
-  color: var(--ink2);
-  font-size: 0.93rem;
-  line-height: 1.55;
-}
-.frame-compare b {
-  display: block;
-  margin-block-end: 0.15rem;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-.frame-wrong b {
-  color: var(--accent-2-text);
-}
-.frame-win b {
-  color: var(--accent-text);
-}
-.frame-win {
-  padding-inline-start: 12px;
-  border-inline-start: 2px solid var(--accent);
-}
+
 .pull-quote {
   margin: 64px 0;
   padding: 32px 0;
@@ -522,11 +509,10 @@ p {
 .pull-quote blockquote {
   max-width: 30ch;
   color: var(--ink);
-  font-family: var(--font-quote);
+  font-family: var(--font-display);
   font-size: clamp(1.65rem, 2.8vw, 2.35rem);
-  font-style: italic;
   font-weight: 400;
-  line-height: 1.24;
+  line-height: 1.3;
 }
 .quote-note {
   max-width: 58ch;
@@ -547,6 +533,11 @@ p {
   border-collapse: collapse;
   font-size: 0.93rem;
   line-height: 1.52;
+  /* `main` sets overflow-wrap: anywhere for prose. Inherited into a table it
+     collapses min-content to one character, so columns shrink below their
+     longest word and the text spills across the next cell. Columns should
+     size to their words and let .table-wrap scroll instead. */
+  overflow-wrap: normal;
 }
 .editorial-table caption {
   padding-block-end: 0.6rem;
@@ -558,9 +549,9 @@ p {
   padding: 0 14px 12px 0;
   border-block-end: 1.5px solid var(--ink);
   color: var(--mute);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.76rem;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0.02em;
   text-align: start;
   vertical-align: bottom;
@@ -573,18 +564,38 @@ p {
   text-align: start;
   vertical-align: top;
 }
+/* Without a share for the lead column, auto layout gives the middle column
+   every pixel and short labels break mid-word. */
+.editorial-table :is(thead th, tbody th, tbody td):first-child {
+  width: 20%;
+}
 .editorial-table tbody th {
   color: var(--ink);
   font-weight: 600;
 }
 .editorial-table .num-col {
   color: var(--ink);
-  font-family: var(--font-mono);
-  font-size: 0.84rem;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 500;
   white-space: nowrap;
 }
 .editorial-table tbody tr:last-child > * {
   border-block-end: 0;
+}
+/* Right padding was 0, so adjacent columns touched on narrow screens
+   ("Supplement" ran straight into "What it does"). */
+.editorial-table :is(thead th, tbody th, tbody td) {
+  padding-inline-end: 16px;
+}
+.editorial-table > :is(thead, tbody) > tr > :last-child {
+  padding-inline-end: 0;
+}
+/* An inline-flex pill cannot wrap its own text, so at 390px a badge
+   overflowed its cell and printed over the next column. */
+.editorial-table :is(th, td) .verdict-badge {
+  display: inline-block;
+  max-width: 100%;
 }
 .filter-bar {
   display: grid;
@@ -612,7 +623,7 @@ p {
   border-radius: 8px;
   background: var(--surface-elevated);
   color: var(--ink);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.86rem;
 }
 .filter-pills {
@@ -683,7 +694,7 @@ p {
 }
 .sources-list li::before {
   color: var(--mute);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.8rem;
   content: counter(src, decimal-leading-zero);
 }
@@ -736,21 +747,23 @@ figure.viz:focus-visible,
 }
 .beat-num {
   color: var(--accent-text);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.75rem;
-  font-variant-numeric: tabular-nums;
+  font-weight: 600;
 }
 .beat > h2 + p,
 .beat > h3 + p,
 .priorities > h2 + p,
 .story-beat > h2 + p,
-.story-beat > h3 + p {
+.story-beat > h3 + p,
+.bottom-line .measure > h2 + p,
+.bottom-line .measure > h3 + p {
   margin-block-start: 0.75rem;
 }
 .story-beat > h2 {
   max-width: var(--measure-beat);
   font-size: clamp(1.7rem, 3.4vw, 2.4rem);
-  line-height: 1.08;
+  line-height: 1.12;
 }
 .beat-lede {
   max-width: var(--measure-prose);
@@ -875,13 +888,7 @@ figure.viz img,
     min-width: 34rem;
   }
 }
-.fig-title {
-  margin-block-end: 0.35rem;
-  font-family: var(--font-sans);
-  font-size: 1.12rem;
-  font-weight: 600;
-  line-height: 1.3;
-}
+
 figure.viz figcaption,
 .infographic-card figcaption {
   display: grid;
@@ -1025,15 +1032,7 @@ figure.viz figcaption strong,
 .priority-grid h3 {
   margin: 0 0 0.5rem;
 }
-.card-icon {
-  box-sizing: content-box;
-  margin-bottom: 0.75rem;
-  padding: 0.5rem;
-  border: 1px solid var(--hair);
-  border-radius: 10px;
-  background: var(--hero-light);
-  color: var(--accent-text);
-}
+
 .prevention-priorities article:nth-child(3n) .card-icon {
   background: var(--warning-surface);
   color: var(--accent-2-text);
@@ -1070,47 +1069,7 @@ figure.viz figcaption strong,
   background: var(--verdict-skip-bg);
   color: var(--verdict-skip-ink);
 }
-.swap-deck {
-  display: grid;
-  gap: 1rem;
-  min-width: 0;
-  margin-block: 1.25rem;
-}
-.swap-card {
-  display: grid;
-  gap: 0.4rem;
-  min-width: 0;
-  padding: 14px 0 0;
-  border: 0;
-  border-block-start: 1px solid var(--hair);
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-}
-.swap-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.375rem;
-  font-size: 0.85rem;
-}
-.swap-from {
-  color: var(--verdict-skip-ink);
-  text-decoration: line-through;
-  text-decoration-thickness: 1px;
-}
-.swap-arrow {
-  color: var(--mute);
-  font-weight: 600;
-}
-.swap-to {
-  color: var(--verdict-yes-ink);
-  font-weight: 600;
-}
-.swap-why {
-  color: var(--ink2);
-  font-size: 0.85rem;
-}
+
 .stat-strip {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
@@ -1126,11 +1085,12 @@ figure.viz figcaption strong,
 .stat-strip b {
   display: block;
   color: var(--accent-text);
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 1.45rem;
-  font-weight: 400;
+  font-weight: 600;
+  font-variant-numeric: proportional-nums lining-nums;
   letter-spacing: -0.01em;
-  line-height: 1.1;
+  line-height: 1.15;
 }
 .stat-strip span {
   display: block;
@@ -1158,7 +1118,7 @@ figure.viz figcaption strong,
 .dash-step {
   display: block;
   color: var(--mute);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.75rem;
   letter-spacing: 0.06em;
   line-height: 1.3;
@@ -1168,11 +1128,12 @@ figure.viz figcaption strong,
   display: block;
   margin-block-start: 0.35rem;
   color: var(--ink);
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: clamp(1.25rem, 2.2vw, 1.6rem);
-  font-weight: 400;
+  font-weight: 600;
+  font-variant-numeric: proportional-nums lining-nums;
   letter-spacing: -0.01em;
-  line-height: 1.05;
+  line-height: 1.15;
 }
 .dash-detail {
   display: block;
@@ -1213,9 +1174,9 @@ figure.viz figcaption strong,
 }
 .myth-buster h3 {
   margin: 0 0 0.25rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.75rem;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -1267,7 +1228,7 @@ figure.viz figcaption strong,
   padding-block-end: 0.4rem;
   border-block-end: 1.5px solid var(--ink);
   color: var(--ink);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.78rem;
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -1293,7 +1254,7 @@ figure.viz figcaption strong,
 .nutrition-panel dd {
   margin: 0;
   color: var(--ink);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.9rem;
   font-weight: 600;
 }
@@ -1327,8 +1288,8 @@ figure.viz figcaption strong,
 .sugar-comparison dd {
   margin: 0;
   color: var(--ink);
-  font-family: var(--font-mono);
-  font-weight: 500;
+  font-family: var(--font-sans);
+  font-weight: 600;
 }
 .sugar-comparison strong {
   color: var(--accent-text);
@@ -1384,36 +1345,6 @@ figure.viz figcaption strong,
 .plate-key li:nth-child(3)::before {
   background: #91af9b;
 }
-.walking-plan {
-  display: grid;
-  gap: 0.375rem;
-  margin: 1rem 0;
-  padding: 0.875rem 0;
-  border-block: 1px solid var(--hair);
-}
-.walking-plan figcaption {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.25rem 0.75rem;
-  font-size: 0.875rem;
-}
-.walking-plan figcaption span {
-  color: var(--mute);
-}
-.walking-plan img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-.walking-days {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  color: var(--accent-text);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  text-align: center;
-}
 
 /* ---------- routines ---------- */
 .routine-card h3:has(.routine-icon) {
@@ -1448,7 +1379,7 @@ figure.viz figcaption strong,
   border: 1px solid var(--hair);
   border-radius: 50%;
   color: var(--accent-text);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.72rem;
   content: counter(routine-step, decimal-leading-zero);
 }
@@ -1485,8 +1416,8 @@ figure.viz figcaption strong,
   border: 1px solid var(--hair);
   border-radius: 4px;
   color: var(--ink);
-  font-family: var(--font-mono);
-  font-weight: 500;
+  font-family: var(--font-sans);
+  font-weight: 600;
 }
 .result-field {
   min-width: 0;
@@ -1515,7 +1446,7 @@ figure.viz figcaption strong,
   border-radius: 8px;
   background: var(--surface-elevated);
   color: var(--ink);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.86rem;
 }
 [data-history-form] :is(input, select) {
@@ -1524,7 +1455,7 @@ figure.viz figcaption strong,
 .fixed-unit {
   padding-inline: 0.25rem;
   color: var(--mute);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.8rem;
 }
 .reading-controls input[aria-invalid="true"] {
@@ -1578,16 +1509,16 @@ figure.viz figcaption strong,
 }
 .history-chart figcaption {
   margin-bottom: 0.375rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.78rem;
-  font-weight: 500;
+  font-weight: 600;
 }
 .history-scales {
   display: grid;
   grid-template-columns: minmax(0, auto) minmax(0, 1fr);
   column-gap: 0.375rem;
   color: var(--mute);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.72rem;
 }
 .history-values {
@@ -1682,9 +1613,9 @@ figure.viz figcaption strong,
   border-radius: var(--radius-pill);
   background: var(--tier-bg, var(--quiet));
   color: var(--tier-ink, var(--ink2));
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.75rem;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0.02em;
 }
 .status-pill[data-tone="optimal"] {
@@ -1747,7 +1678,7 @@ figure.viz figcaption strong,
 .triage-label {
   margin: 0 0 0.35rem;
   color: var(--warning-ink);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -1773,8 +1704,8 @@ figure.viz figcaption strong,
   margin-block-end: 0.5rem;
   color: var(--ink);
   font-size: 0.72rem;
-  font-family: var(--font-mono);
-  font-weight: 500;
+  font-family: var(--font-sans);
+  font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -1830,9 +1761,9 @@ figure.viz figcaption strong,
 .storybook-kicker {
   display: none;
   color: var(--mute);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.75rem;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
@@ -1840,13 +1771,13 @@ figure.viz figcaption strong,
   min-width: 0;
   margin: 0;
   color: var(--mute);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.75rem;
   overflow-wrap: anywhere;
 }
 .storybook-meta b {
   color: var(--accent-text);
-  font-weight: 500;
+  font-weight: 600;
 }
 .current-beat {
   flex: 1;
@@ -1952,9 +1883,9 @@ figure.viz figcaption strong,
     overflow: visible;
     clip-path: none;
     color: var(--mute);
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: 0.75rem;
-    font-weight: 500;
+    font-weight: 600;
     letter-spacing: 0.08em;
     white-space: normal;
   }
@@ -1964,7 +1895,15 @@ figure.viz figcaption strong,
     border: 0;
   }
   .story-rail .section-links {
+    flex-wrap: wrap;
+    gap: 0.3rem;
     padding-block: 0;
+    overflow: visible;
+  }
+  /* Tighten the strip so a long section list stays two rows, not three. */
+  .story-rail .section-links .button {
+    padding-inline: 0.5rem;
+    font-size: 0.78rem;
   }
 }
 .book-chapters {
@@ -1973,9 +1912,9 @@ figure.viz figcaption strong,
 .book-chapters-title {
   margin: 0 0 0.5rem;
   color: var(--mute);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.75rem;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -2012,21 +1951,14 @@ figure.viz figcaption strong,
 .chapter-num {
   flex: none;
   color: var(--mute);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.75rem;
-  font-variant-numeric: tabular-nums;
+  font-weight: 600;
 }
 .chapter-list a[aria-current] .chapter-num {
   color: var(--accent-text);
 }
-.chapter-name {
-  min-width: 0;
-}
-.chapter-teaser {
-  color: var(--ink2);
-  font-size: 0.85rem;
-  font-weight: 400;
-}
+
 .chapter-pager {
   display: grid;
   margin-block-start: 2rem;
@@ -2043,9 +1975,9 @@ figure.viz figcaption strong,
 }
 .pager-link::before {
   color: var(--mute);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.75rem;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   content: "Previous chapter";
@@ -2066,6 +1998,7 @@ figure.viz figcaption strong,
 .pager-next:only-child {
   padding-inline-start: 0;
   border-inline-start: 0;
+  border-block-start: 0;
   text-align: end;
 }
 .pager-label {
@@ -2142,7 +2075,7 @@ figure.viz figcaption strong,
   margin: 0 0 0.5rem;
   color: var(--mute);
   font-size: 0.72rem;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -2181,7 +2114,7 @@ figure.viz figcaption strong,
   box-shadow: var(--shadow-floating);
   color: var(--surface);
   font-size: 0.72rem;
-  font-weight: 500;
+  font-weight: 600;
 }
 .install-action {
   margin-block: 0.5rem 1rem;
@@ -2300,7 +2233,10 @@ figure.viz figcaption strong,
     gap: 1.75rem;
   }
   .layout {
-    grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .layout .result-grid {
+    max-width: 44rem;
   }
   .card-grid,
   .priority-grid {
@@ -2368,7 +2304,7 @@ figure.viz figcaption strong,
     gap: 0.25rem;
     margin: 0.9rem 0 -0.4rem;
     color: var(--mute);
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: 0.75rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -2546,7 +2482,7 @@ figure.viz figcaption strong,
     clip-path: none;
     color: var(--ink);
     font-size: 0.75rem;
-    font-weight: 500;
+    font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
@@ -2554,6 +2490,11 @@ figure.viz figcaption strong,
     display: grid;
     gap: 0.125rem;
     overflow: visible;
+  }
+  /* Rail entries are a list, not buttons: align them like text. */
+  .story-rail .section-links .button {
+    justify-content: flex-start;
+    text-align: start;
   }
 }
 @media (max-width: 48rem) {
@@ -2573,10 +2514,14 @@ figure.viz figcaption strong,
   }
   .editorial-table {
     font-size: 0.88rem;
-    table-layout: fixed;
   }
   .editorial-table tbody :is(th, td) {
-    padding: 12px 10px 12px 0;
+    padding: 12px 12px 12px 0;
+  }
+  /* Fixed layout pins the lead column; a badge needs room or it prints over
+     the next column. */
+  .editorial-table:has(.verdict-badge) :is(thead th, tbody th):first-child {
+    width: 40%;
   }
   #yogurt-picks .yogurt-table {
     min-width: 0;
@@ -2641,7 +2586,7 @@ figure.viz figcaption strong,
     display: block;
     margin-block-end: 0.2rem;
     color: var(--mute);
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: 0.75rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -2712,7 +2657,7 @@ figure.viz figcaption strong,
   padding: 0.7rem 1rem;
   background: var(--surface);
   color: var(--mute);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.75rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -2728,7 +2673,7 @@ figure.viz figcaption strong,
   gap: 0.4rem;
   margin: 0;
   color: var(--ink);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.75rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -2781,7 +2726,7 @@ figure.viz figcaption strong,
 }
 .tier-grid .tier-head {
   color: var(--mute);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.75rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -2823,14 +2768,14 @@ figure.viz figcaption strong,
 }
 .rhythm-map li {
   display: grid;
-  grid-template-columns: 7rem minmax(0, 1fr);
+  grid-template-columns: 9rem minmax(0, 1fr);
   gap: 1rem;
   padding-block: 0.9rem;
   border-block-end: 1px solid var(--hair);
 }
 .rhythm-map .rhythm-time {
   color: var(--accent-text);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.75rem;
   letter-spacing: 0.06em;
   line-height: 1.4;
@@ -2866,7 +2811,7 @@ figure.viz figcaption strong,
 }
 .pillar-card .pillar-num {
   color: var(--mute);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.75rem;
   letter-spacing: 0.08em;
 }
@@ -2905,7 +2850,7 @@ figure.viz figcaption strong,
   border-block-start: 1px solid var(--hair);
 }
 .hub-signature .big-num {
-  font-size: clamp(2.75rem, 7vw, 4.25rem);
+  font-size: clamp(2.4rem, 5vw, 3.2rem);
 }
 .hub-signature .big-caption {
   margin: 0;
@@ -3009,7 +2954,7 @@ figure.viz figcaption strong,
     display: block;
     margin-block-end: 0.25rem;
     color: var(--mute);
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: 0.75rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -3058,7 +3003,7 @@ main :is(section, article):focus-visible {
   border-color: transparent;
   background: none;
   color: var(--mute);
-  font-weight: 500;
+  font-weight: 600;
 }
 .subpillar-nav .subpillar-back:hover {
   background: none;
@@ -3076,14 +3021,68 @@ main :is(section, article):focus-visible {
   color: var(--on-accent);
 }
 
+/* Hub doors: one full-width row per sub-page. Everything needed to decide
+   whether to open a page sits on the hub; the page is for depth. */
 .pillar-hub-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-  gap: 0.75rem;
+  gap: 0;
   margin-block: 1.25rem;
+  border-block-start: 1px solid var(--hair);
 }
-.pillar-hub-grid .pillar-card {
-  height: 100%;
+.pillar-hub-grid > .pillar-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: start;
+  gap: 0.75rem 2.5rem;
+  padding: 1.35rem 0;
+  border: 0;
+  border-block-end: 1px solid var(--hair);
+  border-radius: 0;
+  background: none;
+}
+.pillar-hub-grid > .pillar-card:has(.text-link:is(:hover, :focus-visible)) h3 {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+.pillar-hub-grid .pillar-num {
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.pillar-hub-grid h3 {
+  font-size: 1.3rem;
+}
+.hub-door-main {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+}
+.hub-door-more {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+  padding-block-start: 0.15rem;
+}
+.hub-door-label {
+  margin: 0;
+  color: var(--mute);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.hub-door-more ul {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding-inline-start: 1.1rem;
+  color: var(--ink2);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.hub-door-more li::marker {
+  color: var(--accent);
 }
 .pillar-hub-grid .problem-question {
   margin: 0;
@@ -3091,6 +3090,12 @@ main :is(section, article):focus-visible {
   font-size: 0.85rem;
   font-weight: 600;
   line-height: 1.4;
+}
+@media (width < 48rem) {
+  .pillar-hub-grid > .pillar-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
 }
 
 .chapter-tree {
@@ -3199,3 +3204,41 @@ main :is(section, article):focus-visible {
     flex-basis: 100%;
   }
 }
+
+/* Decision list — reuses .priority-list, .filter-pill and .verdict-badge */
+.decision-list { margin-block-start: 1.25rem; }
+.decision-meta { color: var(--mute); font-size: 0.8rem; font-variant-numeric: tabular-nums lining-nums; }
+.decision-row details { margin-block-start: 0.15rem; }
+.decision-row summary { display: flex; align-items: center; min-height: 44px; font-size: 0.82rem; color: var(--accent-text); cursor: pointer; }
+.decision-row details p { margin: 0 0 0.4rem; font-size: 0.86rem; line-height: 1.55; color: var(--ink2); }
+.decision-caution b { color: var(--accent-2-text); }
+.decision-sources { color: var(--mute); }
+@media (min-width: 48rem) { .decision-list { grid-template-columns: minmax(0, 1fr); } }
+
+/* Palette: loaded on demand */
+.header-search {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--control-line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--accent-text);
+  cursor: pointer;
+}
+.header-search svg { width: 20px; height: 20px; }
+.palette { width: min(92vw, 40rem); padding: 1rem; border: 1px solid var(--hair); background: var(--surface); }
+.palette::backdrop { background: rgb(0 0 0 / 0.35); }
+.palette-input { width: 100%; min-height: 44px; padding: 0.5rem 0.7rem; border: 1px solid var(--control-line); background: var(--paper); color: var(--ink); font: inherit; }
+.palette-list { max-height: 50vh; margin: 0.75rem 0 0; padding: 0; overflow-y: auto; list-style: none; }
+.palette-option { display: grid; gap: 0.1rem; padding: 0.6rem 0.4rem; border-block-start: 1px solid var(--hair); cursor: pointer; }
+.palette-option[aria-selected="true"] { background: var(--accent); color: var(--on-accent); }
+.palette-page { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; opacity: 0.75; }
+.palette-text { font-size: 0.92rem; }
+.palette-empty { margin: 0.75rem 0 0; color: var(--mute); font-size: 0.85rem; }
+
+.decision-start, .decision-method { margin: 0.9rem 0 0; font-size: 0.86rem; line-height: 1.55; color: var(--ink2); }
+.decision-start b { color: var(--ink); }
+.decision-method { margin-block-start: 0.4rem; font-size: 0.8rem; color: var(--mute); }

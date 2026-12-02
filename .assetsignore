@@ -38,3 +38,8 @@ Thumbs.db
 *~
 docs/
 reference/
+
+# Spec + agent state (never deployed)
+.agents/
+.claude/
+.opencode/

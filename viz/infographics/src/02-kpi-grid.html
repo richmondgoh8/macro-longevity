@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KPI board</title>
+<style>
+/* Infographic base — neutral editorial defaults.
+   Override by injecting a project theme (any CSS defining these custom properties). */
+
+:root {
+  --paper: #f6f5f2;
+  --surface: #ffffff;
+  --ink: #16181c;
+  --ink2: #3a3f46;
+  --mute: #6a7280;
+  --hair: #d8d6d1;
+  --accent: #1f5fbf;
+  --accent-2: #b4471f;
+
+  --font-display: ui-serif, Georgia, "Times New Roman", serif;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --pad: 64px;
+  --gap: 24px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+body { font-family: var(--font-sans); font-size: 16px; line-height: 1.5; }
+
+.poster {
+  width: 100%;
+  height: 100%;
+  padding: var(--pad);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  margin: 0;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.rule { height: 1px; background: var(--hair); border: 0; margin: 0; }
+
+.num {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 0.86;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.src {
+  margin-top: auto;
+  padding-top: 18px;
+  border-top: 1px solid var(--hair);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--mute);
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--hair);
+  border-radius: 4px;
+  padding: 20px;
+}
+
+.big-num {
+  font-family: var(--font-mono);
+  font-size: 34px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.label { font-size: 12px; color: var(--mute); letter-spacing: 0.02em; }
+
+.spark { display: block; width: 100%; height: 34px; }
+
+.accent { color: var(--accent); }
+.accent-fill { fill: var(--accent); }
+
+/* Charts: no gridlines, no borders, labels direct. */
+.chart-note {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  color: var(--mute);
+}
+
+.axis-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  fill: var(--mute);
+}
+
+.value-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--ink2);
+  font-variant-numeric: tabular-nums;
+}
+
+</style>
+<link rel="stylesheet" href="../../../css/variables.css">
+<style>
+  @page { size: A4 portrait; margin: 0; }
+  .hdr { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 14px; border-bottom: 1px solid var(--hair); }
+  .title { font-size: 42px; max-width: 21ch; margin-top: 36px; }
+  .sub { font-size: 15px; color: var(--ink2); margin: 12px 0 0; max-width: 58ch; line-height: 1.55; }
+
+  .hero { margin-top: 34px; border-top: 1px solid var(--ink); padding: 22px 0 20px; }
+  .hero .label { text-transform: uppercase; font-family: var(--font-mono); font-size: 10px; letter-spacing: .12em; color: var(--accent); }
+  .hero-row { display: flex; align-items: baseline; gap: 14px; margin-top: 8px; }
+  .hero .num { font-family: var(--font-mono); font-size: 64px; font-weight: 500; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .hero .delta { font-family: var(--font-mono); font-size: 13px; color: var(--accent); }
+  .hero .range { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 10px; color: var(--mute); margin-top: 4px; }
+  .hero svg { width: 100%; height: 58px; display: block; margin-top: 12px; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; margin-top: 6px; }
+  .item { border-top: 1px solid var(--hair); padding: 18px 0 16px; }
+  .item .label { text-transform: uppercase; font-family: var(--font-mono); font-size: 10px; letter-spacing: .12em; color: var(--mute); }
+  .figure { display: flex; align-items: baseline; gap: 7px; margin-top: 8px; }
+  .figure .big-num { font-size: 30px; }
+  .unit { font-family: var(--font-mono); font-size: 10px; color: var(--mute); }
+  .delta { font-family: var(--font-mono); font-size: 10px; margin-left: auto; font-variant-numeric: tabular-nums; }
+  .up { color: var(--accent); }
+  .down { color: color-mix(in srgb, var(--ink) 45%, transparent); }
+  .spark { display: block; width: 100%; height: 30px; margin-top: 10px; }
+  .range { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 10px; color: var(--mute); margin-top: 4px; }
+  .note { font-size: 12px; color: var(--mute); margin-top: 18px; max-width: 62ch; }
+  .src { margin-top: auto; }
+</style>
+</head>
+<body>
+<main class="poster">
+
+  <div class="hdr">
+    <span class="eyebrow">Example dashboard · 02</span>
+    <span class="eyebrow">12-month window</span>
+  </div>
+
+  <h1 class="title">One number leads, four explain it</h1>
+  <p class="sub">The headline metric comes first; the panels below give it context. Every series carries its own start and end value.</p>
+
+  <section class="hero">
+    <span class="label">Active readers</span>
+    <div class="hero-row">
+      <span class="num">42.8k</span>
+      <span class="delta">+12% year on year</span>
+    </div>
+    <svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
+      <polyline fill="none" stroke="var(--accent)" stroke-width="1.4"
+        points="0,32 10,30 20,31 30,26 40,27 50,21 60,22 70,17 80,14 90,12 100,9"/>
+    </svg>
+    <div class="range"><span>38.1k</span><span>42.8k</span></div>
+  </section>
+
+  <section class="grid">
+    <div class="item">
+      <span class="label">Median session</span>
+      <div class="figure"><span class="big-num">7m12s</span><span class="unit">/ visit</span><span class="delta up">+10%</span></div>
+      <svg class="spark" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">
+        <polyline fill="none" stroke="var(--accent)" stroke-width="1.4" points="0,24 10,23 20,24 30,21 40,19 50,20 60,17 70,18 80,15 90,14 100,12"/>
+      </svg>
+      <div class="range"><span>6m 31s</span><span>7m 12s</span></div>
+    </div>
+
+    <div class="item">
+      <span class="label">Return rate</span>
+      <div class="figure"><span class="big-num">31%</span><span class="unit">/ week 4</span><span class="delta down">−2 pts</span></div>
+      <svg class="spark" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">
+        <polyline fill="none" stroke="color-mix(in srgb, var(--ink) 30%, transparent)" stroke-width="1.4" points="0,12 10,13 20,11 30,14 40,13 50,15 60,14 70,16 80,15 90,17 100,18"/>
+      </svg>
+      <div class="range"><span>33%</span><span>31%</span></div>
+    </div>
+
+    <div class="item">
+      <span class="label">Cost per reader</span>
+      <div class="figure"><span class="big-num">$0.041</span><span class="unit">/ mo</span><span class="delta up">−13%</span></div>
+      <svg class="spark" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">
+        <polyline fill="none" stroke="var(--accent)" stroke-width="1.4" points="0,7 10,9 20,8 30,12 40,11 50,15 60,14 70,18 80,21 90,22 100,24"/>
+      </svg>
+      <div class="range"><span>$0.047</span><span>$0.041</span></div>
+    </div>
+
+    <div class="item">
+      <span class="label">P95 load</span>
+      <div class="figure"><span class="big-num">1.28s</span><span class="unit">/ page</span><span class="delta down">+0.1s</span></div>
+      <svg class="spark" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">
+        <polyline fill="none" stroke="color-mix(in srgb, var(--ink) 30%, transparent)" stroke-width="1.4" points="0,15 10,14 20,16 30,15 40,17 50,16 60,18 70,17 80,19 90,18 100,20"/>
+      </svg>
+      <div class="range"><span>1.18s</span><span>1.28s</span></div>
+    </div>
+  </section>
+
+  <p class="note">Sparklines are indexed to their own range; read the start and end values, not the height.</p>
+
+  <footer class="src">
+    <span>Example data for layout testing — replace before publishing.</span>
+    <span>Source · analytics export</span>
+  </footer>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Macro Longevity · Infographics</title>
+<style>/* Infographic base — neutral editorial defaults.
+   Override by injecting a project theme (any CSS defining these custom properties). */
+
+:root {
+  --paper: #f6f5f2;
+  --surface: #ffffff;
+  --ink: #16181c;
+  --ink2: #3a3f46;
+  --mute: #6a7280;
+  --hair: #d8d6d1;
+  --accent: #1f5fbf;
+  --accent-2: #b4471f;
+
+  --font-display: ui-serif, Georgia, "Times New Roman", serif;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --pad: 64px;
+  --gap: 24px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+body { font-family: var(--font-sans); font-size: 16px; line-height: 1.5; }
+
+.poster {
+  width: 100%;
+  height: 100%;
+  padding: var(--pad);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  margin: 0;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.rule { height: 1px; background: var(--hair); border: 0; margin: 0; }
+
+.num {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 0.86;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.src {
+  margin-top: auto;
+  padding-top: 18px;
+  border-top: 1px solid var(--hair);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--mute);
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--hair);
+  border-radius: 4px;
+  padding: 20px;
+}
+
+.big-num {
+  font-family: var(--font-mono);
+  font-size: 34px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.label { font-size: 12px; color: var(--mute); letter-spacing: 0.02em; }
+
+.spark { display: block; width: 100%; height: 34px; }
+
+.accent { color: var(--accent); }
+.accent-fill { fill: var(--accent); }
+
+/* Charts: no gridlines, no borders, labels direct. */
+.chart-note {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  color: var(--mute);
+}
+
+.axis-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  fill: var(--mute);
+}
+
+.value-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--ink2);
+  font-variant-numeric: tabular-nums;
+}
+</style>
+<link rel="stylesheet" href="../../css/variables.css">
+<style>
+  body { background: var(--paper); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 48px 28px 64px; }
+  .hdr { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--hair); flex-wrap: wrap; }
+  h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(28px, 4vw, 42px); letter-spacing: -.02em; margin: 28px 0 10px; color: var(--ink); text-wrap: balance; }
+  .sub { color: var(--ink2); max-width: 60ch; line-height: 1.6; margin: 0 0 30px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 26px; }
+  figure { margin: 0; }
+  figure a { display: block; }
+  img { width: 100%; height: auto; border: 1px solid var(--hair); background: #fff; display: block; }
+  figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-top: 9px; font-family: var(--font-mono); font-size: 11px; color: var(--mute); text-transform: uppercase; letter-spacing: .08em; }
+  figcaption b { font-family: var(--font-sans); font-weight: 500; font-size: 13px; color: var(--ink2); text-transform: none; letter-spacing: 0; }
+  figcaption a { color: var(--accent); text-decoration: none; }
+  figcaption a:hover { text-decoration: underline; }
+  .foot { margin-top: 46px; padding-top: 14px; border-top: 1px solid var(--hair); display: flex; justify-content: space-between; gap: 16px; font-family: var(--font-mono); font-size: 10px; color: var(--mute); flex-wrap: wrap; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hdr">
+    <span class="eyebrow">Macro Longevity · Infographics</span>
+    <span class="eyebrow">5 pages · PDF</span>
+  </div>
+  <h1>A4 infographics, rendered from HTML</h1>
+  <p class="sub">Each page is authored as HTML and rendered to a vector PDF at 210 × 297 mm. Click a page to open the PDF.</p>
+  <div class="grid">
+      <figure>
+        <a href="01-hero-stat.pdf"><img src="01-hero-stat.png" alt="Hero Stat" loading="lazy"></a>
+        <figcaption><b>Hero Stat</b><a href="01-hero-stat.pdf">PDF</a></figcaption>
+      </figure>
+      <figure>
+        <a href="02-kpi-grid.pdf"><img src="02-kpi-grid.png" alt="KPI Grid" loading="lazy"></a>
+        <figcaption><b>KPI Grid</b><a href="02-kpi-grid.pdf">PDF</a></figcaption>
+      </figure>
+      <figure>
+        <a href="03-chart-board.pdf"><img src="03-chart-board.png" alt="Chart Board" loading="lazy"></a>
+        <figcaption><b>Chart Board</b><a href="03-chart-board.pdf">PDF</a></figcaption>
+      </figure>
+      <figure>
+        <a href="04-chart-js.pdf"><img src="04-chart-js.png" alt="Chart JS" loading="lazy"></a>
+        <figcaption><b>Chart JS</b><a href="04-chart-js.pdf">PDF</a></figcaption>
+      </figure>
+      <figure>
+        <a href="05-vega.pdf"><img src="05-vega.png" alt="Vega" loading="lazy"></a>
+        <figcaption><b>Vega</b><a href="05-vega.pdf">PDF</a></figcaption>
+      </figure>
+  </div>
+  <div class="foot">
+    <span>Example data — replace before publishing.</span>
+    <span>infographics</span>
+  </div>
+</div>
+</body>
+</html>
