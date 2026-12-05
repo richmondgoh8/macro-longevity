@@ -1,0 +1,450 @@
+{
+  "version": 1,
+  "checkedAt": "2026-12-05",
+  "method": "Rank is the geometric mean of four 1–5 scores: effect on a hard outcome, certainty of the evidence, low cost, and ease. Strong evidence means randomised evidence, a consistent meta-analysis or a current guideline; animal and mechanistic studies are not counted as support. Scores are editorial judgements anchored to the listed sources, not extracted effect sizes.",
+  "axes": {
+    "effect": "Effect on a hard outcome",
+    "certainty": "Certainty of the evidence",
+    "cost": "Low cost",
+    "friction": "Ease"
+  },
+  "claims": [
+    {
+      "id": "smoke-free",
+      "pillar": "protection",
+      "title": "Stay smoke-free, or get help to stop",
+      "advice": "If you smoke, treat quitting as the single highest-value action available.",
+      "why": "Largest avoidable risk with a free, evidence-backed route out. Friction is high only while quitting.",
+      "verdict": "yes",
+      "outcome": "hard",
+      "evidence": "strong",
+      "scores": { "effect": 5, "certainty": 5, "cost": 5, "friction": 4 },
+      "population": "Adults who smoke",
+      "sg": "Free and subsidised cessation support through HPB iQuit and polyclinics.",
+      "caveat": "",
+      "page": "pages/protection/illness.html#vaccinations",
+      "reviewed": "2026-12-05",
+      "inDecisions": true,
+      "sources": [
+        { "label": "WHO tobacco fact sheet", "url": "https://www.who.int/news-room/fact-sheets/detail/tobacco", "year": 2026, "type": "agency" },
+        { "label": "HPB iQuit programme", "url": "https://www.healthhub.sg/programmes/iquit", "year": 2026, "type": "agency" }
+      ]
+    },
+    {
+      "id": "blood-pressure",
+      "pillar": "biomarkers",
+      "title": "Know your blood pressure, and treat it if high",
+      "advice": "Measure it at home or at a polyclinic. The international target is below 130/80; Singapore ACE treats lower-risk adults to below 140/90.",
+      "why": "Randomised mortality benefit, cheap measurement, and it is silent until it is not.",
+      "verdict": "yes",
+      "outcome": "hard",
+      "evidence": "strong",
+      "scores": { "effect": 5, "certainty": 5, "cost": 5, "friction": 4 },
+      "population": "Adults with elevated blood pressure",
+      "sg": "Home monitors from about S$40; polyclinic checks are inexpensive.",
+      "caveat": "Dizziness or falls on treatment need review with your doctor.",
+      "page": "pages/biomarkers/tracker.html#baseline-title",
+      "reviewed": "2026-12-05",
+      "inDecisions": true,
+      "sources": [
+        { "label": "2025 AHA/ACC high blood pressure guideline", "url": "https://www.ahajournals.org/doi/10.1161/HYP.0000000000000249", "year": 2025, "type": "guideline" },
+        { "label": "SPRINT trial (NEJM, 2015)", "url": "https://doi.org/10.1056/NEJMoa1511939", "year": 2015, "type": "trial" },
+        { "label": "Singapore ACE hypertension ACG", "url": "https://www.ace-hta.gov.sg/healthcare-professionals/acg/hypertension---tailoring-the-management-plan-to-optimise-blood-pressure-control-acg/", "year": 2023, "type": "guideline" }
+      ]
+    },
+    {
+      "id": "fibre-base",
+      "pillar": "nutrition",
+      "title": "Build meals on fibre and whole foods",
+      "advice": "Vegetables, whole grains, beans and fruit first. Aim for at least 25 g of fibre a day.",
+      "why": "Dose-dependent mortality association with no equipment, no travel and no cost premium.",
+      "verdict": "yes",
+      "outcome": "hard",
+      "evidence": "strong",
+      "scores": { "effect": 4, "certainty": 4, "cost": 5, "friction": 4 },
+      "population": "General adults",
+      "sg": "Cai fan with two vegetable dishes and brown rice is the cheap version.",
+      "caveat": "",
+      "page": "pages/nutrition/meals.html#levers-title",
+      "reviewed": "2026-12-05",
+      "inDecisions": true,
+      "sources": [
+        { "label": "Reynolds et al., Lancet 2019", "url": "https://doi.org/10.1016/S0140-6736(18)31809-9", "year": 2019, "type": "review" },
+        { "label": "WHO healthy diet fact sheet", "url": "https://www.who.int/news-room/fact-sheets/detail/healthy-diet", "year": 2026, "type": "guideline" }
+      ]
+    },
+    {
+      "id": "sugary-drinks",
+      "pillar": "nutrition",
+      "title": "Drop sugary drinks as a default",
+      "advice": "Kopi, teh, bubble tea and soft drinks are the easiest liquid calories to remove. Order less sweet, or switch to water.",
+      "why": "Observational, but consistent across cohorts and the swap costs nothing.",
+      "verdict": "consider",
+      "outcome": "hard",
+      "evidence": "moderate",
+      "scores": { "effect": 4, "certainty": 4, "cost": 5, "friction": 4 },
+      "population": "General adults, especially daily soft-drink consumers",
+      "sg": "Hawker centres make this a habit edit, not a diet.",
+      "caveat": "",
+      "page": "pages/nutrition/labels.html#quick-title",
+      "reviewed": "2026-12-05",
+      "inDecisions": true,
+      "sources": [
+        { "label": "Malik & Hu, Circulation 2019", "url": "https://doi.org/10.1161/CIRCULATIONAHA.118.037401", "year": 2019, "type": "review" }
+      ]
+    },
+    {
+      "id": "cardio",
+      "pillar": "movement",
+      "title": "Move often: 150 minutes a week, or 75 vigorous",
+      "advice": "Two short walks plus one longer session clears the guideline, and benefit starts around 5,000 steps. Pace matters more than sport.",
+      "why": "Largest mortality effect per hour of any intervention here; friction is only the first session.",
+      "verdict": "yes",
+      "outcome": "hard",
+      "evidence": "strong",
+      "scores": { "effect": 5, "certainty": 4, "cost": 5, "friction": 3 },
+      "population": "Adults",
+      "sg": "PCN, park connectors and HDB stairwells need no membership.",
+      "caveat": "Chest pain or unexplained breathlessness needs medical review before intensifying.",
+      "page": "pages/movement/cardio.html#walking-title",
+      "reviewed": "2026-12-05",
+      "inDecisions": true,
+      "sources": [
+        { "label": "2026 ACC exercise prescription statement", "url": "https://www.acc.org/latest-in-cardiology/journal-scans/2026/10/14/09/58/acc-scientific-statement-calls-for-exercise-prescription", "year": 2026, "type": "guideline" },
+        { "label": "WHO 2020 physical activity guidelines", "url": "https://www.who.int/publications/i/item/9789240015128", "year": 2020, "type": "guideline" }
+      ]
+    },
+    {
+      "id": "vaccination",
+      "pillar": "protection",
+      "title": "Review vaccines you are due for",
+      "advice": "Check influenza, pneumococcal, hepatitis B and HPV eligibility against the national adult schedule. Medisave can pay for some.",
+      "why": "One appointment, years of coverage, and the cost is partly subsidised.",
+      "verdict": "yes",
+      "outcome": "hard",
+      "evidence": "strong",
+      "scores": { "effect": 3, "certainty": 4, "cost": 4, "friction": 4 },
+      "population": "Adults due for national schedule vaccines",
+      "sg": "Subsidies apply at public healthcare settings; Medisave covers listed vaccines.",
+      "caveat": "Previous anaphylaxis to a vaccine component; discuss with your doctor.",
+      "page": "pages/protection/illness.html#vaccinations",
+      "reviewed": "2026-12-05",
+      "inDecisions": true,
+      "sources": [
+        { "label": "CDA Singapore vaccination schedule", "url": "https://www.cda.gov.sg/public/vaccinations/", "year": 2026, "type": "agency" }
+      ]
+    },
+    {
+      "id": "lp-a",
+      "pillar": "biomarkers",
+      "title": "Measure Lp(a) once",
+      "advice": "A single Lp(a) test is now recommended for every adult. If it is 125 nmol/L or higher, test first-degree relatives too.",
+      "why": "A strong inherited risk marker with a Class 1 recommendation. No proven Lp(a)-specific therapy yet, so the action is to control the rest of the risk.",
+      "verdict": "yes",
+      "outcome": "surrogate",
+      "evidence": "strong",
+      "scores": { "effect": 3, "certainty": 4, "cost": 4, "friction": 4 },
+      "population": "All adults, once",
+      "sg": "Ask for Lp(a) as an add-on to a lipid panel; it is not part of national screening.",
+      "caveat": "HORIZON lowered Lp(a) by 78% with no MACE benefit. Do not expect a drug to fix it yet.",
+      "page": "pages/biomarkers/lipids.html#cholesterol-apob",
+      "reviewed": "2026-12-05",
+      "inDecisions": true,
+      "sources": [
+        { "label": "2026 ACC/AHA dyslipidaemia guideline, Lp(a) recommendation", "url": "https://www.guidelinecentral.com/guideline/5099440/", "year": 2026, "type": "guideline" },
+        { "label": "ACC: putting the 2026 guideline into practice", "url": "https://www.acc.org/latest-in-cardiology/articles/2026/07/01/01/prioritizing-health", "year": 2026, "type": "guideline" },
+        { "label": "HORIZON: Lp(a) fell 78%, outcomes neutral", "url": "https://www.acc.org/latest-in-cardiology/articles/2026/11/06/14/37/sat-10am-lpa-aha-2026", "year": 2026, "type": "trial" }
+      ]
+    },
+    {
+      "id": "apob",
+      "pillar": "biomarkers",
+      "title": "Use ApoB to refine, not replace, LDL-C",
+      "advice": "LDL-C stays the primary target. Add ApoB when you are on treatment and have ASCVD, CKM, diabetes or triglycerides of 150 mg/dL or more.",
+      "why": "A Class 2a refinement at or near goal. It changes intensification, not the first target.",
+      "verdict": "consider",
+      "outcome": "surrogate",
+      "evidence": "moderate",
+      "scores": { "effect": 3, "certainty": 4, "cost": 4, "friction": 3 },
+      "population": "Adults on lipid-lowering therapy with ASCVD, CKM, diabetes or TG ≥150 mg/dL",
+      "sg": "Healthier SG and polyclinic panels cover lipids; ApoB may be an add-on.",
+      "caveat": "No outcome trial has randomised treatment to an ApoB target.",
+      "page": "pages/biomarkers/lipids.html#cholesterol-apob",
+      "reviewed": "2026-12-05",
+      "inDecisions": true,
+      "sources": [
+        { "label": "2026 ACC/AHA dyslipidaemia guideline, ApoB recommendations", "url": "https://www.guidelinecentral.com/guideline/5099440/", "year": 2026, "type": "guideline" },
+        { "label": "ACC: what changed in the 2026 guideline", "url": "https://www.acc.org/latest-in-cardiology/articles/2026/09/01/01/feature-getting-to-goals", "year": 2026, "type": "guideline" }
+      ]
+    },
+    {
+      "id": "sleep-regularity",
+      "pillar": "sleep",
+      "title": "Protect a regular wake time",
+      "advice": "Keep the wake time steady, including weekends, and get light early. Regularity tracks mortality risk more closely than total duration.",
+      "why": "Free and behavioural; certainty is only moderate because the evidence is cohort-based.",
+      "verdict": "yes",
+      "outcome": "hard",
+      "evidence": "moderate",
+      "scores": { "effect": 4, "certainty": 3, "cost": 5, "friction": 3 },
+      "population": "Adults",
+      "sg": "No cost. Heat and light exposure are the local obstacles, not motivation.",
+      "caveat": "Loud snoring with daytime sleepiness warrants a sleep-apnoea assessment.",
+      "page": "pages/sleep/foundations.html#behaviours-title",
+      "reviewed": "2026-12-05",
+      "inDecisions": true,
+      "sources": [
+        { "label": "Windred et al., SLEEP 2024", "url": "https://doi.org/10.1093/sleep/zsad253", "year": 2024, "type": "cohort" },
+        { "label": "AASM adult sleep duration recommendation", "url": "https://aasm.org/resources/pdf/sleepdurationrecommendations.pdf", "year": 2015, "type": "guideline" }
+      ]
+    },
+    {
+      "id": "sun-protection",
+      "pillar": "protection",
+      "title": "Treat UV as a daily exposure, not a beach problem",
+      "advice": "Shade, clothing and sunscreen for ordinary days. Singapore's UV index is high year-round, including on overcast afternoons.",
+      "why": "Cheap and constant. Daily sunscreen was consistent with fewer melanomas, though the trial confidence interval crosses one.",
+      "verdict": "consider",
+      "outcome": "hard",
+      "evidence": "moderate",
+      "scores": { "effect": 3, "certainty": 3, "cost": 4, "friction": 4 },
+      "population": "Adults with sun exposure",
+      "sg": "UV peaks 11am–3pm; NEA publishes the index daily.",
+      "caveat": "The Nambour melanoma HR was 0.50 (95% CI 0.24–1.02), so the direction is supportive, not proof.",
+      "page": "pages/protection/skin.html#routine-title",
+      "reviewed": "2026-12-05",
+      "inDecisions": true,
+      "sources": [
+        { "label": "WHO ultraviolet radiation fact sheet", "url": "https://www.who.int/news-room/fact-sheets/detail/ultraviolet-radiation", "year": 2026, "type": "agency" },
+        { "label": "Nambour sunscreen follow-up, J Clin Oncol 2011", "url": "https://pubmed.ncbi.nlm.nih.gov/21135266/", "year": 2011, "type": "trial" }
+      ]
+    },
+    {
+      "id": "alcohol",
+      "pillar": "nutrition",
+      "title": "Drink less, and not daily",
+      "advice": "There is no safe level. Fewer drinking days beats smaller pours.",
+      "why": "Alcohol is a Group 1 carcinogen linked to at least seven cancers. The direction is consistent even where exposure modelling is contested.",
+      "verdict": "consider",
+      "outcome": "hard",
+      "evidence": "moderate",
+      "scores": { "effect": 3, "certainty": 4, "cost": 5, "friction": 3 },
+      "population": "Adults who drink",
+      "sg": "Alcohol is expensive here, which makes reduction cheaper than it looks.",
+      "caveat": "Withdrawal in dependent drinkers can be dangerous; seek medical support.",
+      "page": "pages/nutrition/meals.html#levers-title",
+      "reviewed": "2026-12-05",
+      "inDecisions": true,
+      "sources": [
+        { "label": "WHO Europe: no safe level of alcohol", "url": "https://www.who.int/europe/news/item/04-01-2023-no-level-of-alcohol-consumption-is-safe-for-our-health", "year": 2023, "type": "agency" },
+        { "label": "GBD 2016 alcohol burden, Lancet 2018", "url": "https://doi.org/10.1016/S0140-6736(18)31310-2", "year": 2018, "type": "review" }
+      ]
+    },
+    {
+      "id": "strength",
+      "pillar": "movement",
+      "title": "Train strength for 90–119 minutes a week",
+      "advice": "About three 30–40 minute sessions. The mortality benefit plateaus around 120 minutes, so more is not better.",
+      "why": "147,374 adults followed for up to 30 years: 13% lower all-cause mortality at 90–119 minutes a week, with no additional benefit above 120.",
+      "verdict": "yes",
+      "outcome": "hard",
+      "evidence": "strong",
+      "scores": { "effect": 5, "certainty": 4, "cost": 4, "friction": 3 },
+      "population": "Adults, including older adults",
+      "sg": "ActiveSG gyms and HDB fitness corners cost little or nothing.",
+      "caveat": "Recent injury or uncontrolled hypertension: get the movements cleared first.",
+      "page": "pages/movement/strength.html#calisthenics-title",
+      "reviewed": "2026-12-05",
+      "inDecisions": true,
+      "sources": [
+        { "label": "Zhang et al., Br J Sports Med 2026", "url": "https://pubmed.ncbi.nlm.nih.gov/42230125/", "year": 2026, "type": "cohort" },
+        { "label": "WHO 2020 physical activity guidelines", "url": "https://www.who.int/publications/i/item/9789240015128", "year": 2020, "type": "guideline" }
+      ]
+    },
+    {
+      "id": "protein",
+      "pillar": "nutrition",
+      "title": "Get enough protein for your age",
+      "advice": "1.0–1.2 g per kg a day after 50, and 1.2–1.5 when ill. Spread it across meals.",
+      "why": "ESPEN guideline. The practical gap is at older ages, not in a normal younger diet.",
+      "verdict": "yes",
+      "outcome": "surrogate",
+      "evidence": "moderate",
+      "scores": { "effect": 3, "certainty": 3, "cost": 3, "friction": 3 },
+      "population": "Adults 50 and older",
+      "sg": "Tofu, eggs, fish and chicken are cheap here; supplements are rarely needed.",
+      "caveat": "Reduced kidney function: confirm targets with your doctor.",
+      "page": "pages/nutrition/meals.html#levers-title",
+      "reviewed": "2026-12-05",
+      "inDecisions": true,
+      "sources": [
+        { "label": "ESPEN protein guidance for older adults", "url": "https://pubmed.ncbi.nlm.nih.gov/24814383/", "year": 2014, "type": "guideline" }
+      ]
+    },
+    {
+      "id": "sodium",
+      "pillar": "nutrition",
+      "title": "Cut sodium below 2,000 mg a day",
+      "advice": "Cook with less salt and sauce. 95% of Singapore residents exceed the limit, averaging about 4,000 mg a day.",
+      "why": "WHO strong recommendation, and the local average is double the limit. Most of it comes from cooking and sauces, not the salt shaker.",
+      "verdict": "yes",
+      "outcome": "hard",
+      "evidence": "strong",
+      "scores": { "effect": 4, "certainty": 4, "cost": 4, "friction": 3 },
+      "population": "General adults in Singapore",
+      "sg": "Hawker food and sauces are the main sources; ask for less gravy and skip the extra soy.",
+      "caveat": "Very large sudden salt cuts can be risky in some older adults; change gradually.",
+      "page": "pages/nutrition/meals.html#levers-title",
+      "reviewed": "2026-12-05",
+      "inDecisions": true,
+      "sources": [
+        { "label": "WHO sodium reduction fact sheet", "url": "https://www.who.int/news-room/fact-sheets/detail/sodium-reduction", "year": 2026, "type": "guideline" },
+        { "label": "MOH/HPB NPHS and NNS 2025 release", "url": "https://www.moh.gov.sg/newsroom/national-health-surveys-show-singaporeans-are-embracing-healthier-lifestyles--with-a-need-to-improve-our-diet-quality-/", "year": 2026, "type": "agency" }
+      ]
+    },
+    {
+      "id": "steps",
+      "pillar": "movement",
+      "title": "Walk 7,000–9,000 steps a day",
+      "advice": "Walk 7,000–9,000 steps a day. Benefit starts around 5,000 and the gain flattens above 10,000.",
+      "why": "ACC 2026 statement and cohort data. A practical target, not a causal threshold; more steps help until the plateau.",
+      "verdict": "yes",
+      "outcome": "hard",
+      "evidence": "moderate",
+      "scores": { "effect": 3, "certainty": 3, "cost": 5, "friction": 4 },
+      "population": "Adults",
+      "sg": "Post-meal loops around the block count; heat is the main scheduling constraint.",
+      "caveat": "Step counts are observational. Do not treat 10,000 as a medical threshold.",
+      "page": "pages/movement/cardio.html#walking-title",
+      "reviewed": "2026-12-05",
+      "inDecisions": false,
+      "sources": [
+        { "label": "2026 ACC exercise prescription statement", "url": "https://www.acc.org/latest-in-cardiology/journal-scans/2026/10/14/09/58/acc-scientific-statement-calls-for-exercise-prescription", "year": 2026, "type": "guideline" },
+        { "label": "Paluch et al., steps and mortality", "url": "https://pubmed.ncbi.nlm.nih.gov/35247352/", "year": 2022, "type": "review" }
+      ]
+    },
+    {
+      "id": "cbti",
+      "pillar": "sleep",
+      "title": "Treat chronic insomnia with CBT-I first",
+      "advice": "Cognitive behavioural therapy for insomnia is first-line. App, phone and web versions all work.",
+      "why": "ACP guideline. It is more durable than hypnotics and has no dependence risk.",
+      "verdict": "yes",
+      "outcome": "hard",
+      "evidence": "strong",
+      "scores": { "effect": 4, "certainty": 5, "cost": 3, "friction": 2 },
+      "population": "Adults with chronic insomnia",
+      "sg": "Ask a GP or polyclinic for a referral; digital CBT-I is the cheapest route.",
+      "caveat": "",
+      "page": "pages/sleep/foundations.html#behaviours-title",
+      "reviewed": "2026-12-05",
+      "inDecisions": false,
+      "sources": [
+        { "label": "ACP: CBT-I is initial treatment for chronic insomnia", "url": "https://www.acponline.org/acp-newsroom/acp-recommends-cognitive-behavioral-therapy-as-initial-treatment-for-chronic-insomnia", "year": 2016, "type": "guideline" }
+      ]
+    },
+    {
+      "id": "vitamin-d",
+      "pillar": "nutrition",
+      "title": "Take the vitamin D allowance, not a megadose",
+      "advice": "600 IU a day to age 70, 800 IU after. No routine testing in healthy adults.",
+      "why": "Endocrine Society 2024. Adults 75 and older may take more for mortality, but the signal does not generalise.",
+      "verdict": "consider",
+      "outcome": "mixed",
+      "evidence": "moderate",
+      "scores": { "effect": 2, "certainty": 3, "cost": 4, "friction": 4 },
+      "population": "Healthy adults",
+      "sg": "Year-round indoor work and sun avoidance make the allowance more relevant here.",
+      "caveat": "Do not take high-dose boluses without a clinical reason.",
+      "page": "pages/nutrition/supplements.html#core-stack-title",
+      "reviewed": "2026-12-05",
+      "inDecisions": false,
+      "sources": [
+        { "label": "Endocrine Society 2024 vitamin D guidance", "url": "https://www.endocrine.org/news-and-advocacy/news-room/2024/endocrine-society-recommends-healthy-adults-take-the-recommended-daily-allowance-of-vitamin-d", "year": 2024, "type": "guideline" }
+      ]
+    },
+    {
+      "id": "multivitamin",
+      "pillar": "nutrition",
+      "title": "Skip the multivitamin for longevity",
+      "advice": "No mortality benefit in 390,124 adults. Food first.",
+      "why": "A daily multivitamin is not a longevity intervention, and it adds cost without an outcome.",
+      "verdict": "skip",
+      "outcome": "hard",
+      "evidence": "strong",
+      "scores": { "effect": 1, "certainty": 4, "cost": 3, "friction": 5 },
+      "population": "General adults",
+      "sg": "If a clinician has diagnosed a deficiency, that is a different decision.",
+      "caveat": "",
+      "page": "pages/nutrition/supplements.html#anti-hype-title",
+      "reviewed": "2026-12-05",
+      "inDecisions": false,
+      "sources": [
+        { "label": "NCI: multivitamins and risk of death", "url": "https://dceg.cancer.gov/news-events/news/2024/multivitamins-risk-of-death", "year": 2024, "type": "cohort" }
+      ]
+    },
+    {
+      "id": "omega-3",
+      "pillar": "nutrition",
+      "title": "Get omega-3 from food, not a pill for prevention",
+      "advice": "Supplements have little or no effect on deaths or cardiovascular events. Prescription EPA is a different product.",
+      "why": "Cochrane high-certainty review. Food sources carry the same benefit without the capsule.",
+      "verdict": "consider",
+      "outcome": "hard",
+      "evidence": "moderate",
+      "scores": { "effect": 2, "certainty": 3, "cost": 3, "friction": 4 },
+      "population": "General adults",
+      "sg": "Saba, sardines and salmon are the local food-first route.",
+      "caveat": "Do not stop a prescribed omega-3 medicine based on this page.",
+      "page": "pages/nutrition/supplements.html#core-stack-title",
+      "reviewed": "2026-12-05",
+      "inDecisions": false,
+      "sources": [
+        { "label": "Cochrane: omega-3 intake and cardiovascular disease", "url": "https://www.cochrane.org/evidence/CD003177_omega-3-intake-cardiovascular-disease", "year": 2020, "type": "review" }
+      ]
+    },
+    {
+      "id": "ultra-processed",
+      "pillar": "nutrition",
+      "title": "Eat fewer ultra-processed foods",
+      "advice": "Highest versus lowest intake is associated with 15% higher all-cause mortality; 10% higher per 10% increment.",
+      "why": "Observational, but the direction is consistent. NOVA is contested, so say associated, not causes.",
+      "verdict": "consider",
+      "outcome": "hard",
+      "evidence": "moderate",
+      "scores": { "effect": 3, "certainty": 3, "cost": 3, "friction": 3 },
+      "population": "General adults",
+      "sg": "The practical target is packet snacks and processed meat, not every packaged food.",
+      "caveat": "Observational; residual confounding is plausible.",
+      "page": "pages/nutrition/labels.html#processing-title",
+      "reviewed": "2026-12-05",
+      "inDecisions": false,
+      "sources": [
+        { "label": "Ultra-processed food and mortality, systematic review 2025", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11874696/", "year": 2025, "type": "review" }
+      ]
+    }
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-05",
+      "title": "Evidence refresh: NPHS 2025 and the 2026 guidelines",
+      "summary": "Every claim re-checked against live sources. The changes below are the ones that alter advice or rank, not typo fixes.",
+      "changes": [
+        { "claimId": "apob", "text": "Reframed: LDL-C remains the primary target; ApoB is a Class 2a refinement, not a replacement." },
+        { "claimId": "strength", "text": "Dose raised from 30–75 to 90–119 minutes a week after the 2026 BMJ dose-response." },
+        { "claimId": "alcohol", "text": "Certainty raised and advice hardened: no safe level, Group 1 carcinogen." },
+        { "claimId": "lp-a", "text": "New: one Lp(a) test per adult, with family cascade and the HORIZON caveat." },
+        { "claimId": "sodium", "text": "New: below 2,000 mg a day, with the NPHS 2025 average of about 4,000 mg." },
+        { "claimId": "sun-protection", "text": "Nambour trial added; the claim is now directional, not proof." }
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "title": "Steps target raised on request",
+      "summary": "The practical daily target moved up, without changing what the evidence says about where benefit starts or plateaus.",
+      "changes": [
+        { "claimId": "steps", "text": "Target raised from 5,000–7,000 to 7,000–9,000 steps a day. Benefit still begins near 5,000 and flattens above 10,000; the number is a target, not a diagnosis." }
+      ]
+    }
+  ]
+}

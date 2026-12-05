@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="text-scale" content="scale" />
     <meta name="description" content="HbA1c reflects about three months of average glucose. You influence it meal by meal: what you eat first, how much fibre sits in the gut, and whether you walk afterwards." />
-    <meta name="theme-color" content="#eff3f1" />
+    <meta name="theme-color" content="#f3f5f4" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -15,14 +15,14 @@
       content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'self'; form-action 'none'"
     />
     <link rel="canonical" href="https://hazelah.me/macro-longevity/pages/biomarkers/glucose.html" />
-    <script src="../../js/theme.js?v=1"></script>
+    <script src="../../js/theme.js?v=2"></script>
     <link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png" />
     <link rel="manifest" href="../../manifest.json" />
-    <link rel="preload" href="../../fonts/libre-baskerville-400.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="../../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="../../css/variables.css?v=14" />
-    <link rel="stylesheet" href="../../css/style.css?v=35" />
+    <link rel="preload" href="../../fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../../fonts/plexmono-400-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../../css/variables.css?v=16" />
+    <link rel="stylesheet" href="../../css/style.css?v=38" />
     <title>Glucose & HbA1c · Macro Longevity</title>
   </head>
   <body>
@@ -90,7 +90,7 @@
           <p class="eyebrow">Meal by meal</p>
           <h1 id="page-title">Glucose & HbA1c</h1>
           <p class="deck">HbA1c reflects about three months of average glucose. You influence it meal by meal: what you eat first, how much fibre sits in the gut, and whether you walk afterwards.</p>
-          <p class="as-of">Evidence checked as of: 30 November 2026 · Post-meal walking and lower-glycaemic diets.</p>
+          <p class="as-of">Evidence checked as of: 5 December 2026 · Post-meal walking and lower-glycaemic diets.</p>
         </div>
       </section>
       <aside class="story-rail" aria-label="Chapter navigation">
@@ -110,11 +110,13 @@
             <a class="button" href="#fasting">Fasting vs. HbA1c</a>
             <a class="button" href="#post-meal">Post-meal spike</a>
             <a class="button" href="#targets">Clinical targets</a>
+            <a class="button" href="#ckm">CKM stage</a>
           </div>
         </nav>
         <!-- @chrome:sheet -->
 <template id="chapter-sheet-chapters">
-      <div class="book-chapters" role="navigation" aria-label="Pillars">
+      <div class="book-chapters" role="navigation" aria-label="Pillars and evidence">
+        <a class="chapter-atlas" href="../../evidence/index.html"><span class="chapter-num">Atlas</span>Evidence Atlas</a>
         <p class="book-chapters-title">Pillars</p>
         <div class="chapter-tree">
         <section class="chapter-group">
@@ -356,6 +358,23 @@
             </table>
           </div>
 
+          <h3 id="ckm">CKM stage and the drug threshold</h3>
+          <p>
+            The 2026 cardiovascular-kidney-metabolic framework stages risk from 0
+            to 4. Stage 1 is excess adiposity or a borderline HbA1c of 5.7–6.4%;
+            stage 2 adds metabolic risk factors, kidney disease or both; stages 3
+            and 4 are subclinical and clinical cardiovascular disease. It is a
+            communication device, not a new diagnosis, and Asian waist cut-offs are
+            lower than the general table.
+          </p>
+          <p>
+            For type 2 diabetes with CKM stage 2 or 3 and a 10-year PREVENT-CVD
+            score of 7.5% or higher, the guideline recommends an SGLT2 inhibitor or
+            a GLP-1 receptor agonist (Class 1). Metformin still lowers glucose, but
+            it has no proven cardiorenal outcome benefit. Ask your clinic which
+            category you are in rather than inferring it from one number.
+          </p>
+
           <aside class="synergy-strip" aria-labelledby="synergy-glucose">
             <p class="synergy-title" id="synergy-glucose">Timing &amp; synergies</p>
             <div class="synergy-col synergy-when">
@@ -415,6 +434,12 @@
               >
             </li>
             <li>
+              <a href="https://www.acc.org/latest-in-cardiology/articles/2026/10/19/18/12/ckm-syndrome"
+                >2026 CKM syndrome guideline. Stages 0–4 and the SGLT2i or GLP-1
+                receptor agonist threshold in type 2 diabetes.</a
+              >
+            </li>
+            <li>
               <a href="https://www.bmj.com/content/374/bmj.n1651"
                 >BMJ 2021. Lower-glycaemic-index diets and glycaemic control:
                 systematic review and meta-analysis.</a
@@ -433,7 +458,7 @@
 <footer class="chapter-pager">
         <a class="pager-link pager-prev" rel="prev" href="lipids.html">
           <span class="pager-label">← 15 · Lipids &amp; ApoB</span>
-          <span class="pager-teaser">One particle target, three food levers</span>
+          <span class="pager-teaser">LDL-C first, ApoB refine, Lp(a) once</span>
         </a>
         <a class="pager-link pager-next" rel="next" href="tracker.html">
           <span class="pager-label">17 · Personal Tracker &amp; SG Screening →</span>

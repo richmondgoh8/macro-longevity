@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="text-scale" content="scale" />
     <meta name="description" content="High blood pressure, ApoB and HbA1c remodel arteries and kidneys for decades before symptoms. Measure early, log the trend, and act on the numbers that change care." />
-    <meta name="theme-color" content="#eff3f1" />
+    <meta name="theme-color" content="#f3f5f4" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -15,14 +15,14 @@
       content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'self'; form-action 'none'"
     />
     <link rel="canonical" href="https://hazelah.me/macro-longevity/pages/biomarkers/index.html" />
-    <script src="../../js/theme.js?v=1"></script>
+    <script src="../../js/theme.js?v=2"></script>
     <link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png" />
     <link rel="manifest" href="../../manifest.json" />
-    <link rel="preload" href="../../fonts/libre-baskerville-400.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="../../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="../../css/variables.css?v=14" />
-    <link rel="stylesheet" href="../../css/style.css?v=35" />
+    <link rel="preload" href="../../fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../../fonts/plexmono-400-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../../css/variables.css?v=16" />
+    <link rel="stylesheet" href="../../css/style.css?v=38" />
     <title>Biomarkers · Macro Longevity</title>
   </head>
   <body>
@@ -90,7 +90,7 @@
           <p class="eyebrow">Measure the silent drivers</p>
           <h1 id="page-title">Biomarkers</h1>
           <p class="deck">High blood pressure, ApoB and HbA1c remodel arteries and kidneys for decades before symptoms. Measure early, log the trend, and act on the numbers that change care.</p>
-          <p class="as-of">Evidence checked as of: 30 November 2026 · Singapore screening ages and subsidies. Results stay in this browser.</p>
+          <p class="as-of">Evidence checked as of: 5 December 2026 · Singapore screening ages and subsidies. Results stay in this browser.</p>
         </div>
       </section>
       <aside class="story-rail" aria-label="Chapter navigation">
@@ -112,7 +112,8 @@
         </nav>
         <!-- @chrome:sheet -->
 <template id="chapter-sheet-chapters">
-      <div class="book-chapters" role="navigation" aria-label="Pillars">
+      <div class="book-chapters" role="navigation" aria-label="Pillars and evidence">
+        <a class="chapter-atlas" href="../../evidence/index.html"><span class="chapter-num">Atlas</span>Evidence Atlas</a>
         <p class="book-chapters-title">Pillars</p>
         <div class="chapter-tree">
         <section class="chapter-group">
@@ -165,17 +166,27 @@
 
     <!-- /@chrome:subnav -->
         <div class="hub-signature">
-          <p class="big-num">&lt; 2.6</p>
-          <p class="big-caption">mmol/L LDL-C is a common orientation target. Your own depends on total cardiovascular risk.</p>
+          <p class="big-num">3 tiers</p>
+          <p class="big-caption">LDL-C goals by risk: &lt;2.6 borderline/intermediate, &lt;1.8 high, &lt;1.4 very high.</p>
         </div>
         <div class="priority-links">
           <a class="button primary" href="tracker.html">Open Personal Tracker</a>
         </div>
         <ol class="dash-strip" id="targets" aria-label="Biomarkers targets">
           <li>
-            <span class="dash-step">Atherogenic load</span>
+            <span class="dash-step">Primary lipid target</span>
+            <b>LDL-C</b>
+            <span class="dash-detail">Goal depends on risk: &lt;2.6, &lt;1.8 or &lt;1.4 mmol/L.</span>
+          </li>
+          <li>
+            <span class="dash-step">Refinement</span>
             <b>ApoB</b>
-            <span class="dash-detail">Counts the particles that enter the artery wall.</span>
+            <span class="dash-detail">Adds particle count once LDL-C is at goal in higher-risk adults.</span>
+          </li>
+          <li>
+            <span class="dash-step">Genetic risk</span>
+            <b>Lp(a) · once</b>
+            <span class="dash-detail">One test per adult; ≥125 nmol/L prompts family testing.</span>
           </li>
           <li>
             <span class="dash-step">Glucose average</span>
@@ -194,8 +205,8 @@
             <span class="beat-num">1.1</span> The pillar thesis
           </p>
           <h2 id="thesis-title">Measure the drivers, not the vibes.</h2>
-          <p class="tldr-box"><strong>TL;DR:</strong> ApoB, HbA1c, blood pressure, eGFR and urine ACR cover most of the preventable risk.</p>
-        <p>A lower lab number is not automatically a longer life, but these five numbers have hard-outcome evidence behind them. ApoB tracks the particles that build plaque, HbA1c tracks average glucose, and eGFR plus urine ACR find kidney decline while blood pressure and glucose control can still protect it.</p>
+          <p class="tldr-box"><strong>TL;DR:</strong> LDL-C, blood pressure, HbA1c, eGFR and urine ACR cover most of the preventable risk. ApoB and Lp(a) refine it.</p>
+        <p>A lower lab number is not automatically a longer life, but these numbers have hard-outcome evidence behind them. LDL-C is the primary lipid target, ApoB refines treatment once LDL-C is at goal, and one Lp(a) test finds inherited risk that changes family screening. HbA1c tracks average glucose, and eGFR plus urine ACR find kidney decline while blood pressure and glucose control can still protect it.</p>
         <p>The tracker keeps your own results in this browser and reminds you which Singapore screenings apply. It does not diagnose anything; it gives you a trend to bring to a clinician rather than a single reading to panic about.</p>
         </section>
 
@@ -210,14 +221,14 @@
           <span class="pillar-num">Page 1</span>
           <h3>Lipids &amp; ApoB</h3>
           <p class="problem-question">How do I lower atherogenic LDL and ApoB risk with diet, fibre and clinical care?</p>
-          <a class="text-link" href="lipids.html#cholesterol-apob" aria-label="Start with the ApoB target — Lipids &amp; ApoB">Start with the ApoB target</a>
+          <a class="text-link" href="lipids.html#cholesterol-apob" aria-label="Start with the LDL-C target — Lipids &amp; ApoB">Start with the LDL-C target</a>
         </div>
         <div class="hub-door-more">
           <p class="hub-door-label">Inside this page</p>
           <ul>
-        <li>One particle target: ApoB, not just LDL-C</li>
-        <li>Three food levers: fibre, fat quality, plant sterols</li>
-        <li>The statin conversation, and what it does not prove</li>
+        <li>LDL-C first; ApoB to refine, not replace</li>
+        <li>One Lp(a) test and the family cascade</li>
+        <li>Three food levers and the therapy sequence</li>
           </ul>
         </div>
       </article>
@@ -264,7 +275,7 @@
         </a>
         <a class="pager-link pager-next" rel="next" href="lipids.html">
           <span class="pager-label">15 · Lipids &amp; ApoB →</span>
-          <span class="pager-teaser">One particle target, three food levers</span>
+          <span class="pager-teaser">LDL-C first, ApoB refine, Lp(a) once</span>
         </a>
       </footer>
     <!-- /@chrome:footer -->

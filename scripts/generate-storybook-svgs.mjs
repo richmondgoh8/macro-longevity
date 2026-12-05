@@ -2,20 +2,20 @@
 // Run: node scripts/generate-storybook-svgs.mjs
 import { mkdir, writeFile } from "node:fs/promises";
 
-const paper = "#eff3f1";
-const ink = "#111815";
-const ink2 = "#24302b";
-const mute = "#3b4742";
-const hair = "#c8d3cd";
-const teal = "#0f6b5a";
-const deep = "#0a4e41";
-const terra = "#8c4a27";
-const terraText = "#6e3416";
-const quiet = "#e3ece7";
-const surface = "#f7faf8";
-const yes = "#dceee7";
-const swap = "#f5eadf";
-const skip = "#f7e4e2";
+const paper = "#f3f5f4";
+const ink = "#0b1210";
+const ink2 = "#25312c";
+const mute = "#5d6b64";
+const hair = "#c3cdc8";
+const teal = "#0a7c5a";
+const deep = "#065c43";
+const terra = "#c24a1e";
+const terraText = "#8f3412";
+const quiet = "#eaf0ed";
+const surface = "#ffffff";
+const yes = "#dff3ea";
+const swap = "#fbeadf";
+const skip = "#f8e3e1";
 const sans = "system-ui, -apple-system, 'Segoe UI', sans-serif";
 const mono = "ui-monospace, SFMono-Regular, Menlo, monospace";
 
@@ -143,9 +143,9 @@ const lipids = svg(
   186,
   title("Reference-range orientation, not a diagnosis", "Your target depends on overall cardiovascular risk.") +
     [
-      ["LDL cholesterol", "< 2.6 mmol/L", "Lower is better; high-risk targets are stricter.", 0.52, teal],
+      ["LDL-C by risk", "<2.6 · <1.8 · <1.4", "Borderline · high · very high; lower is better.", 0.52, teal],
       ["HbA1c", "4.0–5.6%", "5.7–6.4% suggests higher risk; confirm with a clinician.", 0.38, terra],
-      ["Blood pressure", "< 120/80", "Clinic readings of 140/90+ need review.", 0.46, teal],
+      ["Blood pressure", "< 130/80", "International goal; local ACE treats lower-risk to <140/90.", 0.46, teal],
     ]
       .map(([label, range, note, fill, color], index) => {
         const y = 72 + index * 42;
@@ -167,12 +167,12 @@ const scorecard = svg(
     [
       ["Psyllium husk", "YES", yes, deep, 0.86],
       ["Plant sterols", "CONSIDER", swap, terraText, 0.78],
-      ["Omega-3 EPA/DHA", "TRIGLYCERIDES", quiet, ink2, 0.42],
-      ["Red yeast rice", "SKIP", skip, "#7d1f23", 0.2],
-      ["High-dose niacin", "SKIP", skip, "#7d1f23", 0.14],
-      ["Berberine", "SKIP FOR NOW", skip, "#7d1f23", 0.24],
-      ["Citrus bergamot", "SKIP FOR NOW", skip, "#7d1f23", 0.18],
-      ["Garlic pills", "SKIP", skip, "#7d1f23", 0.1],
+      ["Omega-3 EPA/DHA", "NOT PREVENTION", quiet, ink2, 0.42],
+      ["Red yeast rice", "SKIP", skip, "#8a1f24", 0.2],
+      ["High-dose niacin", "SKIP", skip, "#8a1f24", 0.14],
+      ["Berberine", "SKIP FOR NOW", skip, "#8a1f24", 0.24],
+      ["Citrus bergamot", "SKIP FOR NOW", skip, "#8a1f24", 0.18],
+      ["Garlic pills", "SKIP", skip, "#8a1f24", 0.1],
     ]
       .map(([name, verdict, fill, inkColor, evidence], index) => {
         const y = 64 + index * 37;
@@ -182,7 +182,7 @@ const scorecard = svg(
           `<rect x="202" y="${y + 3}" width="${pillW}" height="21" rx="10.5" fill="${fill}"/>` +
           text(202 + pillW / 2, y + 17, verdict, 12, inkColor, 600, ' text-anchor="middle" font-family="' + mono + '"') +
           `<rect x="382" y="${y + 9}" width="148" height="9" rx="4.5" fill="${quiet}"/>` +
-          `<rect x="382" y="${y + 9}" width="${Math.round(148 * evidence)}" height="9" rx="4.5" fill="${evidence >= 0.7 ? teal : evidence >= 0.3 ? terra : "#9c292d"}"/>` +
+          `<rect x="382" y="${y + 9}" width="${Math.round(148 * evidence)}" height="9" rx="4.5" fill="${evidence >= 0.7 ? teal : evidence >= 0.3 ? terra : "#8a1f24"}"/>` +
           text(536, y + 18, evidence >= 0.7 ? "Consistent" : evidence >= 0.3 ? "Limited" : "Not proven", 12.5, mute, 500, ` font-family="${mono}"`) +
           rule(8, y + 30, 612, y + 30)
         );
@@ -232,11 +232,11 @@ const glucoseBands = svg(
       })
       .join("") +
     `<rect x="8" y="90" width="${((5.7 - 4) / 5) * 604}" height="22" rx="3" fill="${teal}"/>` +
-    `<rect x="${8 + ((5.7 - 4) / 5) * 604}" y="90" width="${((6.5 - 5.7) / 5) * 604}" height="22" fill="#d9b18c"/>` +
-    `<rect x="${8 + ((6.5 - 4) / 5) * 604}" y="90" width="${((9 - 6.5) / 5) * 604}" height="22" rx="3" fill="#d49896"/>` +
+    `<rect x="${8 + ((5.7 - 4) / 5) * 604}" y="90" width="${((6.5 - 5.7) / 5) * 604}" height="22" fill="#d9a07f"/>` +
+    `<rect x="${8 + ((6.5 - 4) / 5) * 604}" y="90" width="${((9 - 6.5) / 5) * 604}" height="22" rx="3" fill="#d49795"/>` +
     text(8, 130, "Optimal < 5.7%", 13.5, deep, 600) +
     text(248, 130, "Borderline 5.7–6.4%", 13.5, terraText, 600) +
-    text(452, 130, "Elevated ≥ 6.5%", 13.5, "#7d1f23", 600) +
+    text(452, 130, "Elevated ≥ 6.5%", 13.5, "#8a1f24", 600) +
     /* Post-meal curves */
     rule(8, 158, 612, 158) +
     text(8, 182, "Post-meal glucose", 13.5, ink, 600) +
@@ -316,7 +316,7 @@ const sickDay = svg(
       ["Day 0", "First symptom", ["Saline spray now", "Rest and fluids"], teal],
       ["Day 1–3", "Fever or GI bug", ["ORS in small sips", "Paracetamol if needed"], terra],
       ["Day 4+", "Not improving", ["Reassess with a GP", "Check dengue risk"], terra],
-      ["Any time", "Red flags", ["Breathing trouble", "Call 995 now"], "#9c292d"],
+      ["Any time", "Red flags", ["Breathing trouble", "Call 995 now"], "#8a1f24"],
     ]
       .map(([day, heading, lines, color], index) => {
         const x = 8 + index * 166;
@@ -335,7 +335,7 @@ const sickDay = svg(
 
 const sugarScale = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 72" width="200" height="72"><rect x="0" y="9" width="200" height="18" rx="4" fill="${quiet}"/><rect x="0" y="9" width="40" height="18" rx="4" fill="${teal}"/><rect x="0" y="45" width="200" height="18" rx="4" fill="${quiet}"/><rect x="0" y="45" width="200" height="18" rx="4" fill="${terra}"/></svg>`;
 
-const mealPlate = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-150 -150 300 300" width="300" height="300"><circle cx="0" cy="0" r="148" fill="${surface}" stroke="${hair}" stroke-width="1.5"/><path d="M0,-138A138,138 0 0 1 0,138L0,90A90,90 0 0 0 0,-90Z" fill="${teal}" stroke="${paper}" stroke-width="3"/><path d="M0,138A138,138 0 0 1 -138,0L-90,0A90,90 0 0 0 0,90Z" fill="${terra}" stroke="${paper}" stroke-width="3"/><path d="M-138,0A138,138 0 0 1 0,-138L0,-90A90,90 0 0 0 -90,0Z" fill="#91af9b" stroke="${paper}" stroke-width="3"/></svg>`;
+const mealPlate = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-150 -150 300 300" width="300" height="300"><circle cx="0" cy="0" r="148" fill="${surface}" stroke="${hair}" stroke-width="1.5"/><path d="M0,-138A138,138 0 0 1 0,138L0,90A90,90 0 0 0 0,-90Z" fill="${teal}" stroke="${paper}" stroke-width="3"/><path d="M0,138A138,138 0 0 1 -138,0L-90,0A90,90 0 0 0 0,90Z" fill="${terra}" stroke="${paper}" stroke-width="3"/><path d="M-138,0A138,138 0 0 1 0,-138L0,-90A90,90 0 0 0 -90,0Z" fill="#7fbfa8" stroke="${paper}" stroke-width="3"/></svg>`;
 
 const walkingWeek = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 54" width="400" height="54">${Array.from(
   { length: 5 },

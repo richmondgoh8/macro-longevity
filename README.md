@@ -32,7 +32,7 @@ npm run test:perf
 
 Navigation, sub-navigation, the chapter sheet and the pager are generated from `scripts/site-map.mjs` by `npm run sync-chrome`. Edit the site map and re-run it instead of hand-editing the marked `@chrome:` blocks; the command is idempotent.
 
-The ranked decisions and the search index are generated too: edit `scripts/data/decisions.json` then `npm run decisions`, and run `npm run search-index` after adding or renaming a heading. `make audit` fails when either is stale, so a forgotten rebuild cannot ship.
+The claim ledger is the source of truth for both surfaces: edit `scripts/data/claims.json`, then run `npm run decisions` (Overview shortlist) and `npm run atlas` (Evidence Atlas). Run `npm run search-index` after adding or renaming a heading. `make audit` fails when any generated block is stale, so a forgotten rebuild cannot ship.
 
 Search is available on every page: `Cmd/Ctrl+K`, `/`, or the header button. The index and the palette load on first use.
 
@@ -40,7 +40,7 @@ Search is available on every page: `Cmd/Ctrl+K`, `/`, or the header button. The 
 
 Result values stay in this browser. Health offers a health-only JSON download for core results and dated HbA1c entries, plus a full archive that may include private records from retired features such as finance. Clearing site data removes the browser’s copy.
 
-After the first successful online cache install, all 21 pages and the results log work offline. When a new version is ready, **Update app** appears in the header. Select it to apply the update and reload the current page. If you’re upgrading from a version without the button, close all app tabs and reopen once. Each host keeps its own browser records. On mobile, use the browser’s install or Add to Home Screen action where supported.
+After the first successful online cache install, all 22 pages, including the Evidence Atlas, and the results log work offline. When a new version is ready, **Update app** appears in the header. Select it to apply the update and reload the current page. If you’re upgrading from a version without the button, close all app tabs and reopen once. Each host keeps its own browser records. On mobile, use the browser’s install or Add to Home Screen action where supported.
 
 ## Deployment
 

@@ -11,7 +11,7 @@
       name="description"
       content="A Singapore preventive-health guide built on five controllable pillars: nutrition, movement, sleep, biomarkers and protection, with a daily rhythm map and ranked actions."
     />
-    <meta name="theme-color" content="#eff3f1" />
+    <meta name="theme-color" content="#f3f5f4" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -21,26 +21,26 @@
       content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'self'; form-action 'none'"
     />
     <link rel="canonical" href="https://hazelah.me/macro-longevity/" />
-    <script src="js/theme.js?v=1"></script>
+    <script src="js/theme.js?v=2"></script>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
     <link rel="manifest" href="manifest.json" />
     <link
       rel="preload"
-      href="fonts/libre-baskerville-400.woff2"
+      href="fonts/archivo-latin.woff2"
       as="font"
       type="font/woff2"
       crossorigin
     />
     <link
       rel="preload"
-      href="fonts/inter-latin.woff2"
+      href="fonts/plexmono-400-latin.woff2"
       as="font"
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="css/variables.css?v=14" />
-    <link rel="stylesheet" href="css/style.css?v=35" />
+    <link rel="stylesheet" href="css/variables.css?v=16" />
+    <link rel="stylesheet" href="css/style.css?v=38" />
     <title>Overview · Macro Longevity</title>
   </head>
   <body>
@@ -138,51 +138,68 @@
             solve one problem.
           </p>
           <p class="as-of">
-            Evidence checked as of: 29 November 2026 · Built for Singapore
+            Evidence checked as of: 5 December 2026 · Built for Singapore
             adults. Decision-support synthesis only; not a substitute for
             personal medical care.
           </p>
         </div>
-        <div class="target-board">
-          <h2 id="habit-targets-title">Activity and sleep targets</h2>
-          <dl class="habit-targets" aria-labelledby="habit-targets-title">
-            <div>
-              <dt>
-                <a href="pages/movement/cardio.html#walking"
-                  >Moderate aerobic activity each week</a
-                >
-              </dt>
-              <dd>
-                <svg aria-hidden="true" viewBox="0 0 24 24">
-                  <path d="M2 12h5l3-7 4 14 3-7h5" /></svg
-                ><span>150–300 <small>min</small></span>
-              </dd>
+        <aside class="healthspan-board" aria-labelledby="healthspan-title">
+          <div class="hb-head">
+            <span id="healthspan-title">Healthspan index</span>
+            <b>Singapore · 2025</b>
+          </div>
+          <div class="hb-figures">
+            <div class="hb-fig">
+              <b>83.9<small>yrs</small></b>
+              <span>Life expectancy</span>
             </div>
-            <div>
-              <dt>
-                <a href="pages/movement/strength.html#calisthenics"
-                  >Strength training each week</a
-                >
-              </dt>
-              <dd>
-                <svg aria-hidden="true" viewBox="0 0 24 24">
-                  <path
-                    d="M7 5v14M17 5v14M3 8v8m18-8v8M7 12h10M3 12h4m10 0h4"
-                  /></svg
-                ><span>2+ <small>days</small></span>
-              </dd>
+            <div class="hb-fig">
+              <b>72.9<small>yrs</small></b>
+              <span>Healthy years</span>
             </div>
-            <div>
-              <dt><a href="pages/sleep/foundations.html#behaviours">Sleep each night</a></dt>
-              <dd>
-                <svg aria-hidden="true" viewBox="0 0 24 24">
-                  <path
-                    d="M20 15a8 8 0 1 1-11-11 9 9 0 0 0 11 11Zm-3-11v4m-2-2h4"
-                  /></svg
-                ><span>7–8 <small>hours</small></span>
-              </dd>
+            <div class="hb-fig">
+              <b>11.0<small>yrs</small></b>
+              <span>Gap to compress</span>
             </div>
-          </dl>
+          </div>
+          <div class="hb-gap">
+            <div class="hb-gap-label">
+              <span>83.9 years lived</span><span>100%</span>
+            </div>
+            <div
+              class="hb-bar"
+              role="img"
+              aria-label="Of 83.9 years of life, 72.9 are in good health and 11.0 are in poor health."
+            >
+              <span class="hb-good">72.9 in good health</span>
+              <span class="hb-lost" aria-hidden="true"></span>
+            </div>
+            <div class="hb-legend">
+              <span><i class="hb-dot hb-dot-good"></i>Healthy · 72.9</span>
+              <span><i class="hb-dot hb-dot-lost"></i>Poor health · 11.0</span>
+            </div>
+          </div>
+          <p class="hb-src">
+            Sources: SingStat life expectancy 2025; WHO healthy life expectancy
+            2023. Gap rounded to one decimal.
+          </p>
+        </aside>
+        <div class="target-row" aria-label="Weekly targets">
+          <a href="pages/movement/cardio.html#walking">
+            <span class="tr-label">Aerobic</span>
+            <b>150–300 <small>min/week</small></b>
+            <span class="tr-detail">Moderate, or 75 vigorous</span>
+          </a>
+          <a href="pages/movement/strength.html#calisthenics">
+            <span class="tr-label">Strength</span>
+            <b>90–119 <small>min/week</small></b>
+            <span class="tr-detail">About 3 × 30–40 minutes</span>
+          </a>
+          <a href="pages/sleep/foundations.html#behaviours">
+            <span class="tr-label">Sleep</span>
+            <b>7–8 <small>hours</small></b>
+            <span class="tr-detail">Regular wake time</span>
+          </a>
         </div>
       </section>
       <aside class="story-rail" aria-label="Chapter navigation">
@@ -217,7 +234,8 @@
         </nav>
                 <!-- @chrome:sheet -->
 <template id="chapter-sheet-chapters">
-      <div class="book-chapters" role="navigation" aria-label="Pillars">
+      <div class="book-chapters" role="navigation" aria-label="Pillars and evidence">
+        <a class="chapter-atlas" href="evidence/index.html"><span class="chapter-num">Atlas</span>Evidence Atlas</a>
         <p class="book-chapters-title">Pillars</p>
         <div class="chapter-tree">
         <section class="chapter-group">
@@ -324,8 +342,9 @@
             <figcaption>
               <strong>The cardio-renal-metabolic cluster</strong>
               <span
-                >MOH National Population Health Survey 2024, adults aged 18–74.
-                Prevalence is a population estimate, not a personal diagnosis.</span
+                >MOH National Population Health Survey 2023–24, adults aged 18–74.
+                The 2025 health examination reports in 2026. Prevalence is a
+                population estimate, not a personal diagnosis.</span
               >
             </figcaption>
           </figure>
@@ -441,8 +460,9 @@
               <p>
                 Mental disorders account for 8.6% of DALYs and worsen metabolic
                 control. Neurological conditions and stroke add 6.3% of DALYs and
-                5.6% of deaths. Tobacco remains at 8.4% daily use (14.9% in men)
-                and binge drinking at 9.9% (18.4% in men aged 18–29).
+                5.6% of deaths. Tobacco remains at 8.8% daily use (15.6% in men,
+                2.3% in women) and binge drinking at 10.4% (14.4% in men, 6.6% in
+                women; peaking at 20.7% in men aged 30–39).
               </p>
               <div class="priority-links">
                 <a class="text-link" href="pages/protection/illness.html#vaccinations"
@@ -473,8 +493,9 @@
               <span class="pillar-num">Pillar 01</span>
               <h3>Nutrition</h3>
               <p>
-                Three Singapore defaults: less hidden sodium, better fat quality,
-                and no liquid sugar. Meals, labels and a short supplement list.
+                Four Singapore defaults: less hidden sodium, better fat quality,
+                no liquid sugar, and enough protein. Meals, labels and a short
+                supplement list.
               </p>
               <a class="text-link" href="pages/nutrition/index.html"
                 >Open the pillar</a
@@ -664,22 +685,24 @@
             </figcaption>
           </figure>
                     <!-- @decisions:start -->
-        <!-- Generated by scripts/build-decisions.mjs from scripts/data/decisions.json. Do not hand-edit. -->
-        <p class="decision-start"><b>Start here:</b> <a class="text-link" href="https://www.healthhub.sg/programmes/iquit">Stay smoke-free, or get help to stop</a> · <a class="text-link" href="pages/biomarkers/index.html">Know your blood pressure, and treat it if high</a> · <a class="text-link" href="pages/nutrition/meals.html">Build meals on fibre and whole foods</a></p>
-        <p class="decision-method">Rank is the geometric mean of four 1-5 scores: effect on a hard outcome, certainty of the evidence, low cost, and ease. Strong evidence means randomised evidence or a consistent meta-analysis; animal and mechanistic studies are not counted as support. Scores are editorial judgements anchored to the listed sources, not extracted effect sizes.</p>
+        <!-- Generated by scripts/build-decisions.mjs from scripts/data/claims.json. Do not hand-edit. -->
+        <p class="decision-start"><b>Start here:</b> <a class="text-link" href="pages/biomarkers/tracker.html#baseline-title">Know your blood pressure, and treat it if high</a> · <a class="text-link" href="pages/protection/illness.html#vaccinations">Stay smoke-free, or get help to stop</a> · <a class="text-link" href="pages/nutrition/meals.html#levers-title">Build meals on fibre and whole foods</a></p>
+        <p class="decision-method">Rank is the geometric mean of four 1–5 scores: effect on a hard outcome, certainty of the evidence, low cost, and ease. Strong evidence means randomised evidence, a consistent meta-analysis or a current guideline; animal and mechanistic studies are not counted as support. Scores are editorial judgements anchored to the listed sources, not extracted effect sizes.</p>
         <ol class="priority-list decision-list" aria-label="Ranked decisions">
-<li class="decision-row" data-pillar="protection" data-evidence="strong"><b><a href="https://www.healthhub.sg/programmes/iquit">Stay smoke-free, or get help to stop</a> <span class="verdict-badge verdict-strong">Strong</span></b><span>If you smoke, treat quitting as the single highest-value action available.</span><span class="decision-meta">01 · Effect 5 · Certainty 5 · Low cost 5 · Ease 4</span><details><summary>Why this ranks here</summary><p>Largest avoidable risk with a free, evidence-backed route out. Friction is high only while quitting.</p><p>Free and subsidised cessation support through HPB iQuit and polyclinics.</p><p class="decision-sources">Sources: <a class="text-link" href="https://www.who.int/news-room/fact-sheets/detail/tobacco">WHO tobacco fact sheet</a> · <a class="text-link" href="https://www.healthhub.sg/programmes/iquit">HPB iQuit programme</a></p></details></li>
-<li class="decision-row" data-pillar="biomarkers" data-evidence="strong"><b><a href="pages/biomarkers/index.html">Know your blood pressure, and treat it if high</a> <span class="verdict-badge verdict-strong">Strong</span></b><span>Measure it at home or at a polyclinic. If it is persistently high, treating it is one of the few interventions with randomised proof of fewer deaths.</span><span class="decision-meta">02 · Effect 4 · Certainty 5 · Low cost 5 · Ease 4</span><details><summary>Why this ranks here</summary><p>Randomised mortality benefit, cheap measurement, and it is silent until it is not.</p><p>Home monitors from about S$40; polyclinic checks are inexpensive.</p><p class="decision-caution"><b>Caution:</b> Dizziness or falls on treatment need review with your doctor.</p><p class="decision-sources">Sources: <a class="text-link" href="https://doi.org/10.1056/NEJMoa1511939">SPRINT trial (NEJM, 2015)</a></p></details></li>
-<li class="decision-row" data-pillar="nutrition" data-evidence="strong"><b><a href="pages/nutrition/meals.html">Build meals on fibre and whole foods</a> <span class="verdict-badge verdict-strong">Strong</span></b><span>Vegetables, whole grains and beans first; smaller refined-carb portions. Aim for roughly 25–30 g of fibre a day.</span><span class="decision-meta">03 · Effect 4 · Certainty 4 · Low cost 5 · Ease 4</span><details><summary>Why this ranks here</summary><p>Dose-dependent mortality association with no equipment, no travel and no cost premium.</p><p>Cai fan with two vegetable dishes and brown rice is the cheap version.</p><p class="decision-sources">Sources: <a class="text-link" href="https://doi.org/10.1016/S0140-6736(18)31809-9">Reynolds et al., Lancet 2019</a></p></details></li>
-<li class="decision-row" data-pillar="nutrition" data-evidence="moderate"><b><a href="pages/nutrition/labels.html">Drop sugary drinks as a default</a> <span class="verdict-badge verdict-moderate">Moderate</span></b><span>Kopi, teh, bubble tea and soft drinks are the easiest liquid calories to remove. Order less sweet, or switch to water.</span><span class="decision-meta">04 · Effect 4 · Certainty 4 · Low cost 5 · Ease 4</span><details><summary>Why this ranks here</summary><p>Observational, but consistent across cohorts and the swap costs nothing.</p><p>Hawker centres make this a habit edit, not a diet.</p><p class="decision-sources">Sources: <a class="text-link" href="https://doi.org/10.1161/CIRCULATIONAHA.118.037401">Malik &amp; Hu, Circulation 2019</a></p></details></li>
-<li class="decision-row" data-pillar="movement" data-evidence="strong"><b><a href="pages/movement/cardio.html">Move often: 150 minutes a week of moderate cardio</a> <span class="verdict-badge verdict-strong">Strong</span></b><span>Two short walks plus one longer session clears the guideline. Pace matters more than sport.</span><span class="decision-meta">05 · Effect 5 · Certainty 4 · Low cost 5 · Ease 3</span><details><summary>Why this ranks here</summary><p>Largest mortality effect per hour of any intervention here; friction is only the first session.</p><p>PCN, park connectors and HDB stairwells need no membership.</p><p class="decision-caution"><b>Caution:</b> Chest pain or unexplained breathlessness needs medical review before intensifying.</p><p class="decision-sources">Sources: <a class="text-link" href="https://www.who.int/publications/i/item/9789240015128">WHO 2020 physical activity guidelines</a></p></details></li>
-<li class="decision-row" data-pillar="biomarkers" data-evidence="strong"><b><a href="pages/biomarkers/lipids.html">Check ApoB once, then act on the number</a> <span class="verdict-badge verdict-strong">Strong</span></b><span>A lipid panel with ApoB is a better risk signal than LDL alone. Screen when due and repeat at the interval your doctor advises.</span><span class="decision-meta">06 · Effect 4 · Certainty 4 · Low cost 4 · Ease 3</span><details><summary>Why this ranks here</summary><p>Cheap, decisive, and it changes what you do next rather than just informing you.</p><p>Healthier SG and polyclinic panels cover lipids; ApoB may be an add-on.</p><p class="decision-sources">Sources: <a class="text-link" href="https://doi.org/10.1093/eurheartj/ehz455">2019 ESC/EAS dyslipidaemia guidelines</a></p></details></li>
-<li class="decision-row" data-pillar="protection" data-evidence="strong"><b><a href="pages/protection/illness.html#vaccinations">Review vaccines you are due for</a> <span class="verdict-badge verdict-strong">Strong</span></b><span>Check influenza, pneumococcal, hepatitis B and HPV eligibility against the national adult schedule. Medisave can pay for some.</span><span class="decision-meta">07 · Effect 3 · Certainty 4 · Low cost 4 · Ease 4</span><details><summary>Why this ranks here</summary><p>One appointment, years of coverage, and the cost is partly subsidised.</p><p>Subsidies apply at public healthcare settings; Medisave covers listed vaccines.</p><p class="decision-caution"><b>Caution:</b> Previous anaphylaxis to a vaccine component; discuss with your doctor.</p><p class="decision-sources">Sources: <a class="text-link" href="https://www.cda.gov.sg/public/vaccinations/">CDA Singapore vaccination schedule</a></p></details></li>
-<li class="decision-row" data-pillar="sleep" data-evidence="moderate"><b><a href="pages/sleep/foundations.html">Protect a regular wake time</a> <span class="verdict-badge verdict-moderate">Moderate</span></b><span>Keep the wake time steady, including weekends, and get light early. Regularity tracks mortality risk more closely than total duration.</span><span class="decision-meta">08 · Effect 4 · Certainty 3 · Low cost 5 · Ease 3</span><details><summary>Why this ranks here</summary><p>Free and behavioural; certainty is only moderate because the evidence is cohort-based.</p><p>No cost. Heat and light exposure are the local obstacles, not motivation.</p><p class="decision-caution"><b>Caution:</b> Loud snoring with daytime sleepiness warrants a sleep-apnoea assessment.</p><p class="decision-sources">Sources: <a class="text-link" href="https://doi.org/10.1093/sleep/zsad253">Windred et al., SLEEP 2024</a></p></details></li>
-<li class="decision-row" data-pillar="protection" data-evidence="moderate"><b><a href="pages/protection/skin.html">Treat UV as a daily exposure, not a beach problem</a> <span class="verdict-badge verdict-moderate">Moderate</span></b><span>Shade, clothing and sunscreen for ordinary days. Singapore&#39;s UV index is high year-round, including on overcast afternoons.</span><span class="decision-meta">09 · Effect 3 · Certainty 3 · Low cost 4 · Ease 4</span><details><summary>Why this ranks here</summary><p>Cheap and constant; effect is real but smaller than the metabolic items.</p><p>UV peaks 11am–3pm; NEA publishes the index daily.</p><p class="decision-sources">Sources: <a class="text-link" href="https://www.who.int/news-room/questions-and-answers/item/radiation-ultraviolet-(uv)">WHO ultraviolet radiation Q&amp;A</a></p></details></li>
-<li class="decision-row" data-pillar="nutrition" data-evidence="moderate"><b><a href="pages/nutrition/meals.html">Drink less, and not daily</a> <span class="verdict-badge verdict-moderate">Moderate</span></b><span>There is no clearly protective level. Fewer drinking days beats smaller pours.</span><span class="decision-meta">10 · Effect 3 · Certainty 3 · Low cost 5 · Ease 3</span><details><summary>Why this ranks here</summary><p>Moderate evidence, contested exposure modelling, but the direction is consistent.</p><p>Alcohol is expensive here, which makes reduction cheaper than it looks.</p><p class="decision-caution"><b>Caution:</b> Withdrawal in dependent drinkers can be dangerous; seek medical support.</p><p class="decision-sources">Sources: <a class="text-link" href="https://doi.org/10.1016/S0140-6736(18)31310-2">GBD 2016 alcohol burden, Lancet 2018</a></p></details></li>
-<li class="decision-row" data-pillar="movement" data-evidence="strong"><b><a href="pages/movement/strength.html">Lift something twice a week</a> <span class="verdict-badge verdict-strong">Strong</span></b><span>Two short bodyweight sessions preserve muscle and bone. Ten minutes counts if it is repeated.</span><span class="decision-meta">11 · Effect 4 · Certainty 4 · Low cost 4 · Ease 2</span><details><summary>Why this ranks here</summary><p>Strong evidence, but friction is what actually stops people; start at ten minutes.</p><p>ActiveSG gyms and HDB fitness corners cost little or nothing.</p><p class="decision-caution"><b>Caution:</b> Recent injury or uncontrolled hypertension: get the movements cleared first.</p><p class="decision-sources">Sources: <a class="text-link" href="https://www.who.int/publications/i/item/9789240015128">WHO 2020 physical activity guidelines</a></p></details></li>
-<li class="decision-row" data-pillar="nutrition" data-evidence="moderate"><b><a href="pages/nutrition/supplements.html">Get enough protein for your age</a> <span class="verdict-badge verdict-moderate">Moderate</span></b><span>Roughly 1.0–1.2 g per kg of body weight, higher after 65. Spread it across meals rather than one dinner.</span><span class="decision-meta">12 · Effect 3 · Certainty 3 · Low cost 3 · Ease 3</span><details><summary>Why this ranks here</summary><p>Matters most after 65; for younger adults the gain over a normal diet is modest.</p><p>Tofu, eggs, fish and chicken are cheap here; supplements are rarely needed.</p><p class="decision-caution"><b>Caution:</b> Reduced kidney function: confirm targets with your doctor.</p><p class="decision-sources">Sources: <a class="text-link" href="https://doi.org/10.1016/j.jamda.2013.05.021">Bauer et al., PROT-AGE, JAMDA 2013</a></p></details></li>
+<li class="decision-row" data-pillar="biomarkers" data-evidence="strong"><b><a href="pages/biomarkers/tracker.html#baseline-title">Know your blood pressure, and treat it if high</a> <span class="verdict-badge verdict-strong">Strong</span></b><span>Measure it at home or at a polyclinic. The international target is below 130/80; Singapore ACE treats lower-risk adults to below 140/90.</span><span class="decision-meta">01 · Effect 5 · Certainty 5 · Low cost 5 · Ease 4</span><details><summary>Why this ranks here</summary><p>Randomised mortality benefit, cheap measurement, and it is silent until it is not.</p><p>Home monitors from about S$40; polyclinic checks are inexpensive.</p><p class="decision-caution"><b>Caution:</b> Dizziness or falls on treatment need review with your doctor.</p><p class="decision-sources">Sources: <a class="text-link" href="https://www.ahajournals.org/doi/10.1161/HYP.0000000000000249">2025 AHA/ACC high blood pressure guideline</a> · <a class="text-link" href="https://doi.org/10.1056/NEJMoa1511939">SPRINT trial (NEJM, 2015)</a> · <a class="text-link" href="https://www.ace-hta.gov.sg/healthcare-professionals/acg/hypertension---tailoring-the-management-plan-to-optimise-blood-pressure-control-acg/">Singapore ACE hypertension ACG</a></p></details></li>
+<li class="decision-row" data-pillar="protection" data-evidence="strong"><b><a href="pages/protection/illness.html#vaccinations">Stay smoke-free, or get help to stop</a> <span class="verdict-badge verdict-strong">Strong</span></b><span>If you smoke, treat quitting as the single highest-value action available.</span><span class="decision-meta">02 · Effect 5 · Certainty 5 · Low cost 5 · Ease 4</span><details><summary>Why this ranks here</summary><p>Largest avoidable risk with a free, evidence-backed route out. Friction is high only while quitting.</p><p>Free and subsidised cessation support through HPB iQuit and polyclinics.</p><p class="decision-sources">Sources: <a class="text-link" href="https://www.who.int/news-room/fact-sheets/detail/tobacco">WHO tobacco fact sheet</a> · <a class="text-link" href="https://www.healthhub.sg/programmes/iquit">HPB iQuit programme</a></p></details></li>
+<li class="decision-row" data-pillar="nutrition" data-evidence="strong"><b><a href="pages/nutrition/meals.html#levers-title">Build meals on fibre and whole foods</a> <span class="verdict-badge verdict-strong">Strong</span></b><span>Vegetables, whole grains, beans and fruit first. Aim for at least 25 g of fibre a day.</span><span class="decision-meta">03 · Effect 4 · Certainty 4 · Low cost 5 · Ease 4</span><details><summary>Why this ranks here</summary><p>Dose-dependent mortality association with no equipment, no travel and no cost premium.</p><p>Cai fan with two vegetable dishes and brown rice is the cheap version.</p><p class="decision-sources">Sources: <a class="text-link" href="https://doi.org/10.1016/S0140-6736(18)31809-9">Reynolds et al., Lancet 2019</a> · <a class="text-link" href="https://www.who.int/news-room/fact-sheets/detail/healthy-diet">WHO healthy diet fact sheet</a></p></details></li>
+<li class="decision-row" data-pillar="nutrition" data-evidence="moderate"><b><a href="pages/nutrition/labels.html#quick-title">Drop sugary drinks as a default</a> <span class="verdict-badge verdict-moderate">Moderate</span></b><span>Kopi, teh, bubble tea and soft drinks are the easiest liquid calories to remove. Order less sweet, or switch to water.</span><span class="decision-meta">04 · Effect 4 · Certainty 4 · Low cost 5 · Ease 4</span><details><summary>Why this ranks here</summary><p>Observational, but consistent across cohorts and the swap costs nothing.</p><p>Hawker centres make this a habit edit, not a diet.</p><p class="decision-sources">Sources: <a class="text-link" href="https://doi.org/10.1161/CIRCULATIONAHA.118.037401">Malik &amp; Hu, Circulation 2019</a></p></details></li>
+<li class="decision-row" data-pillar="movement" data-evidence="strong"><b><a href="pages/movement/cardio.html#walking-title">Move often: 150 minutes a week, or 75 vigorous</a> <span class="verdict-badge verdict-strong">Strong</span></b><span>Two short walks plus one longer session clears the guideline, and benefit starts around 5,000 steps. Pace matters more than sport.</span><span class="decision-meta">05 · Effect 5 · Certainty 4 · Low cost 5 · Ease 3</span><details><summary>Why this ranks here</summary><p>Largest mortality effect per hour of any intervention here; friction is only the first session.</p><p>PCN, park connectors and HDB stairwells need no membership.</p><p class="decision-caution"><b>Caution:</b> Chest pain or unexplained breathlessness needs medical review before intensifying.</p><p class="decision-sources">Sources: <a class="text-link" href="https://www.acc.org/latest-in-cardiology/journal-scans/2026/10/14/09/58/acc-scientific-statement-calls-for-exercise-prescription">2026 ACC exercise prescription statement</a> · <a class="text-link" href="https://www.who.int/publications/i/item/9789240015128">WHO 2020 physical activity guidelines</a></p></details></li>
+<li class="decision-row" data-pillar="movement" data-evidence="strong"><b><a href="pages/movement/strength.html#calisthenics-title">Train strength for 90–119 minutes a week</a> <span class="verdict-badge verdict-strong">Strong</span></b><span>About three 30–40 minute sessions. The mortality benefit plateaus around 120 minutes, so more is not better.</span><span class="decision-meta">06 · Effect 5 · Certainty 4 · Low cost 4 · Ease 3</span><details><summary>Why this ranks here</summary><p>147,374 adults followed for up to 30 years: 13% lower all-cause mortality at 90–119 minutes a week, with no additional benefit above 120.</p><p>ActiveSG gyms and HDB fitness corners cost little or nothing.</p><p class="decision-caution"><b>Caution:</b> Recent injury or uncontrolled hypertension: get the movements cleared first.</p><p class="decision-sources">Sources: <a class="text-link" href="https://pubmed.ncbi.nlm.nih.gov/42230125/">Zhang et al., Br J Sports Med 2026</a> · <a class="text-link" href="https://www.who.int/publications/i/item/9789240015128">WHO 2020 physical activity guidelines</a></p></details></li>
+<li class="decision-row" data-pillar="nutrition" data-evidence="strong"><b><a href="pages/nutrition/meals.html#levers-title">Cut sodium below 2,000 mg a day</a> <span class="verdict-badge verdict-strong">Strong</span></b><span>Cook with less salt and sauce. 95% of Singapore residents exceed the limit, averaging about 4,000 mg a day.</span><span class="decision-meta">07 · Effect 4 · Certainty 4 · Low cost 4 · Ease 3</span><details><summary>Why this ranks here</summary><p>WHO strong recommendation, and the local average is double the limit. Most of it comes from cooking and sauces, not the salt shaker.</p><p>Hawker food and sauces are the main sources; ask for less gravy and skip the extra soy.</p><p class="decision-caution"><b>Caution:</b> Very large sudden salt cuts can be risky in some older adults; change gradually.</p><p class="decision-sources">Sources: <a class="text-link" href="https://www.who.int/news-room/fact-sheets/detail/sodium-reduction">WHO sodium reduction fact sheet</a> · <a class="text-link" href="https://www.moh.gov.sg/newsroom/national-health-surveys-show-singaporeans-are-embracing-healthier-lifestyles--with-a-need-to-improve-our-diet-quality-/">MOH/HPB NPHS and NNS 2025 release</a></p></details></li>
+<li class="decision-row" data-pillar="biomarkers" data-evidence="strong"><b><a href="pages/biomarkers/lipids.html#cholesterol-apob">Measure Lp(a) once</a> <span class="verdict-badge verdict-strong">Strong</span></b><span>A single Lp(a) test is now recommended for every adult. If it is 125 nmol/L or higher, test first-degree relatives too.</span><span class="decision-meta">08 · Effect 3 · Certainty 4 · Low cost 4 · Ease 4</span><details><summary>Why this ranks here</summary><p>A strong inherited risk marker with a Class 1 recommendation. No proven Lp(a)-specific therapy yet, so the action is to control the rest of the risk.</p><p>Ask for Lp(a) as an add-on to a lipid panel; it is not part of national screening.</p><p class="decision-caution"><b>Caution:</b> HORIZON lowered Lp(a) by 78% with no MACE benefit. Do not expect a drug to fix it yet.</p><p class="decision-sources">Sources: <a class="text-link" href="https://www.guidelinecentral.com/guideline/5099440/">2026 ACC/AHA dyslipidaemia guideline, Lp(a) recommendation</a> · <a class="text-link" href="https://www.acc.org/latest-in-cardiology/articles/2026/07/01/01/prioritizing-health">ACC: putting the 2026 guideline into practice</a> · <a class="text-link" href="https://www.acc.org/latest-in-cardiology/articles/2026/11/06/14/37/sat-10am-lpa-aha-2026">HORIZON: Lp(a) fell 78%, outcomes neutral</a></p></details></li>
+<li class="decision-row" data-pillar="protection" data-evidence="strong"><b><a href="pages/protection/illness.html#vaccinations">Review vaccines you are due for</a> <span class="verdict-badge verdict-strong">Strong</span></b><span>Check influenza, pneumococcal, hepatitis B and HPV eligibility against the national adult schedule. Medisave can pay for some.</span><span class="decision-meta">09 · Effect 3 · Certainty 4 · Low cost 4 · Ease 4</span><details><summary>Why this ranks here</summary><p>One appointment, years of coverage, and the cost is partly subsidised.</p><p>Subsidies apply at public healthcare settings; Medisave covers listed vaccines.</p><p class="decision-caution"><b>Caution:</b> Previous anaphylaxis to a vaccine component; discuss with your doctor.</p><p class="decision-sources">Sources: <a class="text-link" href="https://www.cda.gov.sg/public/vaccinations/">CDA Singapore vaccination schedule</a></p></details></li>
+<li class="decision-row" data-pillar="nutrition" data-evidence="moderate"><b><a href="pages/nutrition/meals.html#levers-title">Drink less, and not daily</a> <span class="verdict-badge verdict-moderate">Moderate</span></b><span>There is no safe level. Fewer drinking days beats smaller pours.</span><span class="decision-meta">10 · Effect 3 · Certainty 4 · Low cost 5 · Ease 3</span><details><summary>Why this ranks here</summary><p>Alcohol is a Group 1 carcinogen linked to at least seven cancers. The direction is consistent even where exposure modelling is contested.</p><p>Alcohol is expensive here, which makes reduction cheaper than it looks.</p><p class="decision-caution"><b>Caution:</b> Withdrawal in dependent drinkers can be dangerous; seek medical support.</p><p class="decision-sources">Sources: <a class="text-link" href="https://www.who.int/europe/news/item/04-01-2023-no-level-of-alcohol-consumption-is-safe-for-our-health">WHO Europe: no safe level of alcohol</a> · <a class="text-link" href="https://doi.org/10.1016/S0140-6736(18)31310-2">GBD 2016 alcohol burden, Lancet 2018</a></p></details></li>
+<li class="decision-row" data-pillar="sleep" data-evidence="moderate"><b><a href="pages/sleep/foundations.html#behaviours-title">Protect a regular wake time</a> <span class="verdict-badge verdict-moderate">Moderate</span></b><span>Keep the wake time steady, including weekends, and get light early. Regularity tracks mortality risk more closely than total duration.</span><span class="decision-meta">11 · Effect 4 · Certainty 3 · Low cost 5 · Ease 3</span><details><summary>Why this ranks here</summary><p>Free and behavioural; certainty is only moderate because the evidence is cohort-based.</p><p>No cost. Heat and light exposure are the local obstacles, not motivation.</p><p class="decision-caution"><b>Caution:</b> Loud snoring with daytime sleepiness warrants a sleep-apnoea assessment.</p><p class="decision-sources">Sources: <a class="text-link" href="https://doi.org/10.1093/sleep/zsad253">Windred et al., SLEEP 2024</a> · <a class="text-link" href="https://aasm.org/resources/pdf/sleepdurationrecommendations.pdf">AASM adult sleep duration recommendation</a></p></details></li>
+<li class="decision-row" data-pillar="biomarkers" data-evidence="moderate"><b><a href="pages/biomarkers/lipids.html#cholesterol-apob">Use ApoB to refine, not replace, LDL-C</a> <span class="verdict-badge verdict-moderate">Moderate</span></b><span>LDL-C stays the primary target. Add ApoB when you are on treatment and have ASCVD, CKM, diabetes or triglycerides of 150 mg/dL or more.</span><span class="decision-meta">12 · Effect 3 · Certainty 4 · Low cost 4 · Ease 3</span><details><summary>Why this ranks here</summary><p>A Class 2a refinement at or near goal. It changes intensification, not the first target.</p><p>Healthier SG and polyclinic panels cover lipids; ApoB may be an add-on.</p><p class="decision-caution"><b>Caution:</b> No outcome trial has randomised treatment to an ApoB target.</p><p class="decision-sources">Sources: <a class="text-link" href="https://www.guidelinecentral.com/guideline/5099440/">2026 ACC/AHA dyslipidaemia guideline, ApoB recommendations</a> · <a class="text-link" href="https://www.acc.org/latest-in-cardiology/articles/2026/09/01/01/feature-getting-to-goals">ACC: what changed in the 2026 guideline</a></p></details></li>
+<li class="decision-row" data-pillar="protection" data-evidence="moderate"><b><a href="pages/protection/skin.html#routine-title">Treat UV as a daily exposure, not a beach problem</a> <span class="verdict-badge verdict-moderate">Moderate</span></b><span>Shade, clothing and sunscreen for ordinary days. Singapore&#39;s UV index is high year-round, including on overcast afternoons.</span><span class="decision-meta">13 · Effect 3 · Certainty 3 · Low cost 4 · Ease 4</span><details><summary>Why this ranks here</summary><p>Cheap and constant. Daily sunscreen was consistent with fewer melanomas, though the trial confidence interval crosses one.</p><p>UV peaks 11am–3pm; NEA publishes the index daily.</p><p class="decision-caution"><b>Caution:</b> The Nambour melanoma HR was 0.50 (95% CI 0.24–1.02), so the direction is supportive, not proof.</p><p class="decision-sources">Sources: <a class="text-link" href="https://www.who.int/news-room/fact-sheets/detail/ultraviolet-radiation">WHO ultraviolet radiation fact sheet</a> · <a class="text-link" href="https://pubmed.ncbi.nlm.nih.gov/21135266/">Nambour sunscreen follow-up, J Clin Oncol 2011</a></p></details></li>
+<li class="decision-row" data-pillar="nutrition" data-evidence="moderate"><b><a href="pages/nutrition/meals.html#levers-title">Get enough protein for your age</a> <span class="verdict-badge verdict-moderate">Moderate</span></b><span>1.0–1.2 g per kg a day after 50, and 1.2–1.5 when ill. Spread it across meals.</span><span class="decision-meta">14 · Effect 3 · Certainty 3 · Low cost 3 · Ease 3</span><details><summary>Why this ranks here</summary><p>ESPEN guideline. The practical gap is at older ages, not in a normal younger diet.</p><p>Tofu, eggs, fish and chicken are cheap here; supplements are rarely needed.</p><p class="decision-caution"><b>Caution:</b> Reduced kidney function: confirm targets with your doctor.</p><p class="decision-sources">Sources: <a class="text-link" href="https://pubmed.ncbi.nlm.nih.gov/24814383/">ESPEN protein guidance for older adults</a></p></details></li>
         </ol>
         <!-- /decisions:end -->
         </section>
@@ -832,9 +855,9 @@
       
       <!-- @chrome:footer -->
 <footer class="chapter-pager">
-        <a class="pager-link pager-next" rel="next" href="pages/nutrition/index.html">
-          <span class="pager-label">02 · Nutrition →</span>
-          <span class="pager-teaser">Eat well in Singapore without a rigid diet</span>
+        <a class="pager-link pager-next" rel="next" href="evidence/index.html">
+          <span class="pager-label">Evidence Atlas →</span>
+          <span class="pager-teaser">Every claim, graded and sourced</span>
         </a>
       </footer>
     <!-- /@chrome:footer -->

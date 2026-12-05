@@ -5,6 +5,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { byRoute, navItems, pages, pillars, routes } from "./site-map.mjs";
 import { buildIndex } from "./build-search-index.mjs";
 import { render as renderDecisions } from "./build-decisions.mjs";
+import { render as renderAtlas } from "./build-atlas.mjs";
 
 const read = (file) => readFileSync(file, "utf8");
 const local = (file, reference) =>
@@ -90,14 +91,25 @@ for (const route of routes) {
     navLabels,
     route,
   );
+  // The Atlas is a standalone reference, so it lives in the chapter sheet
+  // rather than taking one of the five primary pillar slots.
   const navCurrent = [...nav.matchAll(/aria-current="page"/g)].length;
-  assert.equal(navCurrent, 1, `${route}: primary nav needs one aria-current`);
-  const activeLabel = nav.match(/aria-current="page"[^>]*>.*?<span>([^<]+)<\/span>/s)?.[1];
-  assert.equal(
-    activeLabel,
-    page.pillar ? pillars.find(({ id }) => id === page.pillar).label : "Overview",
-    route,
-  );
+  if (page.kind === "atlas") {
+    assert.equal(navCurrent, 0, `${route}: the Atlas must not claim a pillar nav slot`);
+    assert.match(
+      html,
+      /class="chapter-atlas"[^>]*aria-current="location"/,
+      `${route}: chapter sheet must mark the Atlas current`,
+    );
+  } else {
+    assert.equal(navCurrent, 1, `${route}: primary nav needs one aria-current`);
+    const activeLabel = nav.match(/aria-current="page"[^>]*>.*?<span>([^<]+)<\/span>/s)?.[1];
+    assert.equal(
+      activeLabel,
+      page.pillar ? pillars.find(({ id }) => id === page.pillar).label : "Overview",
+      route,
+    );
+  }
 
   const subnav = html.match(/<nav class="subpillar-nav"[^>]*>(.*?)<\/nav>/s)?.[1];
   if (page.pillar && page.sub) {
@@ -215,11 +227,17 @@ assert.match(read(".assetsignore"), /^reference\/$/m);
 // Ranked decisions: the data file is the source of truth. Compare the whole
 // rendered block, not a hash of the input, so a change to the builder or a hand
 // edit inside the markers fails here too.
-const decisionData = JSON.parse(read("scripts/data/decisions.json"));
+const claimsData = JSON.parse(read("scripts/data/claims.json"));
 const overview = read("index.html");
 const decisionBlock = overview.match(/<!-- @decisions:start -->[\s\S]*?<!-- \/decisions:end -->/u);
 assert(decisionBlock, "index.html is missing the decisions block");
-assert.equal(decisionBlock[0], renderDecisions(decisionData), "index.html decisions are stale: run npm run decisions");
+assert.equal(decisionBlock[0], renderDecisions(claimsData), "index.html decisions are stale: run npm run decisions");
+
+// The Atlas is rendered from the same ledger, so it fails when either the data
+// or the builder drifts from the page.
+const atlasBlock = read("evidence/index.html").match(/<!-- @atlas:start -->[\s\S]*?<!-- \/atlas:end -->/u);
+assert(atlasBlock, "evidence/index.html is missing the atlas block");
+assert.equal(atlasBlock[0], renderAtlas(claimsData), "evidence/index.html is stale: run npm run atlas");
 
 // The palette index is derived from the pages, so a stale copy would return
 // sections that no longer exist. Compare it byte for byte.
@@ -227,5 +245,5 @@ assert.equal(read("js/data/search-index.json"), JSON.stringify(buildIndex()), "s
 assert.match(read("sw.js"), /"js\/search\.js\?v=\d+"/u, "palette loader must be precached");
 
 console.log(
-  `Navigation, metadata, anchors, offline assets, ${decisionData.items.length} decisions and ${routes.length} routes verified.`,
+  `Navigation, metadata, anchors, offline assets, ${claimsData.claims.length} claims, ${claimsData.claims.filter((claim) => claim.inDecisions).length} decisions and ${routes.length} routes verified.`,
 );

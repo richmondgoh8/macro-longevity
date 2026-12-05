@@ -1,9 +1,10 @@
 const SITE_SCOPE = new URL("./", self.location.href);
 const CACHE_PREFIX = `macro-longevity:${SITE_SCOPE.pathname}:`;
-const CACHE_NAME = `${CACHE_PREFIX}v62-3ba066`;
+const CACHE_NAME = `${CACHE_PREFIX}v69-959d68`;
 const STATIC_ASSETS = [
   "./",
   "index.html",
+  "evidence/index.html",
   "pages/nutrition/index.html",
   "pages/nutrition/meals.html",
   "pages/nutrition/labels.html",
@@ -25,9 +26,9 @@ const STATIC_ASSETS = [
   "pages/protection/skin.html",
   "pages/protection/safety.html",
   "offline.html",
-  "css/variables.css?v=14",
-  "css/style.css?v=35",
-  "js/theme.js?v=1",
+  "css/variables.css?v=16",
+  "css/style.css?v=38",
+  "js/theme.js?v=2",
   "js/register-sw.js?v=10",
   "js/section-nav.js?v=10",
   "js/install-app.js?v=2",
@@ -36,12 +37,14 @@ const STATIC_ASSETS = [
   "js/data/search-index.json",
   "js/chapter-sheet.js?v=2",
   "js/filter-list.js?v=2",
+  "js/atlas.js?v=1",
   "js/health-dashboard.js?v=9",
   "js/data/screening.js?v=4",
   "js/export.js?v=5",
   "js/a1c-history.js?v=5",
-  "fonts/libre-baskerville-400.woff2",
-  "fonts/inter-latin.woff2",
+  "fonts/archivo-latin.woff2",
+  "fonts/plexmono-400-latin.woff2",
+  "fonts/plexmono-500-latin.woff2",
   "images/weekday-meals.webp?v=3",
   "favicon.svg",
   "manifest.json",

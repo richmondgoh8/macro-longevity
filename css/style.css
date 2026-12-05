@@ -15,7 +15,6 @@ body {
   font-family: var(--font-sans);
   font-size: clamp(1rem, 0.96rem + 0.25vw, 1.0625rem);
   font-weight: 400;
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   line-height: var(--lh-body);
   text-rendering: auto;
   -webkit-tap-highlight-color: transparent;
@@ -69,20 +68,20 @@ dd {
 h1,
 h2 {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 600;
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
 h1 {
-  max-width: 19ch;
+  max-width: 15ch;
   font-size: clamp(2.35rem, 4.5vw, 4.05rem);
-  line-height: var(--lh-display);
-  letter-spacing: -0.005em;
+  line-height: 0.99;
+  letter-spacing: -0.035em;
 }
 h2 {
-  font-size: clamp(1.95rem, 3.2vw, 2.75rem);
-  line-height: 1.14;
-  letter-spacing: -0.01em;
+  font-size: clamp(1.9rem, 3.1vw, 2.65rem);
+  line-height: 1.07;
+  letter-spacing: -0.03em;
 }
 h3 {
   font-size: 1.25rem;
@@ -3242,3 +3241,689 @@ main :is(section, article):focus-visible {
 .decision-start, .decision-method { margin: 0.9rem 0 0; font-size: 0.86rem; line-height: 1.55; color: var(--ink2); }
 .decision-start b { color: var(--ink); }
 .decision-method { margin-block-start: 0.4rem; font-size: 0.8rem; color: var(--mute); }
+
+/* ---------- Instrument identity v2 ----------
+   Route B: clinical paper, signal green, mono instrument labels.
+   Keep the layout grammar and tokens; this layer only changes voice. */
+h1,
+h2,
+.wordmark {
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+.wordmark {
+  letter-spacing: -0.03em;
+}
+h3,
+h4 {
+  letter-spacing: -0.02em;
+}
+.eyebrow,
+.chapter-badge,
+.beat-eyebrow,
+.beat-num,
+.chapter-num,
+.storybook-kicker,
+.storybook-meta,
+.decision-meta,
+.dash-step,
+.pillar-num,
+.sources-list li::before,
+.filter-count,
+.palette-page {
+  font-family: var(--font-mono);
+}
+.eyebrow,
+.chapter-badge {
+  font-weight: 500;
+  letter-spacing: 0.12em;
+}
+.beat-num,
+.chapter-num {
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+.storybook-kicker {
+  font-weight: 500;
+  letter-spacing: 0.12em;
+}
+.storybook-meta {
+  letter-spacing: 0.02em;
+}
+.verdict-badge {
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.decision-meta {
+  font-size: 0.74rem;
+  letter-spacing: 0.01em;
+}
+.dash-step {
+  font-weight: 500;
+  letter-spacing: 0.1em;
+}
+.button {
+  border-radius: var(--radius-sm);
+  font-weight: 500;
+}
+.theme-toggle,
+.header-search {
+  border-radius: var(--radius-sm);
+}
+.site-header::before {
+  background: var(--surface-glass-strong, var(--surface));
+}
+@media (min-width: 60rem) {
+  .site-nav a[aria-current="page"] {
+    border-color: transparent;
+    border-block-end: 2px solid var(--accent);
+    border-radius: 0;
+    background: transparent;
+  }
+  .site-nav a {
+    border-radius: var(--radius-sm);
+  }
+}
+
+/* Homepage: the healthspan index replaces the old target board. */
+.overview-hero {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 64rem) {
+  .overview-hero {
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+    gap: clamp(2rem, 4vw, 4rem);
+    align-items: center;
+  }
+  .overview-hero > :first-child {
+    min-width: 0;
+  }
+}
+.healthspan-board {
+  min-width: 0;
+  padding: clamp(1rem, 2.2vw, 1.4rem);
+  border: 1px solid var(--board-line);
+  border-radius: var(--radius-md);
+  background: var(--board);
+  color: var(--green-ink);
+}
+.hb-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin-block-end: 0.85rem;
+  color: var(--green-muted);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.13em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+.hb-head b {
+  color: var(--leaf);
+  font-weight: 500;
+}
+.hb-figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-block: 1px solid var(--board-line);
+}
+.hb-fig {
+  min-width: 0;
+  padding: 0.8rem 0.5rem 0.7rem 0;
+  border-inline-end: 1px solid var(--board-line);
+}
+.hb-fig + .hb-fig {
+  padding-inline-start: 0.7rem;
+}
+.hb-fig:last-child {
+  border-inline-end: 0;
+}
+.hb-fig b {
+  display: block;
+  color: #f2faf6;
+  font-family: var(--font-sans);
+  font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+  font-weight: 600;
+  font-variant-numeric: proportional-nums lining-nums;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.hb-fig small {
+  margin-inline-start: 0.15rem;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--green-muted);
+}
+.hb-fig span {
+  display: block;
+  margin-block-start: 0.35rem;
+  color: var(--green-muted);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.02em;
+  line-height: 1.45;
+}
+.hb-gap {
+  margin-block-start: 0.9rem;
+}
+.hb-gap-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-block-end: 0.3rem;
+  color: var(--green-muted);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.03em;
+}
+.hb-bar {
+  display: flex;
+  height: 34px;
+  border: 1px solid var(--board-line);
+  background: var(--board-tile);
+}
+.hb-good {
+  display: flex;
+  align-items: center;
+  width: 87%;
+  padding-inline-start: 0.5rem;
+  background: var(--accent);
+  color: #04120d;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.hb-lost {
+  width: 13%;
+  background: var(--accent-2);
+}
+.hb-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.9rem;
+  margin-block-start: 0.45rem;
+  color: var(--green-muted);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+}
+.hb-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-inline-end: 0.28rem;
+  vertical-align: 0.05em;
+}
+.hb-src {
+  margin-block-start: 0.6rem;
+  color: #7d9c90;
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  line-height: 1.55;
+}
+.target-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-column: 1 / -1;
+  margin-block-start: clamp(1.25rem, 3vw, 2rem);
+  border-block: 1px solid var(--hair);
+}
+.target-row a {
+  min-width: 0;
+  padding: 0.9rem 0.9rem 0.9rem 0;
+  border-inline-end: 1px solid var(--hair);
+  color: inherit;
+  text-decoration: none;
+}
+.target-row a + a {
+  padding-inline-start: 0.9rem;
+}
+.target-row a:last-child {
+  border-inline-end: 0;
+}
+.target-row a:hover b {
+  color: var(--accent-text);
+}
+.target-row .tr-label {
+  display: block;
+  color: var(--mute);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+.target-row b {
+  display: block;
+  margin-block-start: 0.3rem;
+  color: var(--ink);
+  font-size: clamp(1.1rem, 1.8vw, 1.4rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  transition: color var(--dur-micro) var(--ease-out);
+}
+.target-row small {
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--ink2);
+}
+.target-row .tr-detail {
+  display: block;
+  margin-block-start: 0.3rem;
+  color: var(--ink2);
+  font-size: 0.76rem;
+  line-height: 1.45;
+}
+@media (max-width: 47.99rem) {
+  .target-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .target-row a {
+    padding: 0.75rem 0;
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--hair);
+  }
+  .target-row a + a {
+    padding-inline-start: 0;
+  }
+  .target-row a:last-child {
+    border-block-end: 0;
+  }
+  .hb-good {
+    font-size: 0.58rem;
+  }
+}
+
+.hb-dot-good { background: var(--accent); }
+.hb-dot-lost { background: var(--accent-2); }
+
+/* ---------- Evidence Atlas ---------- */
+.atlas-body {
+  padding-block-start: clamp(1rem, 2.5vw, 1.75rem);
+}
+.atlas-body h2 {
+  margin-block: clamp(2.25rem, 4vw, 3.25rem) 0.75rem;
+  max-width: 24ch;
+}
+.atlas-body > p {
+  max-width: var(--measure-prose);
+}
+.atlas-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-block: 0.5rem 1.5rem;
+  border-block: 1px solid var(--hair);
+}
+.atlas-stat {
+  padding: 0.9rem 0 0.9rem 1rem;
+  border-inline-start: 1px solid var(--hair);
+}
+.atlas-stat:nth-child(odd) {
+  padding-inline-start: 0;
+  border-inline-start: 0;
+}
+.atlas-stat b {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: clamp(1.5rem, 3.2vw, 2.1rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: proportional-nums lining-nums;
+}
+.atlas-stat span {
+  display: block;
+  margin-block-start: 0.35rem;
+  color: var(--mute);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.atlas-method {
+  color: var(--mute);
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+.atlas-matrix {
+  margin: 1.25rem 0 0;
+  padding: clamp(0.75rem, 2.4vw, 1.5rem);
+  border: 1px solid var(--hair);
+  background: var(--surface);
+}
+.atlas-matrix svg {
+  display: block;
+  width: 100%;
+  max-width: 540px;
+  height: auto;
+  margin-inline: auto;
+  overflow: visible;
+}
+.atlas-matrix figcaption {
+  max-width: 58ch;
+  margin-block-start: 0.75rem;
+  padding-block-start: 0.75rem;
+  border-block-start: 1px solid var(--hair);
+  color: var(--mute);
+  font-size: 0.78rem;
+  line-height: 1.55;
+}
+.matrix-grid line {
+  stroke: var(--hair);
+  stroke-width: 1;
+}
+.matrix-divide {
+  stroke: var(--mute);
+  stroke-width: 1;
+  opacity: 0.5;
+}
+.matrix-tick,
+.matrix-axis text {
+  fill: var(--mute);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.matrix-axis text {
+  font-size: 9px;
+  letter-spacing: 0.1em;
+}
+.matrix-dot {
+  stroke: var(--surface);
+  stroke-width: 1.5;
+}
+.matrix-dot--yes {
+  fill: var(--accent);
+}
+.matrix-dot--consider {
+  fill: var(--accent-2);
+}
+.matrix-dot--skip {
+  fill: var(--mute);
+}
+.atlas-controls {
+  display: grid;
+  gap: 0.85rem 1.25rem;
+  margin-block: 1rem 1.5rem;
+  padding-block: 1rem;
+  border-block: 1px solid var(--hair);
+}
+.atlas-search label,
+.atlas-sort label {
+  display: block;
+  margin-block-end: 0.35rem;
+  color: var(--mute);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.atlas-search input,
+.atlas-sort select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-elevated);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+}
+.atlas-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+.atlas-chips .filter-pill {
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.atlas-count {
+  margin: 0;
+  color: var(--mute);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.atlas-noscript {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--hair);
+  color: var(--ink2);
+  font-size: 0.85rem;
+}
+.atlas-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: 1px solid var(--ink);
+}
+.atlas-claim {
+  padding-block: 1.4rem;
+  border-block-end: 1px solid var(--hair);
+  scroll-margin-top: 6rem;
+}
+.atlas-claim[hidden] {
+  display: none;
+}
+.atlas-claim-head {
+  display: grid;
+  grid-template-columns: 2.4rem minmax(0, 1fr);
+  gap: 0.15rem 0.5rem;
+  align-items: start;
+}
+.atlas-rank {
+  color: var(--mute);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  padding-block-start: 0.2rem;
+}
+.atlas-claim-kicker {
+  margin: 0 0 0.25rem;
+  color: var(--mute);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.atlas-claim h3 {
+  margin: 0;
+  font-size: clamp(1.05rem, 1.6vw, 1.3rem);
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+.atlas-claim h3 a {
+  color: var(--ink);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+.atlas-claim h3 a:hover {
+  color: var(--accent-text);
+}
+.atlas-verdicts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  grid-column: 2;
+  margin-block-start: 0.4rem;
+}
+.atlas-claim-advice {
+  max-width: 62ch;
+  margin: 0.65rem 0 0;
+  color: var(--ink2);
+  font-size: 0.94rem;
+  line-height: 1.55;
+}
+.atlas-claim-scores {
+  margin: 0.5rem 0 0;
+  color: var(--mute);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.atlas-claim details {
+  margin-block-start: 0.35rem;
+}
+.atlas-claim details > summary {
+  color: var(--accent-text);
+  font-size: 0.83rem;
+  font-weight: 550;
+}
+.atlas-claim details p {
+  max-width: 64ch;
+  margin-block: 0.6rem 0;
+  color: var(--ink2);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+.atlas-claim .atlas-caveat {
+  padding-inline-start: 0.75rem;
+  border-inline-start: 2px solid var(--accent-2);
+}
+.atlas-sources {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.atlas-sources li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  align-items: baseline;
+  padding-block: 0.2rem;
+}
+.atlas-source-meta {
+  color: var(--mute);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.atlas-empty {
+  margin-block: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--hair);
+  color: var(--ink2);
+}
+.atlas-changelog {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: 1px solid var(--ink);
+}
+.atlas-change {
+  padding-block: 1.25rem;
+  border-block-end: 1px solid var(--hair);
+}
+.atlas-change-date {
+  margin: 0;
+  color: var(--mute);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.atlas-change h3 {
+  margin: 0.3rem 0 0.35rem;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+}
+.atlas-change p {
+  max-width: 64ch;
+  margin: 0;
+  color: var(--ink2);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+.atlas-change ul {
+  margin: 0.6rem 0 0;
+  padding-inline-start: 1.1rem;
+  max-width: 64ch;
+  color: var(--ink2);
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+.atlas-change li + li {
+  margin-block-start: 0.35rem;
+}
+.atlas-change .text-link {
+  min-height: 0;
+  font-size: inherit;
+}
+@media (min-width: 40rem) {
+  .atlas-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .atlas-stat:nth-child(odd) {
+    padding-inline-start: 1rem;
+    border-inline-start: 1px solid var(--hair);
+  }
+  .atlas-stat:first-child {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
+  .atlas-controls {
+    grid-template-columns: minmax(12rem, 1fr) auto;
+    align-items: end;
+  }
+  .atlas-chips {
+    grid-column: 1 / -1;
+  }
+  .atlas-count {
+    grid-column: 1 / -1;
+  }
+  .atlas-claim-head {
+    grid-template-columns: 2.4rem minmax(0, 1fr) auto;
+  }
+  .atlas-verdicts {
+    grid-column: auto;
+    margin-block-start: 0.05rem;
+    justify-content: flex-end;
+  }
+}
+
+/* The Atlas date is a label, not a magnitude. */
+.atlas-stat b time {
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+/* SVG text scales with the viewBox: size for the small screen, then step
+   down on desktop where the figure is rendered larger. */
+.matrix-tick {
+  font-size: 15px;
+}
+.matrix-axis text {
+  font-size: 13px;
+}
+@media (min-width: 40rem) {
+  .matrix-tick {
+    font-size: 9px;
+  }
+  .matrix-axis text {
+    font-size: 8.5px;
+  }
+}

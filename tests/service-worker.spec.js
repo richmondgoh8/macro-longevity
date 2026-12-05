@@ -15,7 +15,7 @@ const destinations = pages.map((page) => [
 test.use({ serviceWorkers: "allow" });
 
 for (const scope of ["/", "/macro-longevity/"]) {
-  test(`installed app serves all 21 destinations offline at ${scope}`, async ({
+  test(`installed app serves all ${destinations.length} destinations offline at ${scope}`, async ({
     page,
     context,
   }) => {

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="text-scale" content="scale" />
     <meta name="description" content="Record the numbers from your report, keep a dated HbA1c history, and know which Singapore screenings apply. Everything stays in this browser." />
-    <meta name="theme-color" content="#eff3f1" />
+    <meta name="theme-color" content="#f3f5f4" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -15,14 +15,14 @@
       content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'self'; form-action 'none'"
     />
     <link rel="canonical" href="https://hazelah.me/macro-longevity/pages/biomarkers/tracker.html" />
-    <script src="../../js/theme.js?v=1"></script>
+    <script src="../../js/theme.js?v=2"></script>
     <link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png" />
     <link rel="manifest" href="../../manifest.json" />
-    <link rel="preload" href="../../fonts/libre-baskerville-400.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="../../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="../../css/variables.css?v=14" />
-    <link rel="stylesheet" href="../../css/style.css?v=35" />
+    <link rel="preload" href="../../fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../../fonts/plexmono-400-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../../css/variables.css?v=16" />
+    <link rel="stylesheet" href="../../css/style.css?v=38" />
     <title>Personal Tracker & SG Screening · Macro Longevity</title>
   </head>
   <body>
@@ -90,7 +90,7 @@
           <p class="eyebrow">Private by default</p>
           <h1 id="page-title">Personal Tracker & SG Screening</h1>
           <p class="deck">Record the numbers from your report, keep a dated HbA1c history, and know which Singapore screenings apply. Everything stays in this browser.</p>
-          <p class="as-of">Evidence checked as of: 30 November 2026 · Singapore screening ages and subsidies. Results stay in this browser.</p>
+          <p class="as-of">Evidence checked as of: 5 December 2026 · Singapore screening ages and subsidies. Results stay in this browser.</p>
         </div>
       </section>
       <aside class="story-rail" aria-label="Chapter navigation">
@@ -114,7 +114,8 @@
         </nav>
         <!-- @chrome:sheet -->
 <template id="chapter-sheet-chapters">
-      <div class="book-chapters" role="navigation" aria-label="Pillars">
+      <div class="book-chapters" role="navigation" aria-label="Pillars and evidence">
+        <a class="chapter-atlas" href="../../evidence/index.html"><span class="chapter-num">Atlas</span>Evidence Atlas</a>
         <p class="book-chapters-title">Pillars</p>
         <div class="chapter-tree">
         <section class="chapter-group">
@@ -312,12 +313,15 @@
               </p>
               <ul class="guide-list">
                 <li>
-                  <strong>Blood pressure.</strong> A clinic reading, plus home
-                  monitoring if it is borderline.
+                  <strong>Blood pressure.</strong> A clinic reading plus home
+                  monitoring if borderline. The international goal is below
+                  130/80; Singapore ACE treats lower-risk adults to below 140/90
+                  and frail older adults more leniently.
                 </li>
                 <li>
-                  <strong>Fasting lipids.</strong> LDL-C, triglycerides, HDL-C
-                  and ApoB; a once-in-a-lifetime Lp(a).
+                  <strong>Fasting lipids.</strong> LDL-C is the primary target;
+                  triglycerides and HDL-C complete the panel. Add ApoB when it
+                  would change treatment, and measure Lp(a) once in every adult.
                 </li>
                 <li>
                   <strong>Fasting glucose or HbA1c.</strong> One test reveals a
@@ -329,15 +333,17 @@
                 </li>
                 <li>
                   <strong>Liver enzymes and waist.</strong> ALT or AST, plus a
-                  waist measurement; ≥90 cm is the Asian male threshold.
+                  waist measurement; the Asian thresholds are about ≥90 cm for men
+                  and ≥80 cm for women.
                 </li>
                 <li>
-                  <strong>Cost and follow-up.</strong> Healthier SG and Screen
-                  for Life cost $0–$5 for eligible adults; Chronic Tier and
-                  MediSave cover follow-up.
+                  <strong>Cost and follow-up.</strong> Screen for Life is $5 or
+                  less per screening visit at CHAS GPs; mammograms and some add-ons
+                  cost more, and MediSave can help from age 40. Healthier SG
+                  Chronic Tier covers follow-up for enrolled patients.
                 </li>
               </ul>
-              <p>Statins, ACE inhibitors or ARBs, metformin and SGLT2 inhibitors protect organs rather than harm kidneys. Untreated blood pressure and glucose are what damage the kidney, heart and brain. If a clinician recommends one, ask what outcome it prevents, not what the number will look like.</p>
+              <p>Statins lower ASCVD risk; ACE inhibitors or ARBs protect the kidney when albumin is raised; SGLT2 inhibitors and GLP-1 receptor agonists carry cardiorenal outcome evidence in type 2 diabetes. Metformin lowers glucose but has no proven organ-protection outcome. Untreated blood pressure and glucose are what damage the kidney, heart and brain. If a clinician recommends one, ask what outcome it prevents, not what the number will look like.</p>
               <div class="priority-links">
                 <a
                   class="text-link"
@@ -369,18 +375,22 @@
                   every five years from 30.
                 </li>
                 <li>
-                  <strong>Cardiovascular risk screening from 40.</strong>
-                  Typically every three years for eligible adults. Higher-risk
-                  adults aged 18–39 may qualify through the Diabetes Risk
-                  Assessment.
+                  <strong>Blood pressure from 18.</strong> Check at least every two
+                  years, or more often if it has been borderline.
+                </li>
+                <li>
+                  <strong>Diabetes and lipid screening from 40.</strong> Typically
+                  every three years for eligible adults. Higher-risk adults aged
+                  18–39 may qualify through the Diabetes Risk Assessment.
                 </li>
                 <li>
                   <strong>Colorectal screening from 50.</strong> Typically one
                   FIT stool test each year for eligible adults.
                 </li>
                 <li>
-                  <strong>Breast screening from 50.</strong> Typically a
-                  mammogram every two years for eligible women.
+                  <strong>Breast screening from 40.</strong> Annual mammograms at
+                  40–49, then every two years at 50–74. Women 75 and older should
+                  discuss a schedule with their clinic.
                 </li>
               </ul>
               <p>

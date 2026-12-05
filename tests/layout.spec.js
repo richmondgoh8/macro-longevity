@@ -7,6 +7,7 @@ import { expect, test } from "@playwright/test";
 
 const routes = [
   "/",
+  "/evidence/index.html",
   "/pages/nutrition/index.html",
   "/pages/nutrition/meals.html",
   "/pages/nutrition/labels.html",

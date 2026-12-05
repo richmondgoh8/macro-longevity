@@ -17,6 +17,7 @@ test("routes stay lean and avoid layout shift", async ({ page }, testInfo) => {
   const runs = [];
   for (const [url, ready] of [
     ["/", "#pillars-title"],
+    ["/evidence/", "#claims-title"],
     ["/pages/biomarkers/tracker.html", "#results-form button"],
     ["/pages/movement/strength.html", "#calisthenics"],
     ["/pages/sleep/environment.html", "#bedroom"],

@@ -5,15 +5,17 @@ import { pages, pillars } from "../scripts/site-map.mjs";
 const headingFor = (page) =>
   page.route === "index.html" ? "Control what moves healthspan" : page.title;
 
-const routes = pages.map((page) => [
-  page.pillar
+const routes = pages.map((page) => ({
+  label: page.pillar
     ? pillars.find(({ id }) => id === page.pillar).label
-    : "Overview",
-  `/${page.route}`,
-  headingFor(page),
-]);
+    : page.label,
+  url: `/${page.route}`,
+  heading: headingFor(page),
+  // The Atlas is reached from the chapter sheet, not the five-slot pillar bar.
+  currentNav: page.kind === "atlas" ? 0 : 1,
+}));
 
-test("all 21 destinations render with keyboard and reduced motion", async ({
+test(`all ${routes.length} destinations render with keyboard and reduced motion`, async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -25,7 +27,7 @@ test("all 21 destinations render with keyboard and reduced motion", async ({
   await page.keyboard.press("Enter");
   await expect(page.getByRole("main")).toBeFocused();
 
-  for (const [label, url, heading] of routes) {
+  for (const { label, url, heading, currentNav } of routes) {
     await page.goto(url);
     await expect(
       page.getByRole("heading", { level: 1, name: heading }),
@@ -34,11 +36,13 @@ test("all 21 destinations render with keyboard and reduced motion", async ({
       page.getByRole("navigation", { name: "On this page" }),
     ).toBeVisible();
     await expect(page.locator('.site-nav a[aria-current="page"]')).toHaveCount(
-      1,
+      currentNav,
     );
-    await expect(
-      page.locator('.site-nav a[aria-current="page"] span'),
-    ).toHaveText(label);
+    if (currentNav) {
+      await expect(
+        page.locator('.site-nav a[aria-current="page"] span'),
+      ).toHaveText(label);
+    }
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(page.viewportSize().width);
@@ -363,7 +367,7 @@ test("lipid and supplement beats render their content and infographics", async (
 }) => {
   await page.goto("/pages/biomarkers/lipids.html#cholesterol-apob");
   await expect(
-    page.getByRole("heading", { name: "Cholesterol and ApoB: one target" }),
+    page.getByRole("heading", { name: "LDL-C first, ApoB to refine" }),
   ).toBeInViewport();
   const swapFigure = page
     .locator("#cholesterol-apob .infographic-card img")
@@ -656,7 +660,7 @@ test("all visible navigation destinations reflow on a narrow screen with large t
 test("ranked decisions are scored, graded and explained", async ({ page }) => {
   await page.goto("/");
   const rows = page.locator(".decision-row");
-  await expect(rows).toHaveCount(12);
+  await expect(rows).toHaveCount(14);
   await expect(page.locator(".decision-method")).toBeVisible();
 
   const first = rows.first();
@@ -666,6 +670,50 @@ test("ranked decisions are scored, graded and explained", async ({ page }) => {
 
   await first.locator("summary").click();
   await expect(first.locator("details")).toHaveAttribute("open", "");
+});
+
+test("the Evidence Atlas filters, sorts and opens its sources", async ({
+  page,
+}) => {
+  await page.goto("/evidence/");
+  const rows = page.locator(".atlas-claim");
+  await expect(rows).toHaveCount(20);
+  await expect(page.locator(".atlas-matrix svg")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Every claim" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Sleep", exact: true }).click();
+  await expect(page.locator(".atlas-claim:visible")).toHaveCount(2);
+  await expect(page.locator("[data-atlas-count]")).toHaveText("2 of 20 claims");
+
+  await page.locator("[data-atlas-search]").fill("insomnia");
+  await expect(page.locator(".atlas-claim:visible")).toHaveCount(1);
+  await expect(page.locator(".atlas-claim:visible")).toContainText("CBT-I");
+
+  await page.getByRole("button", { name: "All pillars" }).click();
+  await page.locator("[data-atlas-search]").fill("");
+  await expect(page.locator(".atlas-claim:visible")).toHaveCount(20);
+
+  await page.locator("[data-atlas-sort]").selectOption("certainty");
+  const first = page.locator(".atlas-claim:visible").first();
+  expect(await first.getAttribute("data-certainty")).toBe("5");
+  await first.locator("summary").click();
+  await expect(first.locator(".atlas-sources a").first()).toBeVisible();
+  await expect(page).toHaveURL(/sort=certainty/);
+});
+
+test("the Evidence Atlas is readable without JavaScript", async ({
+  browser,
+}, testInfo) => {
+  const context = await browser.newContext({
+    javaScriptEnabled: false,
+    baseURL: testInfo.project.use.baseURL,
+  });
+  const page = await context.newPage();
+  await page.goto("/evidence/");
+  await expect(page.locator(".atlas-claim")).toHaveCount(20);
+  await expect(page.locator(".atlas-noscript")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Every claim" })).toBeVisible();
+  await context.close();
 });
 
 test("command palette finds a section and reports an empty result", async ({ page }) => {

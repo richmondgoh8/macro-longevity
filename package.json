@@ -13,6 +13,7 @@
     "test:visual": "playwright test tests/visual.spec.js",
     "test:perf": "playwright test tests/performance.spec.js --project=desktop-chromium",
     "decisions": "node scripts/build-decisions.mjs",
+    "atlas": "node scripts/build-atlas.mjs",
     "search-index": "node scripts/build-search-index.mjs"
   },
   "devDependencies": {

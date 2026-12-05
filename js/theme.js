@@ -18,7 +18,7 @@
     if (stored) root.dataset.theme = stored;
     else delete root.dataset.theme;
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = theme === "dark" ? "#0f1513" : "#eff3f1";
+    if (meta) meta.content = theme === "dark" ? "#0b1210" : "#f3f5f4";
   }
 
   function label(button) {

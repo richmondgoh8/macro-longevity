@@ -5,7 +5,7 @@
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { posix } from "node:path";
-import { navItems, pages, pillars } from "./site-map.mjs";
+import { navItems, pages, pillars, standalonePages } from "./site-map.mjs";
 
 const ICONS = {
   overview:
@@ -33,7 +33,10 @@ function nav(route, page) {
   const chaptersActive = page.pillar && ["sleep", "protection"].includes(page.pillar);
   const items = navItems
     .map(({ label, route: target, key }) => {
-      const current = key === (page.pillar ?? "overview") ? ' aria-current="page"' : "";
+      const current =
+        page.kind !== "atlas" && key === (page.pillar ?? "overview")
+          ? ' aria-current="page"'
+          : "";
       const klass = key === "overview" ? ' class="nav-overview"' : "";
       return `        <li${klass}>
           <a href="${hrefFrom(route, target)}"${current}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[key]}</svg><span>${label}</span></a>
@@ -87,8 +90,11 @@ ${subs}
         </section>`;
     })
     .join("\n");
+  const atlas = standalonePages[0];
+  const atlasCurrent = route === atlas.route ? ' aria-current="location"' : "";
   return `<template id="chapter-sheet-chapters">
-      <div class="book-chapters" role="navigation" aria-label="Pillars">
+      <div class="book-chapters" role="navigation" aria-label="Pillars and evidence">
+        <a class="chapter-atlas" href="${hrefFrom(route, atlas.route)}"${atlasCurrent}><span class="chapter-num">Atlas</span>${esc(atlas.title)}</a>
         <p class="book-chapters-title">Pillars</p>
         <div class="chapter-tree">
 ${groups}
@@ -101,9 +107,15 @@ function pager(route) {
   const index = pages.findIndex((page) => page.route === route);
   const previous = pages[index - 1];
   const next = pages[index + 1];
+  // Reference pages sit in the reading order but not in the numbered sequence,
+  // so adding the Atlas never renumbers the five pillars.
+  const numbered = pages.filter((page) => page.kind !== "atlas");
   const link = (page, direction) => {
     if (!page) return "";
-    const label = `${String(pages.indexOf(page) + 1).padStart(2, "0")} · ${page.title}`;
+    const label =
+      page.kind === "atlas"
+        ? page.title
+        : `${String(numbered.indexOf(page) + 1).padStart(2, "0")} · ${page.title}`;
     const arrow = direction === "prev" ? "←" : "";
     const arrowEnd = direction === "next" ? "→" : "";
     return `        <a class="pager-link pager-${direction}" rel="${direction}" href="${hrefFrom(route, page.route)}">

@@ -95,7 +95,7 @@ export const pillars = [
         id: "lipids",
         label: "Lipids",
         title: "Lipids & ApoB",
-        teaser: "One particle target, three food levers",
+        teaser: "LDL-C first, ApoB refine, Lp(a) once",
       },
       {
         id: "glucose",
@@ -140,6 +140,18 @@ export const pillars = [
   },
 ];
 
+export const standalonePages = [
+  {
+    route: "evidence/index.html",
+    label: "Evidence",
+    title: "Evidence Atlas",
+    pillar: null,
+    sub: null,
+    kind: "atlas",
+    teaser: "Every claim, graded and sourced",
+  },
+];
+
 export const pages = [
   {
     route: "index.html",
@@ -149,6 +161,7 @@ export const pages = [
     sub: null,
     teaser: "Control what moves healthspan",
   },
+  ...standalonePages,
   ...pillars.flatMap((pillar) => [
     {
       route: `pages/${pillar.id}/index.html`,
