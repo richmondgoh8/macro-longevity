@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hero stat</title>
+<style>
+/* Infographic base — neutral editorial defaults.
+   Override by injecting a project theme (any CSS defining these custom properties). */
+
+:root {
+  --paper: #f6f5f2;
+  --surface: #ffffff;
+  --ink: #16181c;
+  --ink2: #3a3f46;
+  --mute: #6a7280;
+  --hair: #d8d6d1;
+  --accent: #1f5fbf;
+  --accent-2: #b4471f;
+
+  --font-display: ui-serif, Georgia, "Times New Roman", serif;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --pad: 64px;
+  --gap: 24px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+body { font-family: var(--font-sans); font-size: 16px; line-height: 1.5; }
+
+.poster {
+  width: 100%;
+  height: 100%;
+  padding: var(--pad);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  margin: 0;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.rule { height: 1px; background: var(--hair); border: 0; margin: 0; }
+
+.num {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 0.86;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.src {
+  margin-top: auto;
+  padding-top: 18px;
+  border-top: 1px solid var(--hair);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--mute);
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--hair);
+  border-radius: 4px;
+  padding: 20px;
+}
+
+.big-num {
+  font-family: var(--font-mono);
+  font-size: 34px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.label { font-size: 12px; color: var(--mute); letter-spacing: 0.02em; }
+
+.spark { display: block; width: 100%; height: 34px; }
+
+.accent { color: var(--accent); }
+.accent-fill { fill: var(--accent); }
+
+/* Charts: no gridlines, no borders, labels direct. */
+.chart-note {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  color: var(--mute);
+}
+
+.axis-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  fill: var(--mute);
+}
+
+.value-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--ink2);
+  font-variant-numeric: tabular-nums;
+}
+
+</style>
+<link rel="stylesheet" href="../../../css/variables.css">
+<style>
+  @page { size: A4 portrait; margin: 0; }
+  .hdr { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 14px; border-bottom: 1px solid var(--hair); }
+  .title { font-size: 52px; max-width: 17ch; margin-top: 42px; }
+  .standfirst { font-size: 18px; line-height: 1.55; color: var(--ink2); max-width: 50ch; margin: 20px 0 0; }
+  .hero { display: flex; align-items: flex-end; gap: 22px; margin-top: 44px; }
+  .hero .num { font-size: 224px; }
+  .hero-note { margin-left: auto; max-width: 26ch; font-size: 13px; line-height: 1.55; color: var(--mute); padding-bottom: 22px; }
+  .hero-unit { font-family: var(--font-mono); font-size: 12px; line-height: 1.55; color: var(--mute); padding-bottom: 20px; letter-spacing: .02em; white-space: nowrap; }
+  .caption { font-size: 13px; color: var(--mute); margin: 14px 0 0; max-width: 42ch; }
+  .bars { margin-top: 48px; display: grid; gap: 20px; }
+  .bar-row { display: grid; grid-template-columns: 148px 1fr 58px; align-items: center; gap: 14px; }
+  .bar-label { font-size: 14px; color: var(--ink2); }
+  .track { height: 14px; background: color-mix(in srgb, var(--ink) 6%, transparent); border-radius: 2px; position: relative; }
+  .track::after { content: ""; position: absolute; left: 88.9%; top: -5px; bottom: -5px; border-left: 1px dashed color-mix(in srgb, var(--accent) 55%, transparent); }
+  .fill { height: 100%; background: var(--accent); border-radius: 2px; }
+  .fill.dim { background: color-mix(in srgb, var(--ink) 24%, transparent); }
+  .bar-val { font-family: var(--font-mono); font-size: 13px; text-align: right; color: var(--ink2); font-variant-numeric: tabular-nums; }
+  .scale { display: grid; grid-template-columns: 148px 1fr 58px; gap: 14px; margin-top: 2px; }
+  .scale-axis { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 10px; color: var(--mute); border-top: 1px solid var(--hair); padding-top: 6px; }
+  .pull { margin-top: auto; padding-top: 26px; border-top: 1px solid var(--hair); }
+  .pull p { font-family: var(--font-display); font-style: italic; font-size: 32px; line-height: 1.28; letter-spacing: -.01em; margin: 0; max-width: 30ch; color: var(--ink); }
+  .pull span { display: block; margin-top: 10px; font-family: var(--font-mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); }
+  .src { margin-top: 26px; }
+</style>
+</head>
+<body>
+<main class="poster">
+
+  <div class="hdr">
+    <span class="eyebrow">Example dataset · 01</span>
+    <span class="eyebrow">g / kg / day</span>
+  </div>
+
+  <h1 class="title">Protein at breakfast beats a supplement</h1>
+  <p class="standfirst">Adults who spread their intake across three meals reach the target with food alone. A single shake closes the number, not the gap.</p>
+
+  <div class="hero">
+    <div class="num">1.6</div>
+    <div class="hero-unit">grams per kilogram<br>of body weight, daily</div>
+    <div class="hero-note">Dashed rule marks the 1.6 g/kg target. The median three-meal pattern clears it; a single shake does not.</div>
+  </div>
+  <p class="caption">Median intake, adults aged 30–65, 2021–2025.</p>
+
+  <section class="bars" aria-label="Daily intake by eating pattern">
+    <div class="bar-row">
+      <span class="bar-label">Three meals</span>
+      <div class="track"><div class="fill" style="width:89.4%"></div></div>
+      <span class="bar-val">1.61</span>
+    </div>
+    <div class="bar-row">
+      <span class="bar-label">Two meals</span>
+      <div class="track"><div class="fill" style="width:70%"></div></div>
+      <span class="bar-val">1.26</span>
+    </div>
+    <div class="bar-row">
+      <span class="bar-label">One meal</span>
+      <div class="track"><div class="fill dim" style="width:39.4%"></div></div>
+      <span class="bar-val">0.71</span>
+    </div>
+    <div class="bar-row">
+      <span class="bar-label">Shake only</span>
+      <div class="track"><div class="fill dim" style="width:27.8%"></div></div>
+      <span class="bar-val">0.50</span>
+    </div>
+    <div class="scale">
+      <span></span>
+      <div class="scale-axis"><span>0</span><span>1.8 g/kg</span></div>
+      <span></span>
+    </div>
+  </section>
+
+  <div class="pull">
+    <p>“Food first. A shake is a tool, not a meal.”</p>
+    <span>Rule of thumb · 2026</span>
+  </div>
+
+  <footer class="src">
+    <span>Example data for layout testing — replace before publishing.</span>
+    <span>Source · sample n=1,204</span>
+  </footer>
+
+</main>
+</body>
+</html>

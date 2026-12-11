@@ -1,0 +1,548 @@
+/* ---------- Overview dashboard ----------
+   The Overview drops the chapter rail and becomes a full-width command
+   board. Long-form sections stay below the data, but every block uses one
+   gap token so the board reads as one surface on mobile and desktop. */
+.overview-main {
+  --board-gap: clamp(0.5rem, 1.2vw, 1rem);
+}
+.overview-main .overview-hero {
+  gap: var(--board-gap);
+  padding-block: clamp(0.35rem, 2vw, 1rem) clamp(0.75rem, 2.5vw, 1.5rem);
+  border-block-end: 0;
+}
+.overview-main .overview-hero h1 {
+  max-width: 17ch;
+}
+.overview-main .overview-hero .deck {
+  max-width: 58ch;
+  margin-block-start: 0.65rem;
+  font-size: 1.02rem;
+}
+.overview-main .overview-hero .as-of {
+  margin-block-start: 0.65rem;
+}
+.overview-main .healthspan-board {
+  padding: clamp(0.85rem, 1.6vw, 1.15rem);
+}
+
+/* Six-cell target board: label, figure, one line. */
+.overview-main .target-row {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin-block-start: clamp(0.75rem, 2vw, 1.25rem);
+  border: 1px solid var(--hair);
+  border-radius: var(--radius-sm);
+  background: var(--hair);
+  overflow: hidden;
+}
+.overview-main .target-row a {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-height: 44px;
+  padding: 0.7rem 0.8rem;
+  border: 0;
+  background: var(--surface);
+}
+.overview-main .target-row b {
+  margin-block-start: 0.22rem;
+  font-size: clamp(1.05rem, 1.5vw, 1.3rem);
+}
+.overview-main .target-row .tr-detail {
+  margin-block-start: 0.18rem;
+  font-size: 0.72rem;
+  line-height: 1.35;
+}
+
+/* Sticky page strip: the same quiet hairline as the in-content strip, with a
+   frosted ground only while it is stuck. */
+.overview-main > .section-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block: 0 0.25rem;
+  padding: 0.25rem 0;
+  border: 0;
+  border-block-end: 1px solid var(--hair);
+  border-radius: 0;
+  background: transparent;
+}
+.overview-main > .section-nav > p {
+  flex: none;
+  margin: 0;
+  color: var(--mute);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.overview-main > .section-nav .section-links {
+  flex-wrap: wrap;
+  flex: 1;
+  min-width: 0;
+  gap: 0 1rem;
+}
+.overview-main > .section-nav .button {
+  flex: none;
+  min-height: 44px;
+  padding-inline: 0;
+  border-color: transparent;
+  border-radius: 0;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+.overview-main > .section-nav .button:hover {
+  color: var(--accent-text);
+}
+.overview-main > .section-nav .button[aria-current="location"] {
+  border-color: transparent;
+  background: transparent;
+  color: var(--accent-text);
+}
+@media (min-width: 60rem) {
+  .overview-main > .section-nav {
+    position: sticky;
+    inset-block-start: var(--header-h, calc(4.25rem + env(safe-area-inset-top)));
+    z-index: 2;
+    margin-block: 0.35rem 0;
+    background: var(--surface-glass-strong, var(--surface));
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+    backdrop-filter: blur(12px) saturate(140%);
+  }
+}
+/* With 200% text the "On this page" label is wide enough to squeeze the chips
+   into a 90px column; give the links their own row instead. */
+@media (max-width: 30rem) {
+  .overview-main > .section-nav {
+    flex-wrap: wrap;
+  }
+  .overview-main > .section-nav .section-links {
+    flex-basis: 100%;
+  }
+}
+
+/* Three-part Guide: each part header starts on the page title's left edge. */
+.overview-main .guide-part {
+  padding-block-start: clamp(1rem, 2.4vw, 1.8rem);
+}
+.overview-main .guide-part + .guide-part {
+  margin-block-start: clamp(1.2rem, 2.6vw, 2rem);
+}
+.overview-main .part-kicker {
+  margin: 0;
+  color: var(--mute);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.overview-main .guide-part > h2 {
+  max-width: 26ch;
+  margin: 0.2rem 0 0;
+  font-size: clamp(1.6rem, 2.8vw, 2.2rem);
+  line-height: 1.1;
+}
+
+/* One surface rhythm: tighter padding, no stacked full-width rules. */
+.overview-main .beat,
+.overview-main .priorities {
+  padding-block: clamp(0.9rem, 2vw, 1.4rem);
+}
+.overview-main .beat > :is(h2, h3),
+.overview-main .priorities > :is(h2, h3) {
+  max-width: 24ch;
+  font-size: clamp(1.45rem, 2.4vw, 1.95rem);
+  line-height: 1.12;
+}
+/* Demoted beat titles are direct h3 children; the shared h3 rule adds a
+   second top gap under the eyebrow. The part header owns the spacing now. */
+.overview-main :is(.beat, .priorities) > h3 {
+  margin-block-start: 0;
+}
+.overview-main .beat-lede {
+  max-width: 66ch;
+  margin-block-start: 0.45rem;
+}
+
+/* Singapore baseline: infographic beside named takeaways. */
+.overview-main .baseline-grid {
+  display: grid;
+  gap: var(--board-gap);
+  margin-block: 1rem 0;
+  align-items: start;
+}
+.overview-main .baseline-grid figure.viz {
+  margin-block: 0;
+}
+.overview-main .baseline-takeaways {
+  display: grid;
+  gap: 0.4rem;
+  align-content: start;
+}
+.overview-main .baseline-fact {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--hair);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.overview-main .baseline-fact b {
+  color: var(--accent-text);
+  font-family: var(--font-sans);
+  font-size: 1.3rem;
+  font-variant-numeric: proportional-nums lining-nums;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.overview-main .baseline-fact span {
+  color: var(--ink2);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+.overview-main .baseline-takeaways .text-link {
+  justify-self: start;
+  margin-block-start: 0.15rem;
+}
+@media (min-width: 56rem) {
+  .overview-main .baseline-grid {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    gap: clamp(1rem, 2.5vw, 2rem);
+  }
+}
+.overview-main .dashboard-details {
+  margin-block: 0.75rem 0;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--hair);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.overview-main .dashboard-details > summary {
+  color: var(--accent-text);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.overview-main .dashboard-details[open] > summary {
+  margin-block-end: 0.5rem;
+  border-block-end: 1px solid var(--hair);
+}
+
+/* Pillar tiles: target first, three wayfinding links, then the hub. */
+.overview-main .pillar-grid {
+  gap: var(--board-gap);
+  margin-block: 1rem 0;
+}
+.overview-main .pillar-card {
+  gap: 0.3rem;
+  padding: 0.85rem;
+}
+.overview-main .pillar-card :is(h3, h4) {
+  font-size: 1.1rem;
+}
+.overview-main .pillar-card :is(h3, h4) a {
+  color: var(--ink);
+  text-decoration: none;
+}
+.overview-main .pillar-card :is(h3, h4) a:hover {
+  color: var(--accent-text);
+}
+.overview-main .pillar-metric {
+  margin-block-start: 0.15rem;
+  color: var(--accent-text);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.35;
+}
+.overview-main .pillar-card p:not(.pillar-metric) {
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+.overview-main .pillar-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+  margin-block-start: 0.35rem;
+  padding-block-start: 0.35rem;
+  border-block-start: 1px solid var(--hair);
+}
+.overview-main .pillar-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink2);
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  text-decoration: none;
+}
+.overview-main .pillar-links a:hover {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+/* Five cards sit in one row at desktop; the Sleep card carries the longest
+   sub-links, so tighten the gap and label size to keep them on one line. */
+@media (min-width: 60rem) {
+  .overview-main .pillar-links {
+    gap: 0 0.5rem;
+  }
+  .overview-main .pillar-links a {
+    font-size: 0.7rem;
+  }
+}
+.overview-main .pillar-card .pillar-open {
+  margin-block-start: auto;
+  font-size: 0.8rem;
+}
+.overview-main .pillar-card .text-link::after {
+  display: none;
+}
+
+/* Ranked actions: five rows first, the rest one disclosure away. */
+.overview-main .decision-list-top {
+  margin-block-start: 0.75rem;
+}
+.overview-main .decision-row {
+  padding-block: 0.75rem;
+}
+.overview-main .decision-more {
+  margin-block-start: 0.75rem;
+  border: 1px solid var(--hair);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.overview-main .decision-more > summary {
+  padding-inline: 0.85rem;
+  color: var(--accent-text);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.overview-main .decision-more[open] > summary {
+  border-block-end: 1px solid var(--hair);
+}
+.overview-main .decision-list-rest {
+  margin-block: 0;
+  padding-inline: 0.85rem;
+}
+
+/* Daily rhythm: three day-part sections, one hairline per stop. The time
+   labels sit in a fixed first column, so every card title starts on the same
+   baseline and every label lines up with the section heading. */
+.overview-main .rhythm-parts {
+  margin-block: 0.9rem 0;
+}
+.overview-main .rhythm-part {
+  padding-block: 0.35rem 0.75rem;
+}
+.overview-main .rhythm-part + .rhythm-part {
+  border-block-start: 1px solid var(--hair);
+}
+.overview-main .rhythm-part-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0;
+  padding-block: 0.55rem 0.35rem;
+  color: var(--accent-text);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.overview-main .rhythm-part-title span {
+  color: var(--mute);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+.overview-main .rhythm-map {
+  margin: 0;
+  border-block-start: 0;
+}
+.overview-main .rhythm-map li {
+  grid-template-columns: 8rem minmax(0, 1fr);
+  gap: 0.5rem 0.75rem;
+  padding-block: 0.65rem;
+}
+.overview-main .rhythm-map li:last-child {
+  border-block-end: 0;
+}
+.overview-main .rhythm-time {
+  white-space: nowrap;
+}
+.overview-main .rhythm-map b {
+  font-size: 0.92rem;
+}
+.overview-main .rhythm-map p {
+  margin-block-start: 0.2rem;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+/* At the narrowest text sizes the time column leaves no room for the copy, so
+   the stop stacks instead of forcing a word past the viewport. */
+@media (max-width: 22rem) {
+  .overview-main .rhythm-map li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .overview-main .rhythm-time {
+    white-space: normal;
+  }
+}
+
+/* Close: skip list, limits and sources read as two compact panels. */
+.overview-close {
+  display: grid;
+  gap: var(--board-gap);
+  margin-block-start: var(--board-gap);
+}
+.overview-close > section {
+  padding: clamp(0.8rem, 1.8vw, 1.15rem);
+  border: 0;
+  border-inline-start: 2px solid var(--accent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--surface-tint);
+}
+.overview-main .overview-close > section > :is(h2, h3) {
+  max-width: 26ch;
+  font-size: clamp(1.2rem, 1.8vw, 1.45rem);
+}
+.overview-close .caveats-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.5rem;
+  margin-block: 0.75rem 0;
+}
+.overview-close .caveat-item {
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--hair);
+  border-radius: var(--radius-sm);
+  background: var(--surface-tint);
+}
+.overview-close .caveat-item :is(h3, h4) {
+  margin-block-end: 0.3rem;
+  font-size: 0.92rem;
+}
+.overview-close .caveat-item p {
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+.overview-close .sources-list {
+  margin-block-start: 0.75rem;
+}
+.overview-close .sources-list li {
+  padding-block: 0.55rem;
+  font-size: 0.84rem;
+}
+@media (min-width: 56rem) {
+  .overview-close {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    align-items: start;
+  }
+  .overview-close > #not-chasing {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 48rem) {
+  .overview-main .target-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 64rem) {
+  .overview-main .target-row {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .overview-main .target-row a {
+    padding: 0.7rem 0.65rem;
+  }
+  .overview-main .target-row b {
+    font-size: 1.12rem;
+  }
+  .overview-main .target-row small {
+    font-size: 0.6rem;
+  }
+}
+@media (max-width: 21rem) {
+  .overview-main .target-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.overview-main #priorities > figure.viz {
+  max-width: 52rem;
+}
+.overview-main .beat > .dashboard-details {
+  max-width: none;
+}
+.overview-close .beat > details.panel,
+.overview-close .priorities > details.panel {
+  max-width: none;
+  margin-block: 0.5rem 0;
+  padding: 0.35rem 0.65rem;
+  border: 0;
+  border-inline-start: 1px solid var(--hair);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--surface);
+}
+.overview-close .sources-details > summary {
+  color: var(--accent-text);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.overview-close .sources-details[open] > summary {
+  margin-block-end: 0.35rem;
+  border-block-end: 1px solid var(--hair);
+}
+.overview-close .sources-details .sources-list {
+  margin-block-start: 0.35rem;
+}
+
+.overview-close {
+  gap: max(var(--board-gap), 0.75rem);
+}
+
+/* Closing rationale band: the 11-year gap is already in the instrument
+   panel, so this reads as a compact why-panel rather than a second hero. */
+.overview-main .guide-part > .bottom-line {
+  margin-block: var(--board-gap) 1rem;
+  padding: clamp(0.8rem, 1.8vw, 1.15rem);
+  border: 1px solid var(--hair);
+  border-radius: var(--radius-sm);
+  background: var(--surface-tint);
+}
+.overview-main .guide-part > .bottom-line .big-num {
+  font-size: clamp(2rem, 3.2vw, 2.8rem);
+}
+.overview-main .guide-part > .bottom-line .big-caption {
+  margin-block-start: 0.45rem;
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+.overview-main .guide-part > .bottom-line .measure p {
+  font-size: 0.9rem;
+}
+
+/* The ranking rationale chart stays available, but it is not one of the two
+   above-the-fold infographics, so it loads only when opened. */
+.overview-main #priorities > details.rationale-chart {
+  max-width: none;
+  margin-block: 0.75rem 0;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid var(--hair);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.overview-main #priorities > details.rationale-chart > summary {
+  color: var(--accent-text);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.overview-main #priorities > details.rationale-chart[open] > summary {
+  margin-block-end: 0.35rem;
+  border-block-end: 1px solid var(--hair);
+}
+.overview-main #priorities > details.rationale-chart figure.viz {
+  margin-block: 0.5rem 0.25rem;
+}

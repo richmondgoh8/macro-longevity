@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chart board</title>
+<style>
+/* Infographic base — neutral editorial defaults.
+   Override by injecting a project theme (any CSS defining these custom properties). */
+
+:root {
+  --paper: #f6f5f2;
+  --surface: #ffffff;
+  --ink: #16181c;
+  --ink2: #3a3f46;
+  --mute: #6a7280;
+  --hair: #d8d6d1;
+  --accent: #1f5fbf;
+  --accent-2: #b4471f;
+
+  --font-display: ui-serif, Georgia, "Times New Roman", serif;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --pad: 64px;
+  --gap: 24px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+body { font-family: var(--font-sans); font-size: 16px; line-height: 1.5; }
+
+.poster {
+  width: 100%;
+  height: 100%;
+  padding: var(--pad);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  margin: 0;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.rule { height: 1px; background: var(--hair); border: 0; margin: 0; }
+
+.num {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 0.86;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.src {
+  margin-top: auto;
+  padding-top: 18px;
+  border-top: 1px solid var(--hair);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--mute);
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--hair);
+  border-radius: 4px;
+  padding: 20px;
+}
+
+.big-num {
+  font-family: var(--font-mono);
+  font-size: 34px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.label { font-size: 12px; color: var(--mute); letter-spacing: 0.02em; }
+
+.spark { display: block; width: 100%; height: 34px; }
+
+.accent { color: var(--accent); }
+.accent-fill { fill: var(--accent); }
+
+/* Charts: no gridlines, no borders, labels direct. */
+.chart-note {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  color: var(--mute);
+}
+
+.axis-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  fill: var(--mute);
+}
+
+.value-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--ink2);
+  font-variant-numeric: tabular-nums;
+}
+
+</style>
+<link rel="stylesheet" href="../../../css/variables.css">
+<style>
+  @page { size: A4 portrait; margin: 0; }
+  .hdr { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 14px; border-bottom: 1px solid var(--hair); }
+  .title { font-size: 40px; max-width: 22ch; margin-top: 30px; }
+  .sub { font-size: 15px; color: var(--ink2); margin: 10px 0 0; max-width: 60ch; line-height: 1.55; }
+  .block { margin-top: 28px; }
+  .block-h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+  .block-h h2 { font-family: var(--font-sans); font-size: 13px; font-weight: 600; margin: 0; }
+  .block-h span { font-family: var(--font-mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
+  .bars { display: grid; gap: 12px; }
+  .bar-row { display: grid; grid-template-columns: 118px 1fr 40px; align-items: center; gap: 14px; }
+  .bar-label { font-size: 13px; color: var(--ink2); }
+  .barbox { height: 18px; }
+  .fill { height: 100%; background: var(--accent); border-radius: 2px; }
+  .fill.dim { background: color-mix(in srgb, var(--ink) 18%, transparent); }
+  .bar-val { font-family: var(--font-mono); font-size: 11px; text-align: right; color: var(--ink2); font-variant-numeric: tabular-nums; }
+  .bar-note { margin: 10px 0 0; font-size: 12px; color: var(--mute); }
+  svg.line { width: 100%; height: auto; display: block; overflow: visible; }
+  .takeaways { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: auto; padding-top: 24px; border-top: 1px solid var(--hair); }
+  .takeaways .k { font-family: var(--font-mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+  .takeaways p { margin: 7px 0 0; font-size: 13px; line-height: 1.5; color: var(--ink2); max-width: 27ch; }
+  .src { margin-top: 26px; }
+</style>
+</head>
+<body>
+<main class="poster">
+
+  <div class="hdr">
+    <span class="eyebrow">Example charts · 03</span>
+    <span class="eyebrow">2021 — 2026</span>
+  </div>
+
+  <h1 class="title">Cost per seat fell as adoption concentrated</h1>
+  <p class="sub">Adoption stays concentrated in product and engineering, while the gap between list price and what buyers actually paid narrowed.</p>
+
+  <section class="block">
+    <div class="block-h">
+      <h2>Teams using the tool</h2>
+      <span>% of surveyed orgs · 2026</span>
+    </div>
+    <div class="bars">
+      <div class="bar-row"><span class="bar-label">Product</span><div class="barbox"><div class="fill" style="width:100%"></div></div><span class="bar-val">61</span></div>
+      <div class="bar-row"><span class="bar-label">Engineering</span><div class="barbox"><div class="fill" style="width:80%"></div></div><span class="bar-val">49</span></div>
+      <div class="bar-row"><span class="bar-label">Design</span><div class="barbox"><div class="fill" style="width:61%"></div></div><span class="bar-val">37</span></div>
+      <div class="bar-row"><span class="bar-label">Finance</span><div class="barbox"><div class="fill dim" style="width:23%"></div></div><span class="bar-val">14</span></div>
+      <div class="bar-row"><span class="bar-label">Legal</span><div class="barbox"><div class="fill dim" style="width:13%"></div></div><span class="bar-val">8</span></div>
+    </div>
+    <p class="bar-note">Bars scaled to the highest value (61%); the three accent bars are the teams the page is about.</p>
+  </section>
+
+  <section class="block">
+    <div class="block-h">
+      <h2>Cost per seat, index</h2>
+      <span>2021 = 100</span>
+    </div>
+    <svg class="line" viewBox="0 0 760 330" role="img" aria-labelledby="cb-t cb-d">
+      <title id="cb-t">Indexed cost per seat falls faster than the discount buyers actually pay</title>
+      <desc id="cb-d">From 2021 to 2026 indexed cost falls from 100 to 58, while the paid index falls from 100 to 82.</desc>
+
+      <g stroke="color-mix(in srgb, var(--ink) 10%, transparent)" stroke-width="1">
+        <line x1="0" y1="52" x2="600" y2="52"/>
+        <line x1="0" y1="134" x2="600" y2="134"/>
+        <line x1="0" y1="216" x2="600" y2="216"/>
+      </g>
+      <text x="6" y="44" class="axis-label">100</text>
+      <text x="6" y="278" class="axis-label">50</text>
+
+      <polyline fill="none" stroke="var(--accent)" stroke-width="2.2"
+        points="0,52 120,78 240,105 360,137 480,170 600,190"/>
+      <polyline fill="none" stroke="color-mix(in srgb, var(--ink) 30%, transparent)" stroke-width="1.6" stroke-dasharray="4 4"
+        points="0,52 120,62 240,72 360,85 480,98 600,111"/>
+
+      <circle cx="600" cy="190" r="3.5" fill="var(--accent)"/>
+      <circle cx="600" cy="111" r="3" fill="color-mix(in srgb, var(--ink) 30%, transparent)"/>
+
+      <text x="612" y="184" class="value-label" style="fill: var(--accent)">58 · List price</text>
+      <text x="612" y="103" class="value-label" style="fill: var(--mute)">82 · Paid price</text>
+
+      <line x1="0" y1="289" x2="600" y2="289" stroke="var(--hair)" stroke-width="1"/>
+      <text x="0" y="315" class="axis-label">2021</text>
+      <text x="240" y="315" class="axis-label">2023</text>
+      <text x="600" y="315" class="axis-label" text-anchor="end">2026</text>
+
+      <line x1="240" y1="105" x2="240" y2="130" stroke="var(--hair)" stroke-width="1"/>
+      <text x="240" y="146" class="axis-label" text-anchor="middle">fall steepens after 2023</text>
+    </svg>
+  </section>
+
+  <section class="takeaways">
+    <div><span class="k">01 · Read the gap</span><p>The list-price index fell to 58; the index for what buyers actually paid fell only to 82. The discount narrowed.</p></div>
+    <div><span class="k">02 · Read the slope</span><p>The fall steepens after 2023, the point the annotation marks.</p></div>
+    <div><span class="k">03 · Read the edge</span><p>Adoption is still uneven: legal sits at an eighth of product.</p></div>
+  </section>
+
+  <footer class="src">
+    <span>Example data for layout testing — replace before publishing.</span>
+    <span>Source · pricing survey, n=412</span>
+  </footer>
+
+</main>
+</body>
+</html>

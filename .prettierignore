@@ -1,0 +1,31 @@
+# Generated documents and legacy redirect stubs (scripts/build-book.mjs owns them)
+index.html
+pages/
+guide/
+evidence/
+
+# Generated modules and data (npm run build owns them)
+js/data/search-index.json
+js/data/thresholds.js
+
+# Content sources are hand-authored pages; the assembler owns the rendered copy.
+src/
+
+# Prose and research inputs
+*.md
+reference/
+
+# Binary and generated assets
+icons/
+fonts/
+images/
+viz/
+
+# Tooling output and lockfile
+node_modules/
+_site/
+test-results/
+playwright-report/
+blob-report/
+coverage/
+package-lock.json

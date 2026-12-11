@@ -1,6 +1,9 @@
-// Canonical Macro Longevity route tree.
-// Used by sync-chrome.mjs, audit.mjs and the test suites so every page,
-// nav label and relative path comes from one source.
+// Canonical Macro Longevity section tree.
+// The site ships as one document (index.html). Each entry below is a section
+// of that document: `route` is the legacy URL it used to live at, `source` is
+// the standalone source page the book is assembled from, and `section` is the
+// in-document id and hash target. One map keeps the assembler, the search
+// index, the contents sheet and the redirect stubs in step.
 
 export const pillars = [
   {
@@ -95,7 +98,7 @@ export const pillars = [
         id: "lipids",
         label: "Lipids",
         title: "Lipids & ApoB",
-        teaser: "One particle target, three food levers",
+        teaser: "LDL-C first, ApoB refine, Lp(a) once",
       },
       {
         id: "glucose",
@@ -140,15 +143,42 @@ export const pillars = [
   },
 ];
 
+export const standalonePages = [
+  {
+    route: "evidence/index.html",
+    label: "Evidence",
+    title: "Evidence Atlas",
+    pillar: null,
+    sub: null,
+    kind: "atlas",
+    navKey: "evidence",
+    teaser: "Every claim, graded and sourced",
+  },
+];
+
+const guidePage = {
+  route: "guide/index.html",
+  label: "Guide",
+  title: "The Guide",
+  pillar: null,
+  sub: null,
+  kind: "guide",
+  navKey: "guide",
+  teaser: "Five pillars, ranked actions and the daily rhythm",
+};
+
 export const pages = [
   {
     route: "index.html",
-    label: "Overview",
-    title: "Overview",
+    label: "Benchmarks",
+    title: "Health report benchmarks",
     pillar: null,
     sub: null,
-    teaser: "Control what moves healthspan",
+    kind: "benchmarks",
+    navKey: "benchmarks",
+    teaser: "Gold, watch and act ranges for the numbers that matter",
   },
+  guidePage,
   ...pillars.flatMap((pillar) => [
     {
       route: `pages/${pillar.id}/index.html`,
@@ -156,6 +186,7 @@ export const pages = [
       title: pillar.title,
       pillar: pillar.id,
       sub: null,
+      navKey: "guide",
       teaser: pillar.teaser,
     },
     ...pillar.subs.map((sub) => ({
@@ -164,20 +195,41 @@ export const pages = [
       title: sub.title,
       pillar: pillar.id,
       sub: sub.id,
+      navKey: "guide",
       teaser: sub.teaser,
     })),
   ]),
+  ...standalonePages,
 ];
 
+export const sourceOf = (route) => `src/${route}`;
+
+export const sectionIdOf = (page) =>
+  page.pillar ? (page.sub ? `${page.pillar}-${page.sub}` : page.pillar) : page.navKey;
+
+for (const page of pages) {
+  page.source = sourceOf(page.route);
+  page.section = sectionIdOf(page);
+}
+
+// Document order follows the primary nav: Benchmarks, Evidence, Guide, then
+// the five pillars and their pages.
+export const bookSections = [
+  pages.find(({ section }) => section === "benchmarks"),
+  pages.find(({ section }) => section === "evidence"),
+  pages.find(({ section }) => section === "guide"),
+  ...pillars.flatMap((pillar) => pages.filter(({ pillar: id }) => id === pillar.id)),
+];
+
+// Legacy URLs still resolve: the build writes a redirect stub at each of these
+// paths so bookmarks, shared links and search results land on the section.
 export const routes = pages.map(({ route }) => route);
 
 export const navItems = [
-  { label: "Overview", route: "index.html", key: "overview" },
-  ...pillars.map((pillar) => ({
-    label: pillar.label,
-    route: `pages/${pillar.id}/index.html`,
-    key: pillar.id,
-  })),
+  { label: "Benchmarks", route: "index.html", key: "benchmarks" },
+  { label: "Evidence", route: "evidence/index.html", key: "evidence" },
+  { label: "Guide", route: "guide/index.html", key: "guide" },
 ];
 
 export const byRoute = new Map(pages.map((page) => [page.route, page]));
+export const bySection = new Map(pages.map((page) => [page.section, page]));

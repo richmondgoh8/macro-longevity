@@ -20,6 +20,7 @@ wrangler.jsonc
 
 # Development dependencies and generated output
 node_modules/
+_site/
 .playwright-cli/
 playwright-report/
 test-results/
@@ -38,3 +39,9 @@ Thumbs.db
 *~
 docs/
 reference/
+
+# Spec + agent state (never deployed)
+.agents/
+.claude/
+.opencode/
+src/
