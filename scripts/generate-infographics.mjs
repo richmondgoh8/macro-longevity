@@ -1,5 +1,5 @@
 // Deterministic, dependency-free editorial infographics.
-// Run: node scripts/generate-storybook-svgs.mjs
+// Run: node scripts/generate-infographics.mjs
 import { mkdir, writeFile } from "node:fs/promises";
 
 const paper = "#f3f5f4";
@@ -20,30 +20,46 @@ const sans = "system-ui, -apple-system, 'Segoe UI', sans-serif";
 const mono = "ui-monospace, SFMono-Regular, Menlo, monospace";
 
 const escape = (value) =>
-  String(value)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;");
+  String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 const MIN_LABEL_SIZE = 13;
 const text = (x, y, value, size = 13, fill = ink, weight = 500, extra = "") =>
   `<text x="${x}" y="${y}" font-size="${Math.max(size, MIN_LABEL_SIZE)}" font-weight="${weight}" fill="${fill}"${extra}>${escape(value)}</text>`;
-const title = (heading, sub) => [
-  text(8, 24, heading, 18, ink, 600),
-  sub ? text(8, 44, sub, 13.5, mute, 400) : "",
-].join("");
+const title = (heading, sub) =>
+  [text(8, 24, heading, 18, ink, 600), sub ? text(8, 44, sub, 13.5, mute, 400) : ""].join("");
 const rule = (x1, y1, x2, y2, stroke = hair, width = 1) =>
   `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="${width}"/>`;
 const svg = (width, height, body) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" font-family="${sans}" role="img">${body}</svg>`;
 
 /* Horizontal editorial bar chart with an ink zero axis and hairline grid. */
-function barChart({ width = 620, heading, sub, items, max, labelW = 176, plotW = 340, rowH = 50, top = 72 }) {
+function barChart({
+  width = 620,
+  heading,
+  sub,
+  items,
+  max,
+  labelW = 176,
+  plotW = 340,
+  rowH = 50,
+  top = 72,
+}) {
   const height = top + items.length * rowH + 26;
   const x0 = labelW;
   const x1 = labelW + plotW;
   const grid = Array.from({ length: 6 }, (_, index) => {
     const x = x0 + (plotW / 5) * index;
-    return rule(x, top - 10, x, height - 28) + text(x, height - 12, `${Math.round((max / 5) * index)}%`, 12, mute, 400, ' text-anchor="middle" font-family="' + mono + '"');
+    return (
+      rule(x, top - 10, x, height - 28) +
+      text(
+        x,
+        height - 12,
+        `${Math.round((max / 5) * index)}%`,
+        12,
+        mute,
+        400,
+        ' text-anchor="middle" font-family="' + mono + '"',
+      )
+    );
   }).join("");
   const bars = items
     .map(({ label, note, value, fill, data }, index) => {
@@ -60,32 +76,56 @@ function barChart({ width = 620, heading, sub, items, max, labelW = 176, plotW =
   return svg(
     width,
     height,
-    title(heading, sub) +
-      grid +
-      rule(x0, top - 10, x0, height - 28, ink, 1.5) +
-      bars,
+    title(heading, sub) + grid + rule(x0, top - 10, x0, height - 28, ink, 1.5) + bars,
   );
 }
 
 const cholesterol = svg(
   680,
   300,
-  title("Modern cholesterol plate and fat quality", "Build the pattern daily; no single meal decides your LDL.") +
+  title(
+    "Modern cholesterol plate and fat quality",
+    "Build the pattern daily; no single meal decides your LDL.",
+  ) +
     [
-      ["ADD DAILY", 8, teal, deep, ["Oats, barley, beans", "Leafy greens, soy", "Unsalted nuts", "Oily fish 1–2×/wk"]],
-      ["SMART SWAP", 236, terra, terraText, ["Butter → olive oil", "Luncheon meat → fish", "Coconut cream → broth", "Refined carbs → whole grains"]],
-      ["LIMIT", 464, mute, ink2, ["Deep-fried snacks", "Palm-oil pastries", "Processed meats", "Daily coconut curry"]],
+      [
+        "ADD DAILY",
+        8,
+        teal,
+        deep,
+        ["Oats, barley, beans", "Leafy greens, soy", "Unsalted nuts", "Oily fish 1–2×/wk"],
+      ],
+      [
+        "SMART SWAP",
+        236,
+        terra,
+        terraText,
+        [
+          "Butter → olive oil",
+          "Luncheon meat → fish",
+          "Coconut cream → broth",
+          "Refined carbs → whole grains",
+        ],
+      ],
+      [
+        "LIMIT",
+        464,
+        mute,
+        ink2,
+        ["Deep-fried snacks", "Palm-oil pastries", "Processed meats", "Daily coconut curry"],
+      ],
     ]
-      .map(([label, x, accent, inkColor, rows]) =>
-        rule(x, 62, x + 216, 62, ink, 1.5) +
-        text(x, 82, label, 12, accent, 600, ` font-family="${mono}"`) +
-        rows
-          .map(
-            (row, index) =>
-              `<circle cx="${x + 6}" cy="${112 + index * 42}" r="3" fill="${accent}"/>` +
-              text(x + 18, 117 + index * 42, row, 12.5, inkColor, 500),
-          )
-          .join(""),
+      .map(
+        ([label, x, accent, inkColor, rows]) =>
+          rule(x, 62, x + 216, 62, ink, 1.5) +
+          text(x, 82, label, 12, accent, 600, ` font-family="${mono}"`) +
+          rows
+            .map(
+              (row, index) =>
+                `<circle cx="${x + 6}" cy="${112 + index * 42}" r="3" fill="${accent}"/>` +
+                text(x + 18, 117 + index * 42, row, 12.5, inkColor, 500),
+            )
+            .join(""),
       )
       .join(""),
 );
@@ -141,11 +181,32 @@ const upf = svg(
 const lipids = svg(
   620,
   186,
-  title("Reference-range orientation, not a diagnosis", "Your target depends on overall cardiovascular risk.") +
+  title(
+    "Reference-range orientation, not a diagnosis",
+    "Your target depends on overall cardiovascular risk.",
+  ) +
     [
-      ["LDL-C by risk", "<2.6 · <1.8 · <1.4", "Borderline · high · very high; lower is better.", 0.52, teal],
-      ["HbA1c", "4.0–5.6%", "5.7–6.4% suggests higher risk; confirm with a clinician.", 0.38, terra],
-      ["Blood pressure", "< 130/80", "International goal; local ACE treats lower-risk to <140/90.", 0.46, teal],
+      [
+        "LDL-C by risk",
+        "<2.6 · <1.8 · <1.4",
+        "Borderline · high · very high; lower is better.",
+        0.52,
+        teal,
+      ],
+      [
+        "HbA1c",
+        "4.0–5.6%",
+        "5.7–6.4% suggests higher risk; confirm with a clinician.",
+        0.38,
+        terra,
+      ],
+      [
+        "Blood pressure",
+        "< 130/80",
+        "International goal; local ACE treats lower-risk to <140/90.",
+        0.46,
+        teal,
+      ],
     ]
       .map(([label, range, note, fill, color], index) => {
         const y = 72 + index * 42;
@@ -163,7 +224,10 @@ const lipids = svg(
 const scorecard = svg(
   620,
   372,
-  title("Cholesterol supplements: evidence scorecard", "Verdicts reflect LDL evidence and safety, not marketing claims.") +
+  title(
+    "Cholesterol supplements: evidence scorecard",
+    "Verdicts reflect LDL evidence and safety, not marketing claims.",
+  ) +
     [
       ["Psyllium husk", "YES", yes, deep, 0.86],
       ["Plant sterols", "CONSIDER", swap, terraText, 0.78],
@@ -180,10 +244,26 @@ const scorecard = svg(
         return (
           text(8, y + 18, name, 12.5, ink, 600) +
           `<rect x="202" y="${y + 3}" width="${pillW}" height="21" rx="10.5" fill="${fill}"/>` +
-          text(202 + pillW / 2, y + 17, verdict, 12, inkColor, 600, ' text-anchor="middle" font-family="' + mono + '"') +
+          text(
+            202 + pillW / 2,
+            y + 17,
+            verdict,
+            12,
+            inkColor,
+            600,
+            ' text-anchor="middle" font-family="' + mono + '"',
+          ) +
           `<rect x="382" y="${y + 9}" width="148" height="9" rx="4.5" fill="${quiet}"/>` +
           `<rect x="382" y="${y + 9}" width="${Math.round(148 * evidence)}" height="9" rx="4.5" fill="${evidence >= 0.7 ? teal : evidence >= 0.3 ? terra : "#8a1f24"}"/>` +
-          text(536, y + 18, evidence >= 0.7 ? "Consistent" : evidence >= 0.3 ? "Limited" : "Not proven", 12.5, mute, 500, ` font-family="${mono}"`) +
+          text(
+            536,
+            y + 18,
+            evidence >= 0.7 ? "Consistent" : evidence >= 0.3 ? "Limited" : "Not proven",
+            12.5,
+            mute,
+            500,
+            ` font-family="${mono}"`,
+          ) +
           rule(8, y + 30, 612, y + 30)
         );
       })
@@ -206,7 +286,15 @@ const skincare = svg(
             .map((step, index) => {
               const x = 60 + index * 184;
               return (
-                text(x, y - 12, String(index + 1).padStart(2, "0"), 12, mute, 500, ` font-family="${mono}"`) +
+                text(
+                  x,
+                  y - 12,
+                  String(index + 1).padStart(2, "0"),
+                  12,
+                  mute,
+                  500,
+                  ` font-family="${mono}"`,
+                ) +
                 text(x + 24, y - 12, step, 12.5, ink, 500) +
                 (index < steps.length - 1
                   ? `<path d="M${x + 168} ${y - 17}h8m-3-4 4 4-4 4" stroke="${teal}" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
@@ -222,13 +310,19 @@ const skincare = svg(
 const glucoseBands = svg(
   620,
   308,
-  title("HbA1c bands and the post-meal curve", "Orientation only: your targets depend on your clinical risk.") +
+  title(
+    "HbA1c bands and the post-meal curve",
+    "Orientation only: your targets depend on your clinical risk.",
+  ) +
     /* HbA1c band axis: 4.0% to 9.0% */
     text(8, 76, "HbA1c", 13.5, ink, 600) +
     [4, 5, 6, 7, 8, 9]
       .map((value, index) => {
         const x = 8 + ((value - 4) / 5) * 604;
-        return rule(x, 94, x, 238) + text(x, 258, `${value}%`, 13, mute, 400, ` font-family="${mono}" text-anchor="middle"`);
+        return (
+          rule(x, 94, x, 238) +
+          text(x, 258, `${value}%`, 13, mute, 400, ` font-family="${mono}" text-anchor="middle"`)
+        );
       })
       .join("") +
     `<rect x="8" y="90" width="${((5.7 - 4) / 5) * 604}" height="22" rx="3" fill="${teal}"/>` +
@@ -256,9 +350,22 @@ const glucoseBands = svg(
 const strengthTiers = svg(
   620,
   280,
-  title("Three tiers, one repeatable week", "Start where you are; progress only when the last set feels controlled.") +
+  title(
+    "Three tiers, one repeatable week",
+    "Start where you are; progress only when the last set feels controlled.",
+  ) +
     ["Beginner", "Standard", "Progression"]
-      .map((label, index) => text(196 + index * 140, 72, label, 13.5, index === 1 ? deep : ink, 600, ` font-family="${mono}"`))
+      .map((label, index) =>
+        text(
+          196 + index * 140,
+          72,
+          label,
+          13.5,
+          index === 1 ? deep : ink,
+          600,
+          ` font-family="${mono}"`,
+        ),
+      )
       .join("") +
     ["Push", "Squat", "Hinge", "Pull", "Carry"]
       .map((move, index) => {
@@ -273,7 +380,9 @@ const strengthTiers = svg(
         return (
           rule(8, y - 12, 612, y - 12) +
           text(8, y + 6, move, 13.5, ink, 600) +
-          cells.map((cell, cellIndex) => text(196 + cellIndex * 140, y + 6, cell, 12.5, mute, 400)).join("")
+          cells
+            .map((cell, cellIndex) => text(196 + cellIndex * 140, y + 6, cell, 12.5, mute, 400))
+            .join("")
         );
       })
       .join("") +
@@ -283,7 +392,10 @@ const strengthTiers = svg(
 const circadian = svg(
   680,
   236,
-  title("The 24-hour circadian anchors", "Fix the wake time first; light, caffeine and dimness do the rest.") +
+  title(
+    "The 24-hour circadian anchors",
+    "Fix the wake time first; light, caffeine and dimness do the rest.",
+  ) +
     rule(18, 128, 602, 128, hair, 2) +
     [
       ["07:00", "Wake + light", "10–20 min", "up"],
@@ -311,7 +423,10 @@ const circadian = svg(
 const sickDay = svg(
   680,
   220,
-  title("Sick-day triage and recovery", "Red flags override the timeline: breathing trouble or chest pain means urgent care.") +
+  title(
+    "Sick-day triage and recovery",
+    "Red flags override the timeline: breathing trouble or chest pain means urgent care.",
+  ) +
     [
       ["Day 0", "First symptom", ["Saline spray now", "Rest and fluids"], teal],
       ["Day 1–3", "Fever or GI bug", ["ORS in small sips", "Paracetamol if needed"], terra],
@@ -324,7 +439,9 @@ const sickDay = svg(
           rule(x, 66, x + 150, 66, color, 3) +
           text(x, 90, day, 13, color, 600, ` font-family="${mono}"`) +
           text(x, 112, heading, 13.5, ink, 600) +
-          lines.map((line, lineIndex) => text(x, 136 + lineIndex * 20, line, 12.5, mute, 400)).join("") +
+          lines
+            .map((line, lineIndex) => text(x, 136 + lineIndex * 20, line, 12.5, mute, 400))
+            .join("") +
           (index < 3
             ? `<path d="M${x + 156} 76h6m-3-3 3 3-3 3" stroke="${teal}" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
             : "")
@@ -342,7 +459,10 @@ const walkingWeek = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 54
   (_, index) => {
     const x = 22 + index * 80;
     return [0, 1, 2]
-      .map((row) => `<rect x="${x}" y="${8 + row * 14}" width="36" height="10" rx="3" fill="${teal}"/>`)
+      .map(
+        (row) =>
+          `<rect x="${x}" y="${8 + row * 14}" width="36" height="10" rx="3" fill="${teal}"/>`,
+      )
       .join("");
   },
 ).join("")}</svg>`;
@@ -438,7 +558,10 @@ const drains = barChart({
 const mortality = svg(
   680,
   349,
-  title("Human mortality risk reductions", "Observational associations sit beside randomised causal evidence.") +
+  title(
+    "Human mortality risk reductions",
+    "Observational associations sit beside randomised causal evidence.",
+  ) +
     text(8, 66, "●", 10, teal, 400) +
     text(22, 66, "Prospective cohort or meta-analysis (association)", 12, mute, 400) +
     text(8, 84, "●", 10, terra, 400) +
@@ -448,7 +571,15 @@ const mortality = svg(
         const x = 220 + (340 / 5) * index;
         return (
           rule(x, 98, x, 313) +
-          text(x, 329, `${index * 20}%`, 12, mute, 400, ` text-anchor="middle" font-family="${mono}"`)
+          text(
+            x,
+            329,
+            `${index * 20}%`,
+            12,
+            mute,
+            400,
+            ` text-anchor="middle" font-family="${mono}"`,
+          )
         );
       })
       .join("") +

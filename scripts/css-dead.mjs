@@ -1,84 +1,122 @@
 // Reports CSS rules whose class selectors appear nowhere in the markup or JS.
 // Conservative: a rule is dead only if every class it names is absent as a
-// literal substring in any source file.
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+// literal substring in any source file. Report only: review candidates by hand.
+import { readFileSync, readdirSync } from "node:fs";
 
-const css = readFileSync("css/style.css", "utf8");
+if (process.argv.includes("--write")) {
+  throw new Error("css:dead is report-only; review candidates and remove them by hand");
+}
 
+const SKIP = new Set([
+  "node_modules",
+  ".git",
+  ".opencode",
+  "test-results",
+  "playwright-report",
+  "viz",
+  "_site",
+]);
 const sources = [];
 const walk = (dir) => {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    if (entry.name === "node_modules" || entry.name === ".git" || entry.name === "test-results" || entry.name === "viz") continue;
-    const p = `${dir}/${entry.name}`;
-    if (entry.isDirectory()) walk(p);
-    else if (/\.(html|js|mjs)$/u.test(entry.name)) sources.push(readFileSync(p, "utf8"));
+    if (SKIP.has(entry.name)) continue;
+    const path = `${dir}/${entry.name}`;
+    if (entry.isDirectory()) walk(path);
+    else if (/\.(html|js|mjs)$/u.test(entry.name)) sources.push(readFileSync(path, "utf8"));
   }
 };
 walk(".");
 const haystack = sources.join("\n");
 
-// Split top-level blocks, keeping @media bodies as one unit.
-const blocks = [];
-let depth = 0;
-let start = 0;
-for (let i = 0; i < css.length; i++) {
-  const ch = css[i];
-  if (ch === "{") depth++;
-  else if (ch === "}") {
-    depth--;
-    if (depth === 0) {
-      blocks.push(css.slice(start, i + 1).trim());
-      start = i + 1;
-    }
-  }
-}
-
-const classOf = (selector) => [...selector.matchAll(/\.([a-zA-Z][\w-]*)/gu)].map((m) => m[1]);
+const classOf = (selector) =>
+  [...selector.matchAll(/\.([a-zA-Z][\w-]*)/gu)].map(([, name]) => name);
 const isUsed = (token) => haystack.includes(token);
 
-const dead = [];
-let deadBytes = 0;
-for (const block of blocks) {
-  if (block.startsWith("@")) {
-    // @media / @supports: evaluate the inner rules individually.
-    const inner = block.slice(block.indexOf("{") + 1, block.lastIndexOf("}"));
-    const rules = inner.split("}").map((r) => r.trim()).filter(Boolean);
-    const deadInner = rules.filter((rule) => {
-      const sel = rule.slice(0, rule.indexOf("{"));
-      const classes = classOf(sel);
-      return classes.length > 0 && classes.every((c) => !isUsed(c));
-    });
-    if (deadInner.length === rules.length && rules.length > 0) {
-      dead.push({ label: block.slice(0, 60).replace(/\s+/gu, " "), bytes: block.length, raw: block });
-      deadBytes += block.length;
-    } else if (deadInner.length) {
-      dead.push({ label: `partial: ${deadInner.length} dead rule(s) inside ${block.slice(0, 40).replace(/\s+/gu, " ")}`, bytes: 0, partial: deadInner });
+// Split top-level blocks, keeping @media bodies as one unit.
+function blocksOf(css) {
+  const blocks = [];
+  let depth = 0;
+  let start = 0;
+  for (let index = 0; index < css.length; index += 1) {
+    const char = css[index];
+    if (char === "{") depth += 1;
+    else if (char === "}") {
+      depth -= 1;
+      if (depth === 0) {
+        blocks.push(css.slice(start, index + 1).trim());
+        start = index + 1;
+      }
     }
-    continue;
   }
-  const selector = block.slice(0, block.indexOf("{")).trim();
-  const classes = classOf(selector);
-  if (!classes.length) continue; // element selectors: assume used
-  if (classes.every((c) => !isUsed(c))) {
-    dead.push({ label: selector.replace(/\s+/gu, " ").slice(0, 70), bytes: block.length, raw: block });
-    deadBytes += block.length;
-  }
+  return blocks;
 }
 
-console.log(`style.css ${css.length} bytes, ${blocks.length} top-level blocks`);
-console.log(`dead: ${dead.filter((d) => !d.partial).length} blocks, ${deadBytes} bytes (${((deadBytes / css.length) * 100).toFixed(1)}%)`);
-for (const d of dead.slice(0, 40)) console.log(`  ${String(d.bytes).padStart(5)}B  ${d.label}`);
-if (process.argv.includes("--write")) {
-  let out = css;
-  let removed = 0;
-  for (const d of dead) {
-    if (d.partial) continue;
-    const idx = out.indexOf(d.raw);
-    if (idx === -1) continue;
-    out = out.slice(0, idx) + out.slice(idx + d.raw.length);
-    removed += d.raw.length;
+function analyze(css) {
+  const blocks = blocksOf(css);
+  const dead = [];
+  let deadBytes = 0;
+
+  for (const block of blocks) {
+    if (block.startsWith("@")) {
+      const inner = block.slice(block.indexOf("{") + 1, block.lastIndexOf("}"));
+      const rules = inner
+        .split("}")
+        .map((rule) => rule.trim())
+        .filter(Boolean);
+      const deadInner = rules.filter((rule) => {
+        const selector = rule.slice(0, rule.indexOf("{"));
+        const classes = classOf(selector);
+        return classes.length > 0 && classes.every((name) => !isUsed(name));
+      });
+      if (deadInner.length === rules.length && rules.length > 0) {
+        dead.push({
+          label: block.slice(0, 60).replace(/\s+/gu, " "),
+          bytes: block.length,
+        });
+        deadBytes += block.length;
+      } else if (deadInner.length) {
+        dead.push({
+          label: `partial: ${deadInner.length} dead rule(s) inside ${block.slice(0, 40).replace(/\s+/gu, " ")}`,
+          bytes: 0,
+          partial: deadInner,
+        });
+      }
+      continue;
+    }
+    const selector = block.slice(0, block.indexOf("{")).trim();
+    const classes = classOf(selector);
+    if (!classes.length) continue; // element selectors: assume used
+    if (classes.every((name) => !isUsed(name))) {
+      dead.push({
+        label: selector.replace(/\s+/gu, " ").slice(0, 70),
+        bytes: block.length,
+      });
+      deadBytes += block.length;
+    }
   }
-  writeFileSync("css/style.css", out.replace(/\n{3,}/gu, "\n\n"));
-  console.log(`removed ${removed} bytes; style.css is now ${out.replace(/\n{3,}/gu, "\n\n").length}`);
+  return { blocks, dead, deadBytes };
 }
-console.log(`  partial-media rules: ${dead.filter((d) => d.partial).length}`);
+
+const files = readdirSync("css")
+  .filter((name) => name.endsWith(".css"))
+  .sort();
+let totalDead = 0;
+let totalBytes = 0;
+
+for (const name of files) {
+  const file = `css/${name}`;
+  const css = readFileSync(file, "utf8");
+  const { blocks, dead, deadBytes } = analyze(css);
+  console.log(`${name} ${css.length} bytes, ${blocks.length} top-level blocks`);
+  console.log(
+    `dead: ${dead.filter((entry) => !entry.partial).length} blocks, ${deadBytes} bytes (${((deadBytes / css.length) * 100).toFixed(1)}%)`,
+  );
+  for (const entry of dead.slice(0, 40)) {
+    console.log(`  ${String(entry.bytes).padStart(5)}B  ${entry.label}`);
+  }
+  console.log(`  partial-media rules: ${dead.filter((entry) => entry.partial).length}`);
+  totalDead += dead.filter((entry) => !entry.partial).length;
+  totalBytes += deadBytes;
+}
+
+console.log(`all CSS: ${totalDead} dead blocks, ${totalBytes} bytes`);

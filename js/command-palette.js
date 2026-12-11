@@ -124,7 +124,17 @@ export function mount(index) {
 
   function go(href) {
     dialog.close();
-    location.href = new URL(href, ROOT).href;
+    const url = new URL(href, ROOT);
+    const sameDocument =
+      url.origin === location.origin &&
+      url.hash &&
+      (url.pathname === location.pathname || url.pathname === ROOT.pathname);
+    if (sameDocument) {
+      // Hand the jump to the book so it animates like every other hash link.
+      document.dispatchEvent(new CustomEvent("book:glide", { detail: url.hash.slice(1) }));
+      return;
+    }
+    location.href = url.href;
   }
 
   input.addEventListener("input", render);

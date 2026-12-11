@@ -20,7 +20,7 @@ import {
 export const START = "<!-- @atlas:start -->";
 export const END = "<!-- /atlas:end -->";
 const DATA = "scripts/data/claims.json";
-const TARGET = "evidence/index.html";
+const TARGET = "src/evidence/index.html";
 
 const PILLAR_LABEL = {
   nutrition: "Nutrition",
@@ -30,7 +30,11 @@ const PILLAR_LABEL = {
   protection: "Protection",
 };
 const EVIDENCE_TEXT = { strong: "Strong", moderate: "Moderate", emerging: "Emerging" };
-const EVIDENCE_CLASS = { strong: "verdict-strong", moderate: "verdict-moderate", emerging: "verdict-limited" };
+const EVIDENCE_CLASS = {
+  strong: "verdict-strong",
+  moderate: "verdict-moderate",
+  emerging: "verdict-limited",
+};
 const VERDICT_CLASS = { yes: "verdict-yes", consider: "verdict-swap", skip: "verdict-skip" };
 const TYPE_TEXT = {
   guideline: "Guideline",
@@ -47,9 +51,24 @@ const matrixGeometry = { left: 52, top: 16, width: 300, height: 260, cell: 60, c
 // if the ledger grows. Offsets are deterministic so the SVG is reproducible.
 function dotOffset(index, count) {
   if (count === 1) return [0, 0];
-  if (count === 2) return [[-10, 0], [10, 0]][index];
-  if (count === 3) return [[-14, 0], [0, 0], [14, 0]][index];
-  if (count === 4) return [[-12, -8], [12, -8], [-12, 8], [12, 8]][index];
+  if (count === 2)
+    return [
+      [-10, 0],
+      [10, 0],
+    ][index];
+  if (count === 3)
+    return [
+      [-14, 0],
+      [0, 0],
+      [14, 0],
+    ][index];
+  if (count === 4)
+    return [
+      [-12, -8],
+      [12, -8],
+      [-12, 8],
+      [12, 8],
+    ][index];
   const angle = (index / count) * Math.PI * 2 - Math.PI / 2;
   return [Math.cos(angle) * 16, Math.sin(angle) * 13];
 }
@@ -84,8 +103,16 @@ function matrix(claims) {
       return `<text class="matrix-tick" x="${x}" y="${top + height + 14}" text-anchor="middle">${value}</text><text class="matrix-tick" x="${left - 12}" y="${y + 3.5}" text-anchor="end">${value}</text>`;
     })
     .join("");
-  const verticals = Array.from({ length: 6 }, (_, i) => `<line x1="${left + i * cell}" y1="${top}" x2="${left + i * cell}" y2="${top + height}" />`).join("");
-  const horizontals = Array.from({ length: 6 }, (_, i) => `<line x1="${left}" y1="${top + i * cellH}" x2="${left + width}" y2="${top + i * cellH}" />`).join("");
+  const verticals = Array.from(
+    { length: 6 },
+    (_, i) =>
+      `<line x1="${left + i * cell}" y1="${top}" x2="${left + i * cell}" y2="${top + height}" />`,
+  ).join("");
+  const horizontals = Array.from(
+    { length: 6 },
+    (_, i) =>
+      `<line x1="${left}" y1="${top + i * cellH}" x2="${left + width}" y2="${top + i * cellH}" />`,
+  ).join("");
   // The high-effect, high-certainty quadrant gets one stronger rule.
   const divide = `<line class="matrix-divide" x1="${left + 3 * cell}" y1="${top}" x2="${left + 3 * cell}" y2="${top + height}" /><line class="matrix-divide" x1="${left}" y1="${top + 1.5 * cellH}" x2="${left + width}" y2="${top + 1.5 * cellH}" />`;
 
@@ -114,8 +141,15 @@ function sources(claim) {
 }
 
 function claimRow(claim, index) {
-  const kicker = [PILLAR_LABEL[claim.pillar], OUTCOMES[claim.outcome], claim.inDecisions ? "Shortlist" : "Atlas only"].join(" · ");
-  const scores = AXES.map((axis) => `${axis === "friction" ? "Ease" : axis === "cost" ? "Low cost" : axis[0].toUpperCase() + axis.slice(1)} ${claim.scores[axis]}`).join(" · ");
+  const kicker = [
+    PILLAR_LABEL[claim.pillar],
+    OUTCOMES[claim.outcome],
+    claim.inDecisions ? "Shortlist" : "Atlas only",
+  ].join(" · ");
+  const scores = AXES.map(
+    (axis) =>
+      `${axis === "friction" ? "Ease" : axis === "cost" ? "Low cost" : axis[0].toUpperCase() + axis.slice(1)} ${claim.scores[axis]}`,
+  ).join(" · ");
   return `<li class="atlas-claim" id="claim-${esc(claim.id)}" data-pillar="${esc(claim.pillar)}" data-verdict="${esc(claim.verdict)}" data-evidence="${esc(claim.evidence)}" data-rank="${index + 1}" data-effect="${claim.scores.effect}" data-certainty="${claim.scores.certainty}" data-cost="${claim.scores.cost}">
           <div class="atlas-claim-head">
             <span class="atlas-rank" aria-hidden="true">${pad(index + 1)}</span>
@@ -143,7 +177,9 @@ function changelog(data, byId) {
       const changes = entry.changes
         .map((change) => {
           const claim = byId.get(change.claimId);
-          const link = claim ? `<a class="text-link" href="#claim-${esc(claim.id)}">${esc(claim.title)}</a>` : esc(change.claimId);
+          const link = claim
+            ? `<a class="text-link" href="#claim-${esc(claim.id)}">${esc(claim.title)}</a>`
+            : esc(change.claimId);
           return `<li>${link} — ${esc(change.text)}</li>`;
         })
         .join("");
@@ -161,7 +197,9 @@ export function render(data) {
   validateClaims(data);
   const ranked = rank(data.claims);
   const byId = new Map(data.claims.map((claim) => [claim.id, claim]));
-  const sourcesTotal = new Set(data.claims.flatMap((claim) => claim.sources.map((source) => source.url))).size;
+  const sourcesTotal = new Set(
+    data.claims.flatMap((claim) => claim.sources.map((source) => source.url)),
+  ).size;
   const decisions = data.claims.filter((claim) => claim.inDecisions).length;
 
   return `${START}
@@ -181,14 +219,6 @@ export function render(data) {
             <label for="atlas-q">Search claims</label>
             <input id="atlas-q" type="search" data-atlas-search autocomplete="off" placeholder="sodium, sleep, Lp(a)…" />
           </div>
-          <div class="atlas-chips" role="group" aria-label="Filter by pillar">
-            <button type="button" class="filter-pill" data-atlas-pillar="all" aria-pressed="true">All pillars</button>
-            ${PILLARS.map((pillar) => `<button type="button" class="filter-pill" data-atlas-pillar="${pillar}" aria-pressed="false">${PILLAR_LABEL[pillar]}</button>`).join("\n            ")}
-          </div>
-          <div class="atlas-chips" role="group" aria-label="Filter by verdict">
-            <button type="button" class="filter-pill" data-atlas-verdict="all" aria-pressed="true">All verdicts</button>
-            ${Object.entries(VERDICTS).map(([key, label]) => `<button type="button" class="filter-pill" data-atlas-verdict="${key}" aria-pressed="false">${label}</button>`).join("\n            ")}
-          </div>
           <div class="atlas-sort">
             <label for="atlas-sort">Sort</label>
             <select id="atlas-sort" data-atlas-sort>
@@ -198,13 +228,32 @@ export function render(data) {
               <option value="cost">Lowest cost</option>
             </select>
           </div>
+          <div class="atlas-chips" role="group" aria-label="Filter by pillar">
+            <button type="button" class="filter-pill" data-atlas-pillar="all" aria-pressed="true">All pillars</button>
+            ${PILLARS.map((pillar) => `<button type="button" class="filter-pill" data-atlas-pillar="${pillar}" aria-pressed="false">${PILLAR_LABEL[pillar]}</button>`).join("\n            ")}
+          </div>
+          <div class="atlas-verdict-filter">
+            <p class="atlas-chips-label" id="atlas-verdict-label">Verdict</p>
+            <div class="atlas-chips atlas-chips--verdict" role="group" aria-labelledby="atlas-verdict-label">
+              <button type="button" class="filter-pill" data-atlas-verdict="all" aria-pressed="true">All verdicts</button>
+              ${Object.entries(VERDICTS)
+                .map(
+                  ([key, label]) =>
+                    `<button type="button" class="filter-pill" data-atlas-verdict="${key}" aria-pressed="false">${label}</button>`,
+                )
+                .join("\n              ")}
+            </div>
+          </div>
           <p class="atlas-count" role="status" aria-live="polite" data-atlas-count>${data.claims.length} claims</p>
         </div>
         <noscript><p class="atlas-noscript">Filters and sorting need JavaScript. Every claim is listed below in rank order.</p></noscript>
         <ol class="atlas-list" data-atlas-list>
 ${ranked.map((claim, index) => claimRow(claim, index)).join("\n")}
         </ol>
-        <p class="atlas-empty" data-atlas-empty hidden>No claim matches that combination. Clear a filter or try a different word.</p>
+        <p class="atlas-empty" data-atlas-empty hidden>
+          No claim matches that combination.
+          <button class="button" type="button" data-atlas-reset>Reset filters</button>
+        </p>
         <h2 id="changelog-title">What changed, and why</h2>
         <p>Advice changes are logged here. A silent edit is a bug.</p>
         <ol class="atlas-changelog">
@@ -219,7 +268,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const html = readFileSync(TARGET, "utf8");
   const start = html.indexOf(START);
   const end = html.indexOf(END);
-  if (start === -1 || end === -1) throw new Error(`${TARGET} is missing the ${START} … ${END} markers`);
+  if (start === -1 || end === -1)
+    throw new Error(`${TARGET} is missing the ${START} … ${END} markers`);
   if (end < start) throw new Error(`${TARGET} markers are out of order`);
 
   writeFileSync(TARGET, html.slice(0, start) + block + html.slice(end + END.length));

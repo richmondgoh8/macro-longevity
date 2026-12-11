@@ -1,25 +1,26 @@
-const pagesPath = window.location.pathname.split('/pages/')[1];
-const serviceWorkerPath = pagesPath
-  ? `${'../'.repeat(pagesPath.split('/').length)}sw.js`
-  : 'sw.js';
-const updateButton = document.querySelector('[data-update-app]');
-const updateStatus = document.querySelector('[data-update-status]');
+// Resolve from this script's URL: page-relative sends /guide/ to /guide/sw.js.
+const scriptSrc = document.currentScript?.src;
+const serviceWorkerUrl = scriptSrc
+  ? new URL("../sw.js", scriptSrc)
+  : new URL("sw.js", document.baseURI);
+const updateButton = document.querySelector("[data-update-app]");
+const updateStatus = document.querySelector("[data-update-status]");
 const workers = navigator.serviceWorker;
 
-addEventListener('beforeinstallprompt', (event) => {
+addEventListener("beforeinstallprompt", (event) => {
   event.preventDefault();
   window.installPrompt = event;
 });
 
-const off = document.createElement('p');
-off.className = 'offline-pill';
-off.setAttribute('data-offline-pill', '');
-off.setAttribute('role', 'status');
-off.textContent = 'Offline · saved pages still work';
+const off = document.createElement("p");
+off.className = "offline-pill";
+off.setAttribute("data-offline-pill", "");
+off.setAttribute("role", "status");
+off.textContent = "Offline · saved pages still work";
 const net = () => (off.hidden = navigator.onLine);
 net();
-addEventListener('online', net);
-addEventListener('offline', net);
+addEventListener("online", net);
+addEventListener("offline", net);
 document.body.append(off);
 
 if (workers && updateButton && updateStatus) {
@@ -44,7 +45,7 @@ function setupUpdates() {
   function revealUpdate() {
     if (!updateButton.hidden) return;
     updateButton.hidden = false;
-    updateStatus.textContent = 'An update is ready.';
+    updateStatus.textContent = "An update is ready.";
   }
 
   function controllerChanged() {
@@ -56,7 +57,7 @@ function setupUpdates() {
     if (activationTimeout || stuckTimeout) {
       clearTimers();
       updateButton.disabled = false;
-      updateButton.textContent = 'Update app';
+      updateButton.textContent = "Update app";
       window.location.reload();
     } else if (replacing) {
       revealUpdate();
@@ -68,7 +69,7 @@ function setupUpdates() {
      release instead of leaving the reader on a dead end. */
   function forceReinstall() {
     clearTimers();
-    updateButton.textContent = 'Reloading…';
+    updateButton.textContent = "Reloading…";
     const done = () => window.location.reload();
     const reg = registration;
     if (!reg) {
@@ -78,8 +79,8 @@ function setupUpdates() {
     reg.unregister().then(done, done);
   }
 
-  workers.addEventListener('controllerchange', controllerChanged);
-  updateButton.addEventListener('click', () => {
+  workers.addEventListener("controllerchange", controllerChanged);
+  updateButton.addEventListener("click", () => {
     const waiting = registration?.waiting;
     if (!waiting) {
       window.location.reload();
@@ -87,8 +88,8 @@ function setupUpdates() {
     }
 
     updateButton.disabled = true;
-    updateButton.textContent = 'Updating…';
-    updateStatus.textContent = 'Installing the update.';
+    updateButton.textContent = "Updating…";
+    updateStatus.textContent = "Installing the update.";
     // Still queued after three seconds means the release never acted on the
     // message; a slow but healthy activation clears the queue immediately.
     stuckTimeout = setTimeout(() => {
@@ -96,7 +97,7 @@ function setupUpdates() {
     }, 3_000);
     activationTimeout = setTimeout(forceReinstall, 8_000);
     try {
-      waiting.postMessage({ type: 'SKIP_WAITING' });
+      waiting.postMessage({ type: "SKIP_WAITING" });
     } catch {
       forceReinstall();
     }
@@ -107,7 +108,7 @@ function setupUpdates() {
   }
 
   function watchInstallation() {
-    registration.installing?.addEventListener('statechange', showWaiting);
+    registration.installing?.addEventListener("statechange", showWaiting);
   }
 
   function checkForUpdate(force = false) {
@@ -115,24 +116,33 @@ function setupUpdates() {
     controllerChanged();
     showWaiting();
     const now = Date.now();
-    if (!navigator.onLine || registration.waiting || registration.installing ||
-        (force !== true && now - lastCheck < checkInterval)) return;
+    if (
+      !navigator.onLine ||
+      registration.waiting ||
+      registration.installing ||
+      (force !== true && now - lastCheck < checkInterval)
+    )
+      return;
     lastCheck = now;
-    registration.update().then(showWaiting).catch(() => {});
+    registration
+      .update()
+      .then(showWaiting)
+      .catch(() => {});
   }
 
-  workers.register(new URL(serviceWorkerPath, document.baseURI), { updateViaCache: 'none' })
+  workers
+    .register(serviceWorkerUrl, { updateViaCache: "none" })
     .then((registered) => {
       registration = registered;
-      registration.addEventListener('updatefound', watchInstallation);
+      registration.addEventListener("updatefound", watchInstallation);
       watchInstallation();
       checkForUpdate();
 
-      document.addEventListener('visibilitychange', checkForUpdate);
-      window.addEventListener('focus', checkForUpdate);
+      document.addEventListener("visibilitychange", checkForUpdate);
+      window.addEventListener("focus", checkForUpdate);
       window.setInterval(checkForUpdate, checkInterval);
-      window.addEventListener('online', () => checkForUpdate(true));
-      window.addEventListener('pageshow', (event) => {
+      window.addEventListener("online", () => checkForUpdate(true));
+      window.addEventListener("pageshow", (event) => {
         if (event.persisted) checkForUpdate();
       });
     })

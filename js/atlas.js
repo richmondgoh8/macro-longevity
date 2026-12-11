@@ -12,16 +12,25 @@ if (list) {
   const sort = controls.querySelector("[data-atlas-sort]");
   const count = controls.querySelector("[data-atlas-count]");
   const empty = document.querySelector("[data-atlas-empty]");
+  const reset = document.querySelector("[data-atlas-reset]");
   const pillarButtons = [...controls.querySelectorAll("[data-atlas-pillar]")];
   const verdictButtons = [...controls.querySelectorAll("[data-atlas-verdict]")];
   const items = [...list.children];
   const text = new Map(items.map((item) => [item, item.textContent.toLowerCase()]));
-  const params = new URLSearchParams(location.search);
+  const inEvidence = () => {
+    const target = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+    return Boolean(target && target.closest("#evidence"));
+  };
+  // Params belong to Evidence; a link into another section must not seed a
+  // hidden filter that appears the next time the reader returns.
+  const params = inEvidence() ? new URLSearchParams(location.search) : new URLSearchParams();
 
   let pillar = pillarButtons.some((button) => button.dataset.atlasPillar === params.get("pillar"))
     ? params.get("pillar")
     : "all";
-  let verdict = verdictButtons.some((button) => button.dataset.atlasVerdict === params.get("verdict"))
+  let verdict = verdictButtons.some(
+    (button) => button.dataset.atlasVerdict === params.get("verdict"),
+  )
     ? params.get("verdict")
     : "all";
   let query = (params.get("q") ?? "").trim().toLowerCase();
@@ -31,12 +40,20 @@ if (list) {
 
   const comparators = {
     rank: (a, b) => Number(a.dataset.rank) - Number(b.dataset.rank),
-    certainty: (a, b) => Number(b.dataset.certainty) - Number(a.dataset.certainty) || Number(a.dataset.rank) - Number(b.dataset.rank),
-    effect: (a, b) => Number(b.dataset.effect) - Number(a.dataset.effect) || Number(a.dataset.rank) - Number(b.dataset.rank),
-    cost: (a, b) => Number(b.dataset.cost) - Number(a.dataset.cost) || Number(a.dataset.rank) - Number(b.dataset.rank),
+    certainty: (a, b) =>
+      Number(b.dataset.certainty) - Number(a.dataset.certainty) ||
+      Number(a.dataset.rank) - Number(b.dataset.rank),
+    effect: (a, b) =>
+      Number(b.dataset.effect) - Number(a.dataset.effect) ||
+      Number(a.dataset.rank) - Number(b.dataset.rank),
+    cost: (a, b) =>
+      Number(b.dataset.cost) - Number(a.dataset.cost) ||
+      Number(a.dataset.rank) - Number(b.dataset.rank),
   };
 
   const sync = () => {
+    // The Atlas owns its query string only while the reader is in Evidence.
+    if (!inEvidence()) return;
     const url = new URL(location.href);
     const next = new URLSearchParams();
     if (pillar !== "all") next.set("pillar", pillar);
@@ -69,10 +86,33 @@ if (list) {
 
     search.value = query;
     sort.value = order;
-    count.textContent = shown === items.length ? `${shown} claims` : `${shown} of ${items.length} claims`;
+    count.textContent =
+      shown === items.length ? `${shown} claims` : `${shown} of ${items.length} claims`;
     empty.hidden = shown !== 0;
     sync();
   };
+
+  reset?.addEventListener("click", () => {
+    pillar = "all";
+    verdict = "all";
+    query = "";
+    order = "rank";
+    apply();
+    search.focus();
+  });
+
+  // Filter params describe this section only; leaving it must not leave a
+  // stale query on the next section's URL.
+  const dropParams = () => {
+    const target = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+    if (target && target.closest("#evidence")) return;
+    if (!location.search) return;
+    const url = new URL(location.href);
+    for (const key of ["q", "pillar", "verdict", "sort"]) url.searchParams.delete(key);
+    history.replaceState(null, "", url);
+  };
+  addEventListener("hashchange", dropParams);
+  dropParams();
 
   search.addEventListener("input", () => {
     query = search.value.trim().toLowerCase();

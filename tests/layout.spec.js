@@ -3,29 +3,10 @@ import { expect, test } from "@playwright/test";
 /* Mechanical layout invariants that a reviewer's eye should never have to
    catch twice: text clipped by its own box, a pill printing over the next
    table column, and two hairlines a few pixels apart reading as one thick
-   rule. Anything only an eye can judge belongs in review, not here. */
+   rule. Anything only an eye can judge belongs in review, not here.
 
-const routes = [
-  "/",
-  "/evidence/index.html",
-  "/pages/nutrition/index.html",
-  "/pages/nutrition/meals.html",
-  "/pages/nutrition/labels.html",
-  "/pages/nutrition/supplements.html",
-  "/pages/movement/index.html",
-  "/pages/movement/cardio.html",
-  "/pages/movement/strength.html",
-  "/pages/movement/bones.html",
-  "/pages/sleep/index.html",
-  "/pages/sleep/environment.html",
-  "/pages/biomarkers/index.html",
-  "/pages/biomarkers/lipids.html",
-  "/pages/biomarkers/glucose.html",
-  "/pages/biomarkers/tracker.html",
-  "/pages/protection/index.html",
-  "/pages/protection/skin.html",
-  "/pages/protection/safety.html",
-];
+   The site is one document, so one pass covers all 23 sections. The project
+   matrix runs it at 1440 and 390. */
 
 function inspect() {
   const problems = { clipped: [], pillOver: [], rulePair: [] };
@@ -45,18 +26,14 @@ function inspect() {
     return false;
   };
   const name = (el) =>
-    el.tagName.toLowerCase() +
-    (el.className ? "." + String(el.className).split(" ")[0] : "");
+    el.tagName.toLowerCase() + (el.className ? "." + String(el.className).split(" ")[0] : "");
 
   document.querySelectorAll("main *").forEach((el) => {
     if (hidden(el) || el.classList.contains("visually-hidden")) return;
     const cs = getComputedStyle(el);
     if (!["hidden", "clip"].includes(cs.overflow)) return;
     if (inScroller(el) || !el.textContent.trim()) return;
-    if (
-      el.scrollWidth > el.clientWidth + 1 ||
-      el.scrollHeight > el.clientHeight + 1
-    ) {
+    if (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) {
       problems.clipped.push({
         el: name(el),
         text: el.textContent.trim().slice(0, 30),
@@ -104,15 +81,11 @@ function inspect() {
   return problems;
 }
 
-for (const route of routes) {
-  test(`${route} keeps text inside its box and columns apart`, async ({
-    page,
-  }) => {
-    await page.goto(route);
-    await page.evaluate(() => document.fonts.ready);
-    const problems = await page.evaluate(inspect);
-    expect(problems.clipped, "text clipped by its own box").toEqual([]);
-    expect(problems.pillOver, "pill printed over the next column").toEqual([]);
-    expect(problems.rulePair, "two hairlines closer than 12px").toEqual([]);
-  });
-}
+test("the book keeps text inside its box and columns apart", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  const problems = await page.evaluate(inspect);
+  expect(problems.clipped, "text clipped by its own box").toEqual([]);
+  expect(problems.pillOver, "pill printed over the next column").toEqual([]);
+  expect(problems.rulePair, "two hairlines closer than 12px").toEqual([]);
+});

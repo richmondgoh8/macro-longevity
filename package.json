@@ -5,20 +5,30 @@
   "type": "module",
   "scripts": {
     "audit": "node scripts/audit.mjs",
-    "sync-chrome": "node scripts/sync-chrome.mjs",
-    "infographics": "node scripts/generate-storybook-svgs.mjs",
-    "test:quick": "playwright test tests/quick.spec.js tests/service-worker.spec.js tests/layout.spec.js",
-    "test:ui": "playwright test",
-    "test:ui:headed": "playwright test --headed",
-    "test:visual": "playwright test tests/visual.spec.js",
-    "test:perf": "playwright test tests/performance.spec.js --project=desktop-chromium",
+    "site": "node scripts/publish.mjs",
+    "build": "npm run decisions && npm run atlas && npm run benchmarks && npm run book && npm run search-index",
+    "book": "node scripts/build-book.mjs",
+    "infographics": "node scripts/generate-infographics.mjs",
+    "css:dead": "node scripts/css-dead.mjs",
+    "test:quick": "PORT=${PORT:-$((20000 + $$ % 20000))} playwright test tests/quick.spec.js tests/service-worker.spec.js tests/layout.spec.js --fully-parallel --workers=4",
+    "test:ui": "PORT=${PORT:-$((20000 + $$ % 20000))} playwright test",
+    "test:ui:headed": "PORT=${PORT:-$((20000 + $$ % 20000))} playwright test --headed",
+    "test:visual": "PORT=${PORT:-$((20000 + $$ % 20000))} playwright test tests/visual.spec.js",
+    "test:perf": "PORT=${PORT:-$((20000 + $$ % 20000))} playwright test tests/performance.spec.js --project=desktop-chromium",
+    "test:node": "node --test tests/node/",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "decisions": "node scripts/build-decisions.mjs",
     "atlas": "node scripts/build-atlas.mjs",
+    "benchmarks": "node scripts/build-benchmarks.mjs",
+    "icons": "node scripts/generate-app-icons.mjs",
+    "screenshots": "node scripts/generate-app-screenshots.mjs",
     "search-index": "node scripts/build-search-index.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.2",
     "@playwright/test": "^1.55.0",
+    "prettier": "^3.10.2",
     "wrangler": "^4.138.0"
   }
 }

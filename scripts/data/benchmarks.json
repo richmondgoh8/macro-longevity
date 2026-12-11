@@ -1,0 +1,166 @@
+{
+  "version": 1,
+  "checkedAt": "2026-12-05",
+  "note": "General optimal ranges for Singapore adults. Personal targets may be lower with diabetes, kidney disease or established cardiovascular disease. Not a diagnosis.",
+  "markers": [
+    {
+      "id": "bp",
+      "name": "Blood pressure",
+      "unit": "mmHg",
+      "gold": "<120/80",
+      "watch": "120–139/80–89",
+      "act": "≥140/90",
+      "bands": {
+        "mmHg": { "systolic": [120, 140], "diastolic": [80, 90] }
+      },
+      "note": "International treatment target is <130/80; Singapore ACE uses <140/90 for lower-risk adults.",
+      "firstFix": "Cut hidden sodium, walk daily, add isometric holds and measure at home; medication if your clinician advises.",
+      "link": "pages/biomarkers/tracker.html#baseline-title",
+      "linkLabel": "Blood pressure basics",
+      "source": {
+        "label": "2025 AHA/ACC high blood pressure guideline",
+        "url": "https://www.ahajournals.org/doi/10.1161/HYP.0000000000000249"
+      }
+    },
+    {
+      "id": "waist",
+      "name": "Waist circumference",
+      "unit": "cm",
+      "gold": "<90 men · <80 women",
+      "watch": "90–99 · 80–89",
+      "act": "≥100 · ≥90",
+      "bands": {
+        "cm": { "men": [90, 100], "women": [80, 90] }
+      },
+      "note": "Asian-specific thresholds. Measure at the navel with the tape snug, not tight.",
+      "firstFix": "Protein and fibre first, no liquid sugar, 7–9k steps and strength twice a week.",
+      "link": "pages/movement/cardio.html#walking-title",
+      "linkLabel": "Walking and steps",
+      "source": {
+        "label": "WHO waist circumference expert consultation",
+        "url": "https://www.who.int/publications/i/item/9789241501491"
+      }
+    },
+    {
+      "id": "glucose",
+      "name": "Fasting glucose",
+      "unit": "mmol/L",
+      "gold": "<5.6",
+      "watch": "5.6–6.9",
+      "act": "≥7.0",
+      "bands": {
+        "mmol/L": [5.6, 7],
+        "mg/dL": [100, 126]
+      },
+      "note": "Use a fasting sample. A single reading is a flag, not a diagnosis.",
+      "firstFix": "Vegetables and protein before rice, a short post-meal walk, and strength twice a week.",
+      "link": "pages/biomarkers/glucose.html#post-meal",
+      "linkLabel": "Flatten the post-meal spike",
+      "source": {
+        "label": "ADA diabetes diagnosis criteria",
+        "url": "https://diabetes.org/about-diabetes/diagnosis"
+      }
+    },
+    {
+      "id": "hba1c",
+      "name": "HbA1c",
+      "unit": "%",
+      "gold": "<5.7",
+      "watch": "5.7–6.4",
+      "act": "≥6.5",
+      "bands": {
+        "%": [5.7, 6.5],
+        "mmol/mol": [39, 48]
+      },
+      "note": "Reflects about three months of glucose. Anaemia and some haemoglobin variants can distort it.",
+      "firstFix": "Same meal order and walking habits; if still high, discuss HbA1c-lowering treatment.",
+      "link": "pages/biomarkers/glucose.html#targets",
+      "linkLabel": "Singapore glucose targets",
+      "source": {
+        "label": "ADA diabetes diagnosis criteria",
+        "url": "https://diabetes.org/about-diabetes/diagnosis"
+      }
+    },
+    {
+      "id": "ldl",
+      "name": "LDL cholesterol",
+      "unit": "mmol/L",
+      "gold": "<2.6",
+      "watch": "2.6–4.0",
+      "act": "≥4.1",
+      "bands": {
+        "mmol/L": [2.6, 4.1],
+        "mg/dL": [100, 160]
+      },
+      "note": "Risk-based target may be <1.8 or <1.4 if you have diabetes, kidney disease or established ASCVD.",
+      "firstFix": "More fibre and beans, less saturated fat; a statin if your clinician recommends one.",
+      "link": "pages/biomarkers/lipids.html#cholesterol-apob",
+      "linkLabel": "LDL-C and ApoB",
+      "source": {
+        "label": "2026 ACC/AHA dyslipidaemia guideline",
+        "url": "https://www.guidelinecentral.com/guideline/5099440/"
+      }
+    },
+    {
+      "id": "triglycerides",
+      "trackerId": "tg",
+      "name": "Triglycerides",
+      "unit": "mmol/L",
+      "gold": "<1.7",
+      "watch": "1.7–2.2",
+      "act": "≥2.3",
+      "bands": {
+        "mmol/L": [1.7, 2.3],
+        "mg/dL": [150, 200]
+      },
+      "note": "Alcohol, sugary drinks, refined starch and visceral fat are common drivers.",
+      "firstFix": "Cut alcohol and sugary drinks, reduce waist, and move daily.",
+      "link": "pages/biomarkers/lipids.html#cholesterol-apob",
+      "linkLabel": "Lipid targets",
+      "source": {
+        "label": "2026 ACC/AHA dyslipidaemia guideline",
+        "url": "https://www.guidelinecentral.com/guideline/5099440/"
+      }
+    },
+    {
+      "id": "apob",
+      "name": "Apolipoprotein B",
+      "unit": "g/L",
+      "gold": "<0.9",
+      "watch": "0.9–1.2",
+      "act": "≥1.3",
+      "bands": {
+        "g/L": [0.9, 1.3],
+        "mg/dL": [90, 130]
+      },
+      "note": "Risk-based: 2026 guidance uses <0.9 g/L for primary prevention and lower targets in high-risk groups. It refines, not replaces, LDL-C.",
+      "firstFix": "Use it to refine LDL-C; the same food and statin levers apply, with a tighter target if high risk.",
+      "link": "pages/biomarkers/lipids.html#cholesterol-apob",
+      "linkLabel": "ApoB in practice",
+      "source": {
+        "label": "2026 ACC/AHA dyslipidaemia guideline",
+        "url": "https://www.guidelinecentral.com/guideline/5099440/"
+      }
+    },
+    {
+      "id": "lpa",
+      "name": "Lipoprotein(a)",
+      "unit": "nmol/L",
+      "gold": "<75",
+      "watch": "75–124",
+      "act": "≥125",
+      "bands": {
+        "nmol/L": [75, 125],
+        "mg/dL": [30, 50]
+      },
+      "note": "One-time test. There is no proven Lp(a)-specific therapy yet; control the rest of the risk.",
+      "firstFix": "Test once, tell first-degree relatives if high, and keep blood pressure, LDL-C and glucose controlled.",
+      "link": "pages/biomarkers/lipids.html#lpa",
+      "linkLabel": "Lp(a) evidence",
+      "source": {
+        "label": "2026 ACC/AHA Lp(a) recommendation",
+        "url": "https://www.guidelinecentral.com/guideline/5099440/"
+      }
+    }
+  ]
+}

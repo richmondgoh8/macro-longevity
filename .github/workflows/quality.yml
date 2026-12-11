@@ -32,7 +32,11 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - run: npm ci
+      - run: npm run format:check
       - run: npm run audit
+      - run: npm run site
+      - run: npm run test:node
       - name: Check dependency advisories
         if: github.event_name == 'schedule' || inputs.full_suite == true
         run: npm audit

@@ -1,0 +1,367 @@
+/* ---------- the book: one document, many sections ----------
+   Sources keep their own page styles; this file owns the seams between them:
+   section rhythm, the sticky sub-tab row, and the header contents control. */
+
+/* A 90,000-pixel document should not animate a tab jump for seconds. */
+html {
+  scroll-behavior: auto;
+}
+
+.book-section {
+  display: block;
+  min-width: 0;
+  padding-block-end: clamp(2rem, 5vw, 3.5rem);
+  border-block-end: 1px solid var(--hair);
+}
+.book-section:last-child {
+  border-block-end: 0;
+}
+
+/* Every anchor inside a section lands below that section's sticky tab row.
+   The row's height is measured by js/section-nav.js; the section root keeps
+   landing just under the header, so it is excluded. */
+.book-section [id] {
+  scroll-margin-top: var(--section-nav-h, 0px);
+}
+
+/* Page titles are section titles now, so they take the old h1 scale while
+   keeping the source's h2 tag (one h1 in the document, no skipped levels). */
+.book-section .page-intro h2 {
+  max-width: 24ch;
+  font-size: clamp(2rem, 5vw, 3.1rem);
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+}
+.book-section .overview-hero h2 {
+  max-width: 19ch;
+}
+
+/* One sticky tab row per section. Only the row of the section in view can
+   stick, because each row's containing block ends with its section. */
+.book-section > .section-nav,
+.book-section .page-content > .section-nav {
+  position: sticky;
+  z-index: 2;
+  inset-block-start: var(--header-h, 4.25rem);
+  margin-block: 0;
+  border-block-end: 1px solid var(--hair);
+  background: var(--paper);
+}
+.book-section > .section-nav {
+  margin-block-start: 0.5rem;
+}
+/* The pillar index is a signpost, not a second sticky bar. */
+.book-section .subpillar-nav {
+  position: static;
+}
+.book-section .page-content > .section-nav {
+  margin-block-start: 0;
+}
+.book-section > .section-nav .section-links,
+.book-section .page-content > .section-nav .section-links {
+  flex: 1;
+  min-width: 0;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
+}
+.book-section > .section-nav .section-links::-webkit-scrollbar,
+.book-section .page-content > .section-nav .section-links::-webkit-scrollbar {
+  display: none;
+}
+.book-section > .section-nav .section-links .button,
+.book-section .page-content > .section-nav .section-links .button {
+  flex: none;
+  min-width: 44px;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+/* The contents control sits in the header tools, not the old book rail. */
+.contents-toggle {
+  display: inline-flex;
+  min-width: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--accent-text);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+.contents-toggle:hover {
+  color: var(--ink);
+}
+.contents-icon {
+  display: none;
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.contents-chevron {
+  display: inline-block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .contents-chevron {
+    transition: transform var(--dur-micro) var(--ease-out);
+  }
+}
+.contents-toggle[aria-expanded="true"] .contents-chevron {
+  transform: rotate(180deg);
+}
+
+/* ---------- installed app ----------
+   A home-screen launch gets the browser's chrome replaced by the app's own:
+   where the reader is, and one step up. Browser tabs keep the wordmark. */
+.app-bar {
+  display: none;
+}
+html[data-display="standalone"] .app-bar {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+html[data-display="standalone"] .wordmark {
+  display: none;
+}
+.app-brand,
+.app-up {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  color: var(--accent-text);
+}
+.app-up {
+  border: 1px solid var(--control-line);
+  background: var(--surface);
+  color: var(--ink);
+}
+.app-up:hover {
+  color: var(--accent-text);
+}
+.app-brand img {
+  display: block;
+  border-radius: 7px;
+}
+.app-up svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+.app-titles {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+  line-height: 1.15;
+}
+.app-eyebrow {
+  overflow: hidden;
+  color: var(--mute);
+  font-family: var(--font-sans);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.app-eyebrow[hidden] {
+  display: none;
+}
+.app-title {
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The notch sits above the header's own background, so the reading line moves
+   under it instead of hiding behind the status bar. */
+html[data-display="standalone"] .reading-progress {
+  position: fixed;
+  inset-block-start: env(safe-area-inset-top);
+  z-index: 4;
+}
+html[data-display="standalone"] {
+  overscroll-behavior-y: contain;
+}
+
+/* Large text makes the wrapped header taller than the strip can sensibly sit
+   under, so the tabs scroll away instead of eating the view. */
+@container (max-width: 22rem) {
+  .book-section > .section-nav,
+  .book-section .page-content > .section-nav {
+    position: static;
+  }
+  /* At large text the header can take a third of the viewport; let it go.
+     Relative, not static: the header's ::before must stay inside it. */
+  .site-header {
+    position: relative;
+  }
+}
+
+@media (width < 30rem) {
+  .contents-toggle {
+    padding-inline: 0.55rem;
+  }
+  .contents-icon {
+    display: block;
+  }
+  .contents-label,
+  .contents-chevron {
+    display: none;
+  }
+  /* At 200% text the wordmark and three controls no longer fit by 1px. */
+  .header-tools {
+    min-width: 0;
+    gap: 0.25rem;
+  }
+}
+
+/* Below the desktop breakpoint the header is transparent in the old page
+   model. The book has sticky section tabs that slide under it, so it needs an
+   opaque surface of its own or the tabs bleed through the wordmark. */
+@media (width < 48em) {
+  .site-header {
+    background: var(--paper);
+  }
+}
+
+/* ---------- contents rail ----------
+   Wide screens get a persistent rail beside the book; narrow screens get the
+   same tree as a left drawer from the header control. */
+.book-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.contents-rail {
+  display: none;
+}
+@media (min-width: 64rem) {
+  .book-shell {
+    grid-template-columns: min(15.5rem, 30vw) minmax(0, 1fr);
+    gap: clamp(1.5rem, 2.5vw, 2.5rem);
+    align-items: start;
+  }
+  .contents-rail {
+    display: block;
+    position: sticky;
+    inset-block-start: calc(var(--header-h, 4.25rem) + 1rem);
+    max-height: calc(100dvh - var(--header-h, 4.25rem) - 2rem);
+    padding-block: 1rem 1.5rem;
+    padding-inline-end: 1rem;
+    overflow-y: auto;
+    border-inline-end: 1px solid var(--hair);
+    scrollbar-width: thin;
+  }
+  /* The rail replaces the header control once it is visible, and it also
+     replaces the in-pillar row with the current pillar's own pages. */
+  .contents-toggle {
+    display: none;
+  }
+  .subpillar-nav {
+    display: none;
+  }
+}
+.rail-title {
+  margin: 0 0 0.5rem;
+  padding-inline: 0.5rem;
+  color: var(--mute);
+  font-size: 0.72rem;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.contents-rail .book-chapters {
+  display: block;
+}
+.contents-rail .chapter-atlas,
+.contents-rail .chapter-group-title {
+  min-height: 44px;
+}
+.contents-rail .chapter-sublist a {
+  font-size: 0.9rem;
+}
+.contents-rail .chapter-tree {
+  gap: 0.5rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* The current marker follows the reader; ease it so it does not blink from
+     row to row while the page scrolls. */
+  .contents-rail .chapter-atlas,
+  .contents-rail .chapter-group-title,
+  .contents-rail .chapter-sublist a {
+    transition:
+      background-color 140ms ease-out,
+      color 140ms ease-out,
+      box-shadow 140ms ease-out;
+  }
+}
+/* Only the pillar you are in stays open. The other four keep their one row,
+   so the rail fits without a second scrollbar and the sibling list has a
+   single owner (the rail) above 64rem. */
+.contents-rail .chapter-group:not(:has([aria-current])) .chapter-sublist {
+  display: none;
+}
+.contents-rail .chapter-group:has([aria-current]) .chapter-group-title {
+  color: var(--accent-text);
+}
+/* The rail scrolls, so the global 4px ring would be clipped at its edges.
+   A 3px inset keeps the whole ring inside the link's own box. */
+.contents-rail :focus-visible {
+  outline-offset: -3px;
+}
+
+/* Below the rail breakpoint the sheet becomes a left drawer. */
+@media (width < 64rem) {
+  .chapter-sheet {
+    inset: 0 auto 0 0;
+    width: min(88vw, 22rem);
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    padding: calc(1rem + env(safe-area-inset-top)) 1rem 1rem;
+    border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+  }
+  /* Only while open: a closed <dialog> must stay display:none. */
+  .chapter-sheet[open] {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .chapter-sheet::before {
+    display: none;
+  }
+  .chapter-sheet .book-chapters {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-block-end: 1rem;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .chapter-sheet[open] {
+      animation: drawer-in var(--dur-sheet) var(--ease-out);
+    }
+  }
+  @keyframes drawer-in {
+    from {
+      opacity: 0;
+      transform: translateX(-2rem);
+    }
+  }
+}

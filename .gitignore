@@ -18,6 +18,10 @@ test-results/
 blob-report/
 coverage/
 
+# Local app state and the staged deploy artifact
+.opencode/
+_site/
+
 # Test screenshots and snapshots
 tests/**/*.png
 *-snapshots/

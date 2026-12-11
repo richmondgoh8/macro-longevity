@@ -26,8 +26,18 @@
       "reviewed": "2026-12-05",
       "inDecisions": true,
       "sources": [
-        { "label": "WHO tobacco fact sheet", "url": "https://www.who.int/news-room/fact-sheets/detail/tobacco", "year": 2026, "type": "agency" },
-        { "label": "HPB iQuit programme", "url": "https://www.healthhub.sg/programmes/iquit", "year": 2026, "type": "agency" }
+        {
+          "label": "WHO tobacco fact sheet",
+          "url": "https://www.who.int/news-room/fact-sheets/detail/tobacco",
+          "year": 2026,
+          "type": "agency"
+        },
+        {
+          "label": "HPB iQuit programme",
+          "url": "https://www.healthhub.sg/programmes/iquit",
+          "year": 2026,
+          "type": "agency"
+        }
       ]
     },
     {
@@ -47,9 +57,24 @@
       "reviewed": "2026-12-05",
       "inDecisions": true,
       "sources": [
-        { "label": "2025 AHA/ACC high blood pressure guideline", "url": "https://www.ahajournals.org/doi/10.1161/HYP.0000000000000249", "year": 2025, "type": "guideline" },
-        { "label": "SPRINT trial (NEJM, 2015)", "url": "https://doi.org/10.1056/NEJMoa1511939", "year": 2015, "type": "trial" },
-        { "label": "Singapore ACE hypertension ACG", "url": "https://www.ace-hta.gov.sg/healthcare-professionals/acg/hypertension---tailoring-the-management-plan-to-optimise-blood-pressure-control-acg/", "year": 2023, "type": "guideline" }
+        {
+          "label": "2025 AHA/ACC high blood pressure guideline",
+          "url": "https://www.ahajournals.org/doi/10.1161/HYP.0000000000000249",
+          "year": 2025,
+          "type": "guideline"
+        },
+        {
+          "label": "SPRINT trial (NEJM, 2015)",
+          "url": "https://doi.org/10.1056/NEJMoa1511939",
+          "year": 2015,
+          "type": "trial"
+        },
+        {
+          "label": "Singapore ACE hypertension ACG",
+          "url": "https://www.ace-hta.gov.sg/healthcare-professionals/acg/hypertension---tailoring-the-management-plan-to-optimise-blood-pressure-control-acg/",
+          "year": 2023,
+          "type": "guideline"
+        }
       ]
     },
     {
@@ -69,8 +94,18 @@
       "reviewed": "2026-12-05",
       "inDecisions": true,
       "sources": [
-        { "label": "Reynolds et al., Lancet 2019", "url": "https://doi.org/10.1016/S0140-6736(18)31809-9", "year": 2019, "type": "review" },
-        { "label": "WHO healthy diet fact sheet", "url": "https://www.who.int/news-room/fact-sheets/detail/healthy-diet", "year": 2026, "type": "guideline" }
+        {
+          "label": "Reynolds et al., Lancet 2019",
+          "url": "https://doi.org/10.1016/S0140-6736(18)31809-9",
+          "year": 2019,
+          "type": "review"
+        },
+        {
+          "label": "WHO healthy diet fact sheet",
+          "url": "https://www.who.int/news-room/fact-sheets/detail/healthy-diet",
+          "year": 2026,
+          "type": "guideline"
+        }
       ]
     },
     {
@@ -90,7 +125,12 @@
       "reviewed": "2026-12-05",
       "inDecisions": true,
       "sources": [
-        { "label": "Malik & Hu, Circulation 2019", "url": "https://doi.org/10.1161/CIRCULATIONAHA.118.037401", "year": 2019, "type": "review" }
+        {
+          "label": "Malik & Hu, Circulation 2019",
+          "url": "https://doi.org/10.1161/CIRCULATIONAHA.118.037401",
+          "year": 2019,
+          "type": "review"
+        }
       ]
     },
     {
@@ -110,8 +150,18 @@
       "reviewed": "2026-12-05",
       "inDecisions": true,
       "sources": [
-        { "label": "2026 ACC exercise prescription statement", "url": "https://www.acc.org/latest-in-cardiology/journal-scans/2026/10/14/09/58/acc-scientific-statement-calls-for-exercise-prescription", "year": 2026, "type": "guideline" },
-        { "label": "WHO 2020 physical activity guidelines", "url": "https://www.who.int/publications/i/item/9789240015128", "year": 2020, "type": "guideline" }
+        {
+          "label": "2026 ACC exercise prescription statement",
+          "url": "https://www.acc.org/latest-in-cardiology/journal-scans/2026/10/14/09/58/acc-scientific-statement-calls-for-exercise-prescription",
+          "year": 2026,
+          "type": "guideline"
+        },
+        {
+          "label": "WHO 2020 physical activity guidelines",
+          "url": "https://www.who.int/publications/i/item/9789240015128",
+          "year": 2020,
+          "type": "guideline"
+        }
       ]
     },
     {
@@ -131,7 +181,12 @@
       "reviewed": "2026-12-05",
       "inDecisions": true,
       "sources": [
-        { "label": "CDA Singapore vaccination schedule", "url": "https://www.cda.gov.sg/public/vaccinations/", "year": 2026, "type": "agency" }
+        {
+          "label": "CDA Singapore vaccination schedule",
+          "url": "https://www.cda.gov.sg/public/vaccinations/",
+          "year": 2026,
+          "type": "agency"
+        }
       ]
     },
     {
@@ -151,9 +206,24 @@
       "reviewed": "2026-12-05",
       "inDecisions": true,
       "sources": [
-        { "label": "2026 ACC/AHA dyslipidaemia guideline, Lp(a) recommendation", "url": "https://www.guidelinecentral.com/guideline/5099440/", "year": 2026, "type": "guideline" },
-        { "label": "ACC: putting the 2026 guideline into practice", "url": "https://www.acc.org/latest-in-cardiology/articles/2026/07/01/01/prioritizing-health", "year": 2026, "type": "guideline" },
-        { "label": "HORIZON: Lp(a) fell 78%, outcomes neutral", "url": "https://www.acc.org/latest-in-cardiology/articles/2026/11/06/14/37/sat-10am-lpa-aha-2026", "year": 2026, "type": "trial" }
+        {
+          "label": "2026 ACC/AHA dyslipidaemia guideline, Lp(a) recommendation",
+          "url": "https://www.guidelinecentral.com/guideline/5099440/",
+          "year": 2026,
+          "type": "guideline"
+        },
+        {
+          "label": "ACC: putting the 2026 guideline into practice",
+          "url": "https://www.acc.org/latest-in-cardiology/articles/2026/07/01/01/prioritizing-health",
+          "year": 2026,
+          "type": "guideline"
+        },
+        {
+          "label": "HORIZON: Lp(a) fell 78%, outcomes neutral",
+          "url": "https://www.acc.org/latest-in-cardiology/articles/2026/11/06/14/37/sat-10am-lpa-aha-2026",
+          "year": 2026,
+          "type": "trial"
+        }
       ]
     },
     {
@@ -173,8 +243,18 @@
       "reviewed": "2026-12-05",
       "inDecisions": true,
       "sources": [
-        { "label": "2026 ACC/AHA dyslipidaemia guideline, ApoB recommendations", "url": "https://www.guidelinecentral.com/guideline/5099440/", "year": 2026, "type": "guideline" },
-        { "label": "ACC: what changed in the 2026 guideline", "url": "https://www.acc.org/latest-in-cardiology/articles/2026/09/01/01/feature-getting-to-goals", "year": 2026, "type": "guideline" }
+        {
+          "label": "2026 ACC/AHA dyslipidaemia guideline, ApoB recommendations",
+          "url": "https://www.guidelinecentral.com/guideline/5099440/",
+          "year": 2026,
+          "type": "guideline"
+        },
+        {
+          "label": "ACC: what changed in the 2026 guideline",
+          "url": "https://www.acc.org/latest-in-cardiology/articles/2026/09/01/01/feature-getting-to-goals",
+          "year": 2026,
+          "type": "guideline"
+        }
       ]
     },
     {
@@ -194,8 +274,18 @@
       "reviewed": "2026-12-05",
       "inDecisions": true,
       "sources": [
-        { "label": "Windred et al., SLEEP 2024", "url": "https://doi.org/10.1093/sleep/zsad253", "year": 2024, "type": "cohort" },
-        { "label": "AASM adult sleep duration recommendation", "url": "https://aasm.org/resources/pdf/sleepdurationrecommendations.pdf", "year": 2015, "type": "guideline" }
+        {
+          "label": "Windred et al., SLEEP 2024",
+          "url": "https://doi.org/10.1093/sleep/zsad253",
+          "year": 2024,
+          "type": "cohort"
+        },
+        {
+          "label": "AASM adult sleep duration recommendation",
+          "url": "https://aasm.org/resources/pdf/sleepdurationrecommendations.pdf",
+          "year": 2015,
+          "type": "guideline"
+        }
       ]
     },
     {
@@ -215,8 +305,18 @@
       "reviewed": "2026-12-05",
       "inDecisions": true,
       "sources": [
-        { "label": "WHO ultraviolet radiation fact sheet", "url": "https://www.who.int/news-room/fact-sheets/detail/ultraviolet-radiation", "year": 2026, "type": "agency" },
-        { "label": "Nambour sunscreen follow-up, J Clin Oncol 2011", "url": "https://pubmed.ncbi.nlm.nih.gov/21135266/", "year": 2011, "type": "trial" }
+        {
+          "label": "WHO ultraviolet radiation fact sheet",
+          "url": "https://www.who.int/news-room/fact-sheets/detail/ultraviolet-radiation",
+          "year": 2026,
+          "type": "agency"
+        },
+        {
+          "label": "Nambour sunscreen follow-up, J Clin Oncol 2011",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/21135266/",
+          "year": 2011,
+          "type": "trial"
+        }
       ]
     },
     {
@@ -236,8 +336,18 @@
       "reviewed": "2026-12-05",
       "inDecisions": true,
       "sources": [
-        { "label": "WHO Europe: no safe level of alcohol", "url": "https://www.who.int/europe/news/item/04-01-2023-no-level-of-alcohol-consumption-is-safe-for-our-health", "year": 2023, "type": "agency" },
-        { "label": "GBD 2016 alcohol burden, Lancet 2018", "url": "https://doi.org/10.1016/S0140-6736(18)31310-2", "year": 2018, "type": "review" }
+        {
+          "label": "WHO Europe: no safe level of alcohol",
+          "url": "https://www.who.int/europe/news/item/04-01-2023-no-level-of-alcohol-consumption-is-safe-for-our-health",
+          "year": 2023,
+          "type": "agency"
+        },
+        {
+          "label": "GBD 2016 alcohol burden, Lancet 2018",
+          "url": "https://doi.org/10.1016/S0140-6736(18)31310-2",
+          "year": 2018,
+          "type": "review"
+        }
       ]
     },
     {
@@ -257,8 +367,55 @@
       "reviewed": "2026-12-05",
       "inDecisions": true,
       "sources": [
-        { "label": "Zhang et al., Br J Sports Med 2026", "url": "https://pubmed.ncbi.nlm.nih.gov/42230125/", "year": 2026, "type": "cohort" },
-        { "label": "WHO 2020 physical activity guidelines", "url": "https://www.who.int/publications/i/item/9789240015128", "year": 2020, "type": "guideline" }
+        {
+          "label": "Zhang et al., Br J Sports Med 2026",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/42230125/",
+          "year": 2026,
+          "type": "cohort"
+        },
+        {
+          "label": "WHO 2020 physical activity guidelines",
+          "url": "https://www.who.int/publications/i/item/9789240015128",
+          "year": 2020,
+          "type": "guideline"
+        }
+      ]
+    },
+    {
+      "id": "isometric",
+      "pillar": "movement",
+      "title": "Add isometric holds to lower blood pressure",
+      "advice": "Three sessions a week: four 2-minute wall sits with 2 minutes of rest between them. Expect roughly 8/4 mmHg off resting blood pressure.",
+      "why": "A network meta-analysis of 270 randomised trials ranked isometric training first for systolic blood pressure (\u22128.24/\u22124.00 mmHg) and the wall squat as the strongest single mode for systolic pressure; aerobic training was \u22124.49/\u22122.53.",
+      "verdict": "yes",
+      "outcome": "hard",
+      "evidence": "strong",
+      "scores": { "effect": 5, "certainty": 4, "cost": 5, "friction": 3 },
+      "population": "Adults with normal or raised blood pressure",
+      "sg": "A wall, a timer and 12 minutes a week. No gym, no equipment.",
+      "caveat": "Blood pressure rises sharply during a hold: breathe throughout, never hold your breath, and get uncontrolled pressure assessed first.",
+      "page": "pages/movement/strength.html#isometric-title",
+      "reviewed": "2026-12-09",
+      "inDecisions": true,
+      "sources": [
+        {
+          "label": "Edwards et al., Br J Sports Med 2023",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/37491419/",
+          "year": 2023,
+          "type": "review"
+        },
+        {
+          "label": "Baffour-Awuah et al., Curr Hypertens Rep 2023",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/36853479/",
+          "year": 2023,
+          "type": "review"
+        },
+        {
+          "label": "Edwards et al., Sports Med 2024",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/38762832/",
+          "year": 2024,
+          "type": "review"
+        }
       ]
     },
     {
@@ -278,7 +435,12 @@
       "reviewed": "2026-12-05",
       "inDecisions": true,
       "sources": [
-        { "label": "ESPEN protein guidance for older adults", "url": "https://pubmed.ncbi.nlm.nih.gov/24814383/", "year": 2014, "type": "guideline" }
+        {
+          "label": "ESPEN protein guidance for older adults",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/24814383/",
+          "year": 2014,
+          "type": "guideline"
+        }
       ]
     },
     {
@@ -298,8 +460,18 @@
       "reviewed": "2026-12-05",
       "inDecisions": true,
       "sources": [
-        { "label": "WHO sodium reduction fact sheet", "url": "https://www.who.int/news-room/fact-sheets/detail/sodium-reduction", "year": 2026, "type": "guideline" },
-        { "label": "MOH/HPB NPHS and NNS 2025 release", "url": "https://www.moh.gov.sg/newsroom/national-health-surveys-show-singaporeans-are-embracing-healthier-lifestyles--with-a-need-to-improve-our-diet-quality-/", "year": 2026, "type": "agency" }
+        {
+          "label": "WHO sodium reduction fact sheet",
+          "url": "https://www.who.int/news-room/fact-sheets/detail/sodium-reduction",
+          "year": 2026,
+          "type": "guideline"
+        },
+        {
+          "label": "MOH/HPB NPHS and NNS 2025 release",
+          "url": "https://www.moh.gov.sg/newsroom/national-health-surveys-show-singaporeans-are-embracing-healthier-lifestyles--with-a-need-to-improve-our-diet-quality-/",
+          "year": 2026,
+          "type": "agency"
+        }
       ]
     },
     {
@@ -319,8 +491,18 @@
       "reviewed": "2026-12-05",
       "inDecisions": false,
       "sources": [
-        { "label": "2026 ACC exercise prescription statement", "url": "https://www.acc.org/latest-in-cardiology/journal-scans/2026/10/14/09/58/acc-scientific-statement-calls-for-exercise-prescription", "year": 2026, "type": "guideline" },
-        { "label": "Paluch et al., steps and mortality", "url": "https://pubmed.ncbi.nlm.nih.gov/35247352/", "year": 2022, "type": "review" }
+        {
+          "label": "2026 ACC exercise prescription statement",
+          "url": "https://www.acc.org/latest-in-cardiology/journal-scans/2026/10/14/09/58/acc-scientific-statement-calls-for-exercise-prescription",
+          "year": 2026,
+          "type": "guideline"
+        },
+        {
+          "label": "Paluch et al., steps and mortality",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/35247352/",
+          "year": 2022,
+          "type": "review"
+        }
       ]
     },
     {
@@ -340,7 +522,12 @@
       "reviewed": "2026-12-05",
       "inDecisions": false,
       "sources": [
-        { "label": "ACP: CBT-I is initial treatment for chronic insomnia", "url": "https://www.acponline.org/acp-newsroom/acp-recommends-cognitive-behavioral-therapy-as-initial-treatment-for-chronic-insomnia", "year": 2016, "type": "guideline" }
+        {
+          "label": "ACP: CBT-I is initial treatment for chronic insomnia",
+          "url": "https://www.acponline.org/acp-newsroom/acp-recommends-cognitive-behavioral-therapy-as-initial-treatment-for-chronic-insomnia",
+          "year": 2016,
+          "type": "guideline"
+        }
       ]
     },
     {
@@ -360,7 +547,12 @@
       "reviewed": "2026-12-05",
       "inDecisions": false,
       "sources": [
-        { "label": "Endocrine Society 2024 vitamin D guidance", "url": "https://www.endocrine.org/news-and-advocacy/news-room/2024/endocrine-society-recommends-healthy-adults-take-the-recommended-daily-allowance-of-vitamin-d", "year": 2024, "type": "guideline" }
+        {
+          "label": "Endocrine Society 2024 vitamin D guidance",
+          "url": "https://www.endocrine.org/news-and-advocacy/news-room/2024/endocrine-society-recommends-healthy-adults-take-the-recommended-daily-allowance-of-vitamin-d",
+          "year": 2024,
+          "type": "guideline"
+        }
       ]
     },
     {
@@ -380,7 +572,12 @@
       "reviewed": "2026-12-05",
       "inDecisions": false,
       "sources": [
-        { "label": "NCI: multivitamins and risk of death", "url": "https://dceg.cancer.gov/news-events/news/2024/multivitamins-risk-of-death", "year": 2024, "type": "cohort" }
+        {
+          "label": "NCI: multivitamins and risk of death",
+          "url": "https://dceg.cancer.gov/news-events/news/2024/multivitamins-risk-of-death",
+          "year": 2024,
+          "type": "cohort"
+        }
       ]
     },
     {
@@ -400,7 +597,12 @@
       "reviewed": "2026-12-05",
       "inDecisions": false,
       "sources": [
-        { "label": "Cochrane: omega-3 intake and cardiovascular disease", "url": "https://www.cochrane.org/evidence/CD003177_omega-3-intake-cardiovascular-disease", "year": 2020, "type": "review" }
+        {
+          "label": "Cochrane: omega-3 intake and cardiovascular disease",
+          "url": "https://www.cochrane.org/evidence/CD003177_omega-3-intake-cardiovascular-disease",
+          "year": 2020,
+          "type": "review"
+        }
       ]
     },
     {
@@ -420,22 +622,56 @@
       "reviewed": "2026-12-05",
       "inDecisions": false,
       "sources": [
-        { "label": "Ultra-processed food and mortality, systematic review 2025", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11874696/", "year": 2025, "type": "review" }
+        {
+          "label": "Ultra-processed food and mortality, systematic review 2025",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11874696/",
+          "year": 2025,
+          "type": "review"
+        }
       ]
     }
   ],
   "changelog": [
     {
+      "date": "2026-12-09",
+      "title": "Isometric holds added",
+      "summary": "A gap in the movement pillar: the exercise mode with the strongest blood-pressure effect was missing.",
+      "changes": [
+        {
+          "claimId": "isometric",
+          "text": "New: four 2-minute wall sits, three times a week, after the 2023 network meta-analysis ranked isometric training first for systolic pressure."
+        }
+      ]
+    },
+    {
       "date": "2026-12-05",
       "title": "Evidence refresh: NPHS 2025 and the 2026 guidelines",
       "summary": "Every claim re-checked against live sources. The changes below are the ones that alter advice or rank, not typo fixes.",
       "changes": [
-        { "claimId": "apob", "text": "Reframed: LDL-C remains the primary target; ApoB is a Class 2a refinement, not a replacement." },
-        { "claimId": "strength", "text": "Dose raised from 30–75 to 90–119 minutes a week after the 2026 BMJ dose-response." },
-        { "claimId": "alcohol", "text": "Certainty raised and advice hardened: no safe level, Group 1 carcinogen." },
-        { "claimId": "lp-a", "text": "New: one Lp(a) test per adult, with family cascade and the HORIZON caveat." },
-        { "claimId": "sodium", "text": "New: below 2,000 mg a day, with the NPHS 2025 average of about 4,000 mg." },
-        { "claimId": "sun-protection", "text": "Nambour trial added; the claim is now directional, not proof." }
+        {
+          "claimId": "apob",
+          "text": "Reframed: LDL-C remains the primary target; ApoB is a Class 2a refinement, not a replacement."
+        },
+        {
+          "claimId": "strength",
+          "text": "Dose raised from 30–75 to 90–119 minutes a week after the 2026 BMJ dose-response."
+        },
+        {
+          "claimId": "alcohol",
+          "text": "Certainty raised and advice hardened: no safe level, Group 1 carcinogen."
+        },
+        {
+          "claimId": "lp-a",
+          "text": "New: one Lp(a) test per adult, with family cascade and the HORIZON caveat."
+        },
+        {
+          "claimId": "sodium",
+          "text": "New: below 2,000 mg a day, with the NPHS 2025 average of about 4,000 mg."
+        },
+        {
+          "claimId": "sun-protection",
+          "text": "Nambour trial added; the claim is now directional, not proof."
+        }
       ]
     },
     {
@@ -443,7 +679,10 @@
       "title": "Steps target raised on request",
       "summary": "The practical daily target moved up, without changing what the evidence says about where benefit starts or plateaus.",
       "changes": [
-        { "claimId": "steps", "text": "Target raised from 5,000–7,000 to 7,000–9,000 steps a day. Benefit still begins near 5,000 and flattens above 10,000; the number is a target, not a diagnosis." }
+        {
+          "claimId": "steps",
+          "text": "Target raised from 5,000–7,000 to 7,000–9,000 steps a day. Benefit still begins near 5,000 and flattens above 10,000; the number is a target, not a diagnosis."
+        }
       ]
     }
   ]
