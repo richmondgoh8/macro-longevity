@@ -29,13 +29,8 @@
 
   function labelToggle(button) {
     var current = effectiveTheme();
-    var currentLabel = current === "dark" ? "Dark" : "Light";
     var next = current === "dark" ? "light" : "dark";
-    button.textContent = "Theme: " + currentLabel;
-    button.setAttribute(
-      "aria-label",
-      "Theme: " + currentLabel + ". Switch to " + next + " theme."
-    );
+    button.setAttribute("aria-label", "Switch to " + next + " theme");
   }
 
   function syncToggle() {

@@ -150,21 +150,37 @@ const requiredFiles = [
   ".impeccable/design.json",
   "README.md",
   "AGENTS.md",
-  "assets/fonts/archivo-latin.woff2",
-  "assets/fonts/plexmono-400-latin.woff2",
-  "assets/fonts/plexmono-500-latin.woff2",
-  "assets/fonts/OFL-Archivo.txt",
-  "assets/fonts/OFL-IBMPlexMono.txt",
+  "assets/fonts/newsreader-latin.woff2",
+  "assets/fonts/newsreader-italic-latin.woff2",
+  "assets/fonts/publicsans-latin.woff2",
+  "assets/fonts/OFL-Newsreader.txt",
+  "assets/fonts/OFL-PublicSans.txt",
   "assets/icons/favicon-32.png",
   "assets/icons/apple-touch-icon.png",
   "assets/icons/icon-192.png",
   "assets/icons/icon-512.png",
-  "assets/icons/icon-maskable-512.png",
+  "assets/icons/icon-maskable-512.png"
 ];
 
 check("required files exist", () => {
   const missing = requiredFiles.filter((file) => !exists(file));
   assert(missing.length === 0, `missing: ${missing.join(", ")}`);
+});
+
+check("legacy fonts removed", () => {
+  const legacy = [
+    "assets/fonts/archivo-latin.woff2",
+    "assets/fonts/plexmono-400-latin.woff2",
+    "assets/fonts/plexmono-500-latin.woff2",
+    "assets/fonts/OFL-Archivo.txt",
+    "assets/fonts/OFL-IBMPlexMono.txt"
+  ];
+  const remaining = legacy.filter((file) => exists(file));
+  assert(remaining.length === 0, `legacy fonts still present: ${remaining.join(", ")}`);
+  for (const file of requiredFiles.filter((f) => f.endsWith(".woff2"))) {
+    const buffer = readFileSync(resolve(root, file));
+    assert(buffer.subarray(0, 4).toString("utf8") === "wOF2", `${file} is not a woff2 file`);
+  }
 });
 
 const designMd = read("DESIGN.md");
@@ -179,6 +195,7 @@ check("DESIGN.md frontmatter parses", () => {
   equal(frontmatter.name, "Macro Longevity", "frontmatter name");
   assert(frontmatter.colors && frontmatter.typography, "colors and typography required");
   assert(frontmatter.rounded && frontmatter.spacing, "rounded and spacing required");
+  assert(frontmatter.components, "components required");
   const allowed = new Set([
     "name",
     "description",
@@ -186,7 +203,7 @@ check("DESIGN.md frontmatter parses", () => {
     "typography",
     "rounded",
     "spacing",
-    "components",
+    "components"
   ]);
   for (const key of Object.keys(frontmatter)) {
     assert(allowed.has(key), `top-level token group "${key}" belongs in the sidecar`);
@@ -199,50 +216,80 @@ const mediaMarker = "@media (min-width: 48rem)";
 const markerIndex = tokensCss.indexOf(mediaMarker);
 let baseVars = {};
 let mdVars = {};
+let allTokenVars = {};
 
 check("tokens.css structure", () => {
   assert(markerIndex > 0, `tokens.css needs ${mediaMarker}`);
   baseVars = extractVars(tokensCss.slice(0, markerIndex));
   mdVars = extractVars(tokensCss.slice(markerIndex));
+  allTokenVars = extractVars(tokensCss);
   assert(baseVars["--color-bg"], "--color-bg missing");
   assert(tokensCss.includes("color-scheme: light dark"), "color-scheme default missing");
-  assert(tokensCss.includes(":root[data-theme=\"light\"]"), "light override missing");
-  assert(tokensCss.includes(":root[data-theme=\"dark\"]"), "dark override missing");
+  assert(tokensCss.includes(':root[data-theme="light"]'), "light override missing");
+  assert(tokensCss.includes(':root[data-theme="dark"]'), "dark override missing");
   assert(baseVars["--color-bg"].includes("light-dark("), "--color-bg must use light-dark()");
+  assert(!baseVars["--font-mono"] && !tokensCss.includes("--font-mono"), "obsolete --font-mono present");
+  assert(!/Archivo|Plex\s*Mono|plexmono/i.test(tokensCss), "legacy font reference in tokens.css");
+  assert(tokensCss.includes('url("../assets/fonts/newsreader-latin.woff2")'), "Newsreader roman @font-face missing");
+  assert(tokensCss.includes('url("../assets/fonts/newsreader-italic-latin.woff2")'), "Newsreader italic @font-face missing");
+  assert(tokensCss.includes('url("../assets/fonts/publicsans-latin.woff2")'), "Public Sans @font-face missing");
+  assert(tokensCss.includes("font-style: italic"), "Newsreader italic font-style missing");
 });
 
 check("colors match DESIGN.md frontmatter", () => {
+  equal(Object.keys(frontmatter.colors).length, 26, "color count");
   for (const [name, value] of Object.entries(frontmatter.colors)) {
     equal(
       String(baseVars[`--${name}`]).toLowerCase(),
       String(value).toLowerCase(),
       `--${name}`
     );
+    const lower = String(value).toLowerCase();
+    assert(lower !== "#000000" && lower !== "#ffffff" && lower !== "#000" && lower !== "#fff", `${name} must not be pure black or white`);
+  }
+});
+
+check("semantic tone tokens use light-dark()", () => {
+  const required = [
+    "--color-accent",
+    "--color-accent-soft",
+    "--color-ochre",
+    "--color-ochre-soft",
+    "--color-oxide",
+    "--color-oxide-soft",
+    "--color-indigo",
+    "--color-indigo-soft",
+    "--color-selection-bg",
+    "--color-selection-text"
+  ];
+  for (const name of required) {
+    assert(baseVars[name], `${name} missing`);
+    assert(baseVars[name].includes("light-dark("), `${name} must use light-dark()`);
   }
 });
 
 const familyVars = {
-  [frontmatter.typography.display.fontFamily]: "--font-sans",
-  [frontmatter.typography["horizon-label"].fontFamily]: "--font-mono",
+  [frontmatter.typography.display.fontFamily]: "--font-serif",
+  [frontmatter.typography.lede.fontFamily]: "--font-sans"
 };
 
 check("typography matches DESIGN.md frontmatter", () => {
   equal(
-    baseVars["--font-sans"],
+    baseVars["--font-serif"],
     frontmatter.typography.display.fontFamily,
-    "--font-sans"
+    "--font-serif"
   );
   equal(
-    baseVars["--font-mono"],
-    frontmatter.typography["horizon-label"].fontFamily,
-    "--font-mono"
+    baseVars["--font-sans"],
+    frontmatter.typography.lede.fontFamily,
+    "--font-sans"
   );
 
   const propVars = {
     fontSize: "text",
     fontWeight: "weight",
     lineHeight: "leading",
-    letterSpacing: "tracking",
+    letterSpacing: "tracking"
   };
 
   const checkRole = (role, spec, vars, suffix = "") => {
@@ -253,6 +300,13 @@ check("typography matches DESIGN.md frontmatter", () => {
       if (spec[prop] === undefined) continue;
       const cssVar = `--${prefix}-${role}${suffix}`;
       equal(String(vars[cssVar]), String(spec[prop]), `${role} ${prop} (${cssVar})`);
+    }
+    if (spec.fontSize) {
+      const rem = parseFloat(spec.fontSize);
+      assert(rem >= 0.75, `${role} font size ${spec.fontSize} is below the 0.75rem floor`);
+      if (role === "lede" || role === "pillar-focus") {
+        assert(rem >= 0.875, `${role} font size ${spec.fontSize} is below the 0.875rem floor`);
+      }
     }
   };
 
@@ -301,6 +355,8 @@ check("colorMeta aligns with frontmatter colors", () => {
     assert(Array.isArray(meta.tonalRamp) && meta.tonalRamp.length === 8, `${name} needs an 8-step tonalRamp`);
     for (const step of meta.tonalRamp) {
       assert(/^#[0-9A-Fa-f]{6}$/.test(step), `${name} ramp step ${step} is not a hex color`);
+      const lower = step.toLowerCase();
+      assert(lower !== "#000000" && lower !== "#ffffff", `${name} ramp step must not be pure black or white`);
     }
   }
 });
@@ -381,6 +437,19 @@ check("palette contrast pairs meet WCAG AA", () => {
     ["signal", "paper", 4.5],
     ["signal", "paper-deep", 4.5],
     ["ink", "signal-wash", 4.5],
+    ["signal", "signal-wash", 4.5],
+    ["ochre", "paper", 4.5],
+    ["ochre", "paper-deep", 4.5],
+    ["ochre", "ochre-wash", 4.5],
+    ["ink", "ochre-wash", 4.5],
+    ["oxide", "paper", 4.5],
+    ["oxide", "paper-deep", 4.5],
+    ["oxide", "oxide-wash", 4.5],
+    ["ink", "oxide-wash", 4.5],
+    ["indigo", "paper", 4.5],
+    ["indigo", "paper-deep", 4.5],
+    ["indigo", "indigo-wash", 4.5],
+    ["ink", "indigo-wash", 4.5],
     ["night-ink", "night", 4.5],
     ["night-muted", "night", 4.5],
     ["night-ink", "night-raised", 4.5],
@@ -388,6 +457,19 @@ check("palette contrast pairs meet WCAG AA", () => {
     ["night-signal", "night", 4.5],
     ["night-signal", "night-raised", 4.5],
     ["night-ink", "night-selection", 4.5],
+    ["night-signal", "night-selection", 4.5],
+    ["night-ochre", "night", 4.5],
+    ["night-ochre", "night-raised", 4.5],
+    ["night-ochre", "night-ochre-wash", 4.5],
+    ["night-ink", "night-ochre-wash", 4.5],
+    ["night-oxide", "night", 4.5],
+    ["night-oxide", "night-raised", 4.5],
+    ["night-oxide", "night-oxide-wash", 4.5],
+    ["night-ink", "night-oxide-wash", 4.5],
+    ["night-indigo", "night", 4.5],
+    ["night-indigo", "night-raised", 4.5],
+    ["night-indigo", "night-indigo-wash", 4.5],
+    ["night-ink", "night-indigo-wash", 4.5]
   ];
   for (const [fg, bg, minimum] of pairs) {
     const ratio = contrast(colors[fg], colors[bg]);
@@ -395,18 +477,44 @@ check("palette contrast pairs meet WCAG AA", () => {
   }
 });
 
+const appCssRaw = read("styles/app.css");
+const appCss = stripCssComments(appCssRaw);
+
 check("CSS keeps colors and fonts inside the token layer", () => {
-  const appCss = stripCssComments(read("styles/app.css"));
   assert(!/#[0-9a-f]{3,8}\b/i.test(appCss), "app.css contains a raw hex color");
   assert(!/\brgba?\(|\bhsla?\(/i.test(appCss), "app.css contains a raw rgb/hsl color");
   const js = read("js/app.js");
   assert(!/#[0-9a-f]{3,8}\b/i.test(js), "app.js contains a raw hex color");
+  for (const match of appCss.matchAll(/font-family\s*:\s*([^;]+);/g)) {
+    assert(
+      /^var\(--font-(serif|sans)\)$/.test(match[1].trim()),
+      `app.css has a raw font-family: ${match[1].trim()}`
+    );
+  }
+});
+
+check("app.css respects type floors and bans decorative gradients", () => {
+  assert(!/gradient\(/i.test(appCss), "app.css contains a gradient");
+  assert(!/overflow-x\s*:\s*hidden/i.test(appCss), "do not mask overflow with overflow-x: hidden");
+  for (const match of appCss.matchAll(/font-size\s*:\s*([^;]+);/g)) {
+    const value = match[1].trim();
+    if (value.endsWith("rem")) {
+      assert(parseFloat(value) >= 0.75, `app.css font-size ${value} is below 0.75rem`);
+    } else if (value.endsWith("px")) {
+      assert(parseFloat(value) >= 12, `app.css font-size ${value} is below 12px`);
+    } else if (value.startsWith("var(--")) {
+      const varName = value.slice(4, -1).trim();
+      assert(allTokenVars[varName], `app.css font-size references missing token ${varName}`);
+    } else {
+      assert(false, `app.css uses an unapproved font-size value: ${value}`);
+    }
+  }
 });
 
 check("local CSS assets exist", () => {
   for (const [cssFile, cssText] of [
     ["styles/tokens.css", tokensCssRaw],
-    ["styles/app.css", read("styles/app.css")],
+    ["styles/app.css", appCssRaw]
   ]) {
     const base = dirname(resolve(root, cssFile));
     for (const match of stripCssComments(cssText).matchAll(/url\(["']?([^"')]+)["']?\)/g)) {
@@ -421,6 +529,8 @@ check("local CSS assets exist", () => {
 });
 
 const html = read("index.html");
+const footerMatch = html.match(/<footer\b[\s\S]*?<\/footer>/);
+const footerHtml = footerMatch ? footerMatch[0] : "";
 
 check("index.html semantic structure", () => {
   equal((html.match(/<main\b/g) ?? []).length, 1, "main count");
@@ -439,6 +549,8 @@ check("index.html semantic structure", () => {
   assert(!/\sstyle="/i.test(html), "inline style attribute found");
   assert(html.indexOf("<h1") < html.indexOf("<h2"), "h2 appears before h1");
   assert(html.indexOf("<h2") < html.indexOf("<h3"), "h3 appears before h2");
+  assert(!html.includes("pillar-tags"), "keyword column markup must be removed");
+  assert(!appCss.includes("pillar-tags"), "keyword column styles must be removed");
 
   const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]);
   equal(new Set(ids).size, ids.length, "duplicate ids");
@@ -449,6 +561,74 @@ check("index.html semantic structure", () => {
   }
   assert(html.includes('class="skip-link" href="#pillars"'), "skip link must target #pillars");
   assert(html.includes('id="pillars"'), "#pillars target missing");
+
+  const order = [
+    'class="horizon horizon-daily"',
+    'class="horizon horizon-inputs"',
+    'class="horizon horizon-scoreboard"',
+    'class="reading-key"'
+  ].map((marker) => html.indexOf(marker));
+  for (const at of order) assert(at >= 0, "horizon/aside marker missing");
+  assert(order.every((at, i) => i === 0 || at > order[i - 1]), "DOM order must be 01, 02, 03, Reading key");
+
+  const indices = [...html.matchAll(/<span class="pillar-index"[^>]*>(\d{2})<\/span>/g)].map((m) => m[1]);
+  equal(indices.join(","), "01,02,03,04,05,06,07", "pillar index order");
+});
+
+check("index.html renders the icon-only theme toggle", () => {
+  const buttonMatch = html.match(/<button[^>]*data-theme-toggle[^>]*>([\s\S]*?)<\/button>/);
+  assert(buttonMatch, "theme toggle button missing");
+  const opening = buttonMatch[0].slice(0, buttonMatch[0].indexOf(">") + 1);
+  assert(/\bhidden\b/.test(opening), "theme toggle must start hidden");
+  assert(/aria-label="Switch to (dark|light) theme"/.test(opening), "theme toggle needs an action aria-label");
+  const inner = buttonMatch[1];
+  equal((inner.match(/<svg\b/g) ?? []).length, 2, "theme toggle needs moon and sun SVGs");
+  equal((inner.match(/stroke="currentColor"/g) ?? []).length, 2, "theme icons must use currentColor");
+  equal((inner.match(/aria-hidden="true"/g) ?? []).length, 2, "theme icons must be aria-hidden");
+  const leftover = inner
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/<svg[\s\S]*?<\/svg>/g, "")
+    .trim();
+  assert(leftover === "", `theme toggle must be icon-only, found: ${leftover.slice(0, 40)}`);
+  const jsSource = read("js/app.js");
+  assert(!jsSource.includes("textContent"), "js/app.js must not overwrite the theme button content");
+  assert(jsSource.includes('setAttribute("aria-label", "Switch to " + next + " theme")'), "JS must update aria-label without replacing icon content");
+});
+
+check("index.html carries the corrected evidence and schematic panel", () => {
+  const requiredStrings = [
+    "7–8 h",
+    "5–7k",
+    "≥25 g",
+    "RDA → UL",
+    "nightly reference¹",
+    "steps / day²",
+    "fibre daily³",
+    "Schematic bands · not to scale",
+    "not to scale",
+    "risk-stratified",
+    "ApoB",
+    "g/L",
+    "GLINR Studios",
+    "thesvg"
+  ];
+  for (const text of requiredStrings) {
+    assert(html.includes(text), `expected copy missing: ${text}`);
+  }
+  for (const banned of ["10k", "7–9 h", "25–30 g", "draft figures", "data poster sample"]) {
+    assert(!html.toLowerCase().includes(banned.toLowerCase()), `stale draft copy found: ${banned}`);
+  }
+  equal((html.match(/class="marker"/g) ?? []).length, 6, "marker count");
+  equal((html.match(/class="marker-track"/g) ?? []).length, 6, "marker track count");
+  equal((html.match(/<dt class="stat-label">/g) ?? []).length, 3, "stat ribbon entries");
+  equal((html.match(/class="stat-value"/g) ?? []).length, 3, "stat ribbon values");
+  for (const unit of ["mmHg", "%", "mg/L", "g/L", "mmol/L"]) {
+    assert(html.includes(`>${unit}<`), `marker unit missing: ${unit}`);
+  }
+  assert((html.match(/https:\/\//g) ?? []).length >= 5, "footer needs sources and icon credit links");
+  assert(footerHtml.includes('class="sources"') && footerHtml.includes("GeroScience 2025") && footerHtml.includes("2026 ACC Scientific Statement") && footerHtml.includes("WHO 2023 carbohydrate guideline"), "footer source citations incomplete");
+  assert(footerHtml.includes("https://creativecommons.org/licenses/by/4.0/"), "CC BY 4.0 credit link missing");
+  assert(footerHtml.includes("https://thesvg.org/"), "thesvg credit link missing");
 });
 
 check("index.html head metadata", () => {
@@ -458,14 +638,30 @@ check("index.html head metadata", () => {
   assert(description.length >= 70 && description.length <= 160, `description length ${description.length}`);
   assert(html.includes('<meta name="theme-color" content="#F4F0E8">'), "initial theme-color");
   assert(!/<link[^>]+rel="canonical"/.test(html), "canonical URL waits for a known deployment origin");
+  for (const font of [
+    "assets/fonts/newsreader-latin.woff2",
+    "assets/fonts/newsreader-italic-latin.woff2",
+    "assets/fonts/publicsans-latin.woff2"
+  ]) {
+    assert(html.includes(`<link rel="preload" href="${font}"`), `preload missing for ${font}`);
+  }
+  assert(!/archivo|plexmono/i.test(html), "legacy font preload remains");
 });
 
-check("index.html uses only existing relative URLs", () => {
-  const refs = [...html.matchAll(/\s(?:href|src)="([^"]+)"/g)].map((match) => match[1]);
-  for (const ref of refs) {
+check("index.html uses only existing relative URLs (https allowed only in footer)", () => {
+  const footerStart = html.indexOf("<footer");
+  let footerExternal = 0;
+  for (const match of html.matchAll(/\s(href|src)="([^"]+)"/g)) {
+    const attr = match[1];
+    const ref = match[2];
+    const inFooter = footerStart !== -1 && match.index > footerStart;
+    if (inFooter && attr === "href" && ref.startsWith("https://")) {
+      footerExternal += 1;
+      continue;
+    }
     if (ref.startsWith("#")) continue;
     assert(!ref.startsWith("/"), `root-relative URL not allowed: ${ref}`);
-    assert(!/^[a-z]+:/i.test(ref), `external URL not allowed: ${ref}`);
+    assert(!/^[a-z][a-z0-9+.-]*:/i.test(ref), `external URL only allowed for footer source/credit links: ${ref}`);
     const path = ref.split(/[?#]/)[0];
     if (path === "./" || path === "") {
       assert(exists("index.html"), "home link target missing");
@@ -473,6 +669,7 @@ check("index.html uses only existing relative URLs", () => {
       assert(exists(path), `missing local target: ${ref}`);
     }
   }
+  assert(footerExternal >= 5, `expected footer source and credit links, found ${footerExternal}`);
 });
 
 const manifest = JSON.parse(read("manifest.json"));
@@ -508,7 +705,7 @@ check("icon PNG dimensions match their roles", () => {
     "assets/icons/apple-touch-icon.png": 180,
     "assets/icons/icon-192.png": 192,
     "assets/icons/icon-512.png": 512,
-    "assets/icons/icon-maskable-512.png": 512,
+    "assets/icons/icon-maskable-512.png": 512
   };
   for (const [file, size] of Object.entries(sizes)) {
     const png = pngSize(file);
@@ -520,6 +717,7 @@ check("icon PNG dimensions match their roles", () => {
 const sw = read("sw.js");
 
 check("service worker precaches exactly the Phase 1 shell", () => {
+  assert(sw.includes('const VERSION = "phase1-v2";'), "VERSION must be phase1-v2");
   const block = sw.match(/const PRECACHE = \[([\s\S]*?)\];/);
   assert(block, "PRECACHE array missing");
   const entries = [...block[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]);
@@ -529,14 +727,14 @@ check("service worker precaches exactly the Phase 1 shell", () => {
     "./styles/app.css",
     "./js/app.js",
     "./manifest.json",
-    "./assets/fonts/archivo-latin.woff2",
-    "./assets/fonts/plexmono-400-latin.woff2",
-    "./assets/fonts/plexmono-500-latin.woff2",
+    "./assets/fonts/newsreader-latin.woff2",
+    "./assets/fonts/newsreader-italic-latin.woff2",
+    "./assets/fonts/publicsans-latin.woff2",
     "./assets/icons/favicon-32.png",
     "./assets/icons/apple-touch-icon.png",
     "./assets/icons/icon-192.png",
     "./assets/icons/icon-512.png",
-    "./assets/icons/icon-maskable-512.png",
+    "./assets/icons/icon-maskable-512.png"
   ];
   equal(entries.length, expected.length, "precache entry count");
   for (const entry of expected) {
@@ -547,21 +745,28 @@ check("service worker precaches exactly the Phase 1 shell", () => {
     assert(exists(entry.slice(2)), `precache target missing: ${entry}`);
   }
   assert(sw.includes('const SHELL = "./index.html";'), "SHELL constant");
-  assert(sw.includes("request.mode === \"navigate\""), "navigation handling missing");
+  assert(sw.includes('request.mode === "navigate"'), "navigation handling missing");
   assert(!/^https?:/im.test(sw), "service worker references an external URL");
-  assert(/const VERSION = "[^"]+";/.test(sw), "VERSION constant missing");
+  assert(!/archivo|plexmono/i.test(sw), "legacy font in service worker precache");
 });
-
-const appCss = read("styles/app.css");
 
 check("responsive layout contract is present", () => {
   assert(appCss.includes("@media (min-width: 48rem)"), "48rem breakpoint missing");
   assert(appCss.includes("@media (min-width: 78rem)"), "78rem breakpoint missing");
   assert(appCss.includes("@media (prefers-reduced-motion: reduce)"), "reduced-motion rule missing");
   assert(appCss.includes("min-height: 44px"), "44px touch target rule missing");
+  assert(appCss.includes("width: 44px") && appCss.includes("height: 44px"), "44px theme button rule missing");
   assert(appCss.includes("outline: 2px solid var(--color-accent)"), "visible focus ring missing");
-  assert(appCss.includes("overflow-x: hidden") === false, "do not mask overflow with overflow-x: hidden");
-  assert(appCss.includes("min-height: 3rem"), "48px desktop row rhythm missing");
+  assert(appCss.includes("min-height: 3rem"), "row rhythm rule missing");
+  assert(appCss.includes(":root[data-theme=\"dark\"] .theme-icon-sun"), "dark theme sun icon rule missing");
+  assert(appCss.includes("prefers-color-scheme: dark"), "OS dark icon rule missing");
+  assert(appCss.includes(":root:not([data-theme=\"light\"]) .theme-icon-sun"), "OS dark guarded icon rule missing");
+  for (const tone of ["--color-ochre", "--color-oxide", "--color-indigo", "--color-accent-soft"]) {
+    assert(appCss.includes(`var(${tone})`), `app.css does not use ${tone}`);
+  }
+  for (const marker of [".horizon-daily", ".horizon-inputs", ".horizon-scoreboard", ".reading-key", "grid-column", "grid-row"]) {
+    assert(appCss.includes(marker), `report grid placement missing ${marker}`);
+  }
 });
 
 if (failures.length > 0) {

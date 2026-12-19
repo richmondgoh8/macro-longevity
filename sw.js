@@ -1,5 +1,5 @@
 /* Macro Longevity Phase 1 shell. Bump VERSION when any precached asset changes. */
-const VERSION = "phase1-v1";
+const VERSION = "phase1-v2";
 const CACHE = `ml-${VERSION}`;
 const SHELL = "./index.html";
 const PRECACHE = [
@@ -8,9 +8,9 @@ const PRECACHE = [
   "./styles/app.css",
   "./js/app.js",
   "./manifest.json",
-  "./assets/fonts/archivo-latin.woff2",
-  "./assets/fonts/plexmono-400-latin.woff2",
-  "./assets/fonts/plexmono-500-latin.woff2",
+  "./assets/fonts/newsreader-latin.woff2",
+  "./assets/fonts/newsreader-italic-latin.woff2",
+  "./assets/fonts/publicsans-latin.woff2",
   "./assets/icons/favicon-32.png",
   "./assets/icons/apple-touch-icon.png",
   "./assets/icons/icon-192.png",

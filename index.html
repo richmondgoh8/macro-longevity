@@ -9,9 +9,9 @@
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
     <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
-    <link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="assets/fonts/plexmono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="assets/fonts/plexmono-500-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/newsreader-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/publicsans-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="styles/tokens.css">
     <link rel="stylesheet" href="styles/app.css">
     <script src="js/app.js"></script>
@@ -21,116 +21,194 @@
 
     <header class="site-header">
       <a class="wordmark" href="./" aria-label="Macro Longevity — home">Macro Longevity</a>
-      <button class="theme-toggle" type="button" data-theme-toggle hidden>Theme: Light</button>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" hidden>
+        <svg class="theme-icon theme-icon-moon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><!-- thesvg UI icon: moon, GLINR Studios, CC BY 4.0 --><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="butt" stroke-linejoin="miter"><path d="M20.5 14.5L19.147 17.205L18.743 17.706L16.624 19.401L16.358 19.571L13.817 20.842L13.146 21L10.743 21L10.269 20.923L7.836 20.112L7.25 19.75L5.131 17.631L4.905 17.342L3.656 15.26L3.457 14.7L3.05 11.851L3.112 11.164L4 8.5L5.305 5.891L5.875 5.275L7.83 4.102L8.19 3.946L10.635 3.247L10.96 3.72L10.219 4.707L9.94 5.361L9.545 7.729L9.554 8.27L9.961 10.303L10.09 10.68L10.891 12.282L11.172 12.672L12.782 14.282L13.286 14.614L15.232 15.393L15.789 15.5L17.711 15.5L18.268 15.393L20.5 14.5Z"/><path d="M18 5L18 9"/><path d="M16 7L20 7"/></g></svg>
+        <svg class="theme-icon theme-icon-sun" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><!-- thesvg UI icon: sun, GLINR Studios, CC BY 4.0 --><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="butt" stroke-linejoin="miter"><path d="M16.5 12C16.5 14.485 14.485 16.5 12 16.5C9.515 16.5 7.5 14.485 7.5 12C7.5 9.515 9.515 7.5 12 7.5C14.485 7.5 16.5 9.515 16.5 12Z"/><path d="M19 12L22.5 12"/><path d="M12 19L12 22.5"/><path d="M5 12L1.5 12"/><path d="M12 5L12 1.5"/><path d="M16.95 16.95L18.36 18.36"/><path d="M7.05 16.95L5.64 18.36"/><path d="M7.05 7.05L5.64 5.64"/><path d="M16.95 7.05L18.36 5.64"/></g></svg>
+      </button>
     </header>
 
     <main class="page" id="main">
-      <div class="intro">
-        <p class="eyebrow">Singapore · Preventive-health reference</p>
-        <h1>The long-run essentials.</h1>
-        <p class="lede">A calm, evidence-based reference for the habits and markers that shape healthspan in Singapore. Built for a five-second lookup.</p>
-      </div>
+      <section class="hero" aria-labelledby="page-title">
+        <div class="hero-lead">
+          <p class="eyebrow">Singapore · Preventive-health reference</p>
+          <h1 id="page-title">The <em>long-run</em> essentials.</h1>
+          <p class="lede">A calm, evidence-based reference for the habits and markers that shape healthspan in Singapore — with the guideline anchors visible up front.</p>
+        </div>
+        <div class="hero-evidence">
+          <dl class="stat-ribbon" aria-label="Evidence anchors">
+            <div class="stat">
+              <dt class="stat-label">Sleep / night¹</dt>
+              <dd class="stat-value">7–8 h</dd>
+            </div>
+            <div class="stat">
+              <dt class="stat-label">Steps / day²</dt>
+              <dd class="stat-value">5–7k</dd>
+            </div>
+            <div class="stat">
+              <dt class="stat-label">Core markers</dt>
+              <dd class="stat-value">6</dd>
+            </div>
+          </dl>
+          <p class="ribbon-note">Guideline anchors · sources in footer</p>
+        </div>
+      </section>
 
-      <div class="horizons" id="pillars">
-        <section class="horizon" aria-labelledby="horizon-daily">
-          <h2 class="horizon-title" id="horizon-daily">Daily Rhythm</h2>
-          <div class="pillar-list">
-            <article class="pillar" aria-labelledby="pillar-sleep">
-              <span class="pillar-index" aria-hidden="true">01</span>
-              <h3 class="pillar-title" id="pillar-sleep">Sleep</h3>
-              <p class="pillar-focus">Circadian anchor, consistent wake time, cool/dark bedroom setup for SG humidity.</p>
-              <ul class="pillar-tags" aria-label="Sleep focus areas">
-                <li>Circadian</li>
-                <li>Wake time</li>
-                <li>Cool/dark room</li>
-              </ul>
-            </article>
-
-            <article class="pillar" aria-labelledby="pillar-movement">
-              <span class="pillar-index" aria-hidden="true">02</span>
-              <h3 class="pillar-title" id="pillar-movement">Movement</h3>
-              <p class="pillar-focus">10k daily steps, home calisthenics, and isometric exercises.</p>
-              <ul class="pillar-tags" aria-label="Movement focus areas">
-                <li>10k steps</li>
-                <li>Calisthenics</li>
-                <li>Isometrics</li>
-              </ul>
-            </article>
-
-            <article class="pillar" aria-labelledby="pillar-hydration">
-              <span class="pillar-index" aria-hidden="true">03</span>
-              <h3 class="pillar-title" id="pillar-hydration">Hydration &amp; Electrolytes</h3>
-              <p class="pillar-focus">Daily fluid baseline for tropical heat, Na/K/Mg balance, and sick-day rehydration.</p>
-              <ul class="pillar-tags" aria-label="Hydration and electrolytes focus areas">
-                <li>Tropical heat</li>
-                <li>Na/K/Mg</li>
-                <li>Sick-day</li>
-              </ul>
-            </article>
+      <div class="report-grid" id="pillars">
+        <section class="horizon horizon-daily" aria-labelledby="horizon-daily">
+          <div class="horizon-head">
+            <span class="horizon-num" aria-hidden="true">01</span>
+            <h2 id="horizon-daily">Daily Rhythm</h2>
+            <span class="horizon-rule" aria-hidden="true"></span>
+            <span class="horizon-desc">What repeats every day.</span>
           </div>
+
+          <article class="pillar pillar-row pillar-row--sleep" aria-labelledby="pillar-sleep">
+            <span class="pillar-index" aria-hidden="true">01</span>
+            <h3 class="pillar-title" id="pillar-sleep">Sleep</h3>
+            <p class="pillar-focus">A consistent wake anchor and a cool, dark room tuned for Singapore humidity.</p>
+            <div class="pillar-value">
+              <span class="pillar-value-number">7–8 h</span>
+              <span class="pillar-value-label">nightly reference¹</span>
+              <span class="viz viz-sleep" role="img" aria-label="Schematic sleep reference band on a rail"><span class="viz-rail"><span class="viz-band"></span></span></span>
+            </div>
+          </article>
+
+          <article class="pillar pillar-row pillar-row--movement" aria-labelledby="pillar-movement">
+            <span class="pillar-index" aria-hidden="true">02</span>
+            <h3 class="pillar-title" id="pillar-movement">Movement</h3>
+            <p class="pillar-focus">Daily walking plus home calisthenics and isometric holds — no gym required.</p>
+            <div class="pillar-value">
+              <span class="pillar-value-number">5–7k</span>
+              <span class="pillar-value-label">steps / day²</span>
+              <span class="viz viz-ticks" role="img" aria-label="Stepping cadence bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            </div>
+          </article>
+
+          <article class="pillar pillar-row pillar-row--hydration" aria-labelledby="pillar-hydration">
+            <span class="pillar-index" aria-hidden="true">03</span>
+            <h3 class="pillar-title" id="pillar-hydration">Hydration &amp; Electrolytes</h3>
+            <p class="pillar-focus">Fluid baseline for tropical heat and sick-day rehydration.</p>
+            <div class="pillar-value">
+              <span class="pillar-value-number">H₂O</span>
+              <span class="pillar-value-label">fluid balance</span>
+              <span class="viz viz-nodes" role="img" aria-label="Sodium, potassium and magnesium balance"><span class="viz-node">Na</span><span class="viz-link"></span><span class="viz-node">K</span><span class="viz-link"></span><span class="viz-node">Mg</span></span>
+            </div>
+          </article>
         </section>
 
-        <section class="horizon" aria-labelledby="horizon-inputs">
-          <h2 class="horizon-title" id="horizon-inputs">Inputs &amp; Guardrails</h2>
-          <div class="pillar-list">
-            <article class="pillar" aria-labelledby="pillar-foods">
-              <span class="pillar-index" aria-hidden="true">04</span>
-              <h3 class="pillar-title" id="pillar-foods">Gut &amp; Core Foods</h3>
-              <p class="pillar-focus">Repeatable daily staples: psyllium husk, chia seeds, oatmeal, milk.</p>
-              <ul class="pillar-tags" aria-label="Gut and core foods focus areas">
-                <li>Fiber</li>
-                <li>Gut health</li>
-                <li>Protein baseline</li>
-              </ul>
-            </article>
-
-            <article class="pillar" aria-labelledby="pillar-supplementation">
-              <span class="pillar-index" aria-hidden="true">05</span>
-              <h3 class="pillar-title" id="pillar-supplementation">Supplementation</h3>
-              <p class="pillar-focus">Core evidence-backed stack, plus RDA lower and UL upper limits to watch.</p>
-              <ul class="pillar-tags" aria-label="Supplementation focus areas">
-                <li>Core stack</li>
-                <li>RDA lower</li>
-                <li>UL upper</li>
-              </ul>
-            </article>
-
-            <article class="pillar" aria-labelledby="pillar-avoidants">
-              <span class="pillar-index" aria-hidden="true">06</span>
-              <h3 class="pillar-title" id="pillar-avoidants">Critical Avoidants</h3>
-              <p class="pillar-focus">Smoking, alcohol, UPFs, repeatedly reheated deep-frying oils, trans fats.</p>
-              <ul class="pillar-tags" aria-label="Critical avoidants focus areas">
-                <li>Smoking</li>
-                <li>Alcohol</li>
-                <li>UPFs</li>
-                <li>Reheated oils</li>
-              </ul>
-            </article>
+        <section class="horizon horizon-inputs" aria-labelledby="horizon-inputs">
+          <div class="horizon-head">
+            <span class="horizon-num" aria-hidden="true">02</span>
+            <h2 id="horizon-inputs">Inputs &amp; Guardrails</h2>
+            <span class="horizon-rule" aria-hidden="true"></span>
+            <span class="horizon-desc">What goes in — and what stays out.</span>
           </div>
+
+          <article class="pillar pillar-row pillar-row--foods" aria-labelledby="pillar-foods">
+            <span class="pillar-index" aria-hidden="true">04</span>
+            <h3 class="pillar-title" id="pillar-foods">Gut &amp; Core Foods</h3>
+            <p class="pillar-focus">Psyllium, chia, oats and milk: repeatable staples for fibre, gut health and protein.</p>
+            <div class="pillar-value">
+              <span class="pillar-value-number">≥25 g</span>
+              <span class="pillar-value-label">fibre daily³</span>
+              <span class="viz viz-staples" role="img" aria-label="Four daily staples: psyllium, chia, oats and milk"><i></i><i></i><i></i><i></i></span>
+            </div>
+          </article>
+
+          <article class="pillar pillar-row pillar-row--supplementation" aria-labelledby="pillar-supplementation">
+            <span class="pillar-index" aria-hidden="true">05</span>
+            <h3 class="pillar-title" id="pillar-supplementation">Supplementation</h3>
+            <p class="pillar-focus">Core evidence-backed stack; know where the safe range starts and ends.</p>
+            <div class="pillar-value">
+              <span class="pillar-value-number">RDA → UL</span>
+              <span class="pillar-value-label">safe range</span>
+              <span class="viz viz-range" role="img" aria-label="Schematic safe range from RDA to UL"><span class="viz-rail"><span class="viz-safe"></span></span></span>
+            </div>
+          </article>
+
+          <article class="pillar pillar-row pillar-row--avoidants" aria-labelledby="pillar-avoidants">
+            <span class="pillar-index" aria-hidden="true">06</span>
+            <h3 class="pillar-title" id="pillar-avoidants">Critical Avoidants</h3>
+            <p class="pillar-focus">Harm-reduction stop list: smoking, alcohol, UPFs, reheated oils, trans fats.</p>
+            <div class="pillar-value">
+              <span class="pillar-value-number">5</span>
+              <span class="pillar-value-label">exposures to cut</span>
+              <span class="viz viz-avoid" role="img" aria-label="Five exposures to cut"><span aria-hidden="true">× × × × ×</span></span>
+            </div>
+          </article>
         </section>
 
-        <section class="horizon" aria-labelledby="horizon-scoreboard">
-          <h2 class="horizon-title" id="horizon-scoreboard">Scoreboard</h2>
-          <div class="pillar-list">
-            <article class="pillar" aria-labelledby="pillar-biomarkers">
+        <section class="horizon horizon-scoreboard" aria-labelledby="horizon-scoreboard">
+          <div class="horizon-head">
+            <span class="horizon-num" aria-hidden="true">03</span>
+            <h2 id="horizon-scoreboard">Scoreboard</h2>
+            <span class="horizon-rule" aria-hidden="true"></span>
+            <span class="horizon-desc">What the numbers say.</span>
+          </div>
+
+          <article class="pillar pillar-markers" aria-labelledby="pillar-biomarkers">
+            <div class="marker-head">
               <span class="pillar-index" aria-hidden="true">07</span>
-              <h3 class="pillar-title" id="pillar-biomarkers">Health Biomarkers</h3>
-              <p class="pillar-focus">Core cardiometabolic markers in SG units: BP, HbA1c, hs-CRP, ApoB, LDL, HDL.</p>
-              <ul class="pillar-tags" aria-label="Health biomarkers focus areas">
-                <li>mmHg</li>
-                <li>mmol/L</li>
-                <li>%</li>
-                <li>mg/L</li>
-              </ul>
-            </article>
-          </div>
+              <div class="marker-intro">
+                <h3 class="pillar-title" id="pillar-biomarkers">Health Biomarkers</h3>
+                <p class="pillar-focus">Core cardiometabolic markers in Singapore units.</p>
+              </div>
+            </div>
+            <div class="marker-panel">
+              <p class="marker-caption"><span>Marker</span><span>Schematic bands · not to scale</span></p>
+              <div class="marker-grid">
+                <div class="marker">
+                  <div class="marker-top"><span class="marker-name">BP</span><span class="marker-unit">mmHg</span></div>
+                  <span class="marker-track" aria-hidden="true"><i class="seg-optimal"></i><i class="seg-transition"></i><i class="seg-clinical"></i></span>
+                </div>
+                <div class="marker">
+                  <div class="marker-top"><span class="marker-name">HbA1c</span><span class="marker-unit">%</span></div>
+                  <span class="marker-track" aria-hidden="true"><i class="seg-optimal"></i><i class="seg-transition"></i><i class="seg-clinical"></i></span>
+                </div>
+                <div class="marker">
+                  <div class="marker-top"><span class="marker-name">hs-CRP</span><span class="marker-unit">mg/L</span></div>
+                  <span class="marker-track" aria-hidden="true"><i class="seg-optimal"></i><i class="seg-transition"></i><i class="seg-clinical"></i></span>
+                </div>
+                <div class="marker">
+                  <div class="marker-top"><span class="marker-name">ApoB</span><span class="marker-unit">g/L</span></div>
+                  <span class="marker-track" aria-hidden="true"><i class="seg-optimal"></i><i class="seg-transition"></i><i class="seg-clinical"></i></span>
+                </div>
+                <div class="marker">
+                  <div class="marker-top"><span class="marker-name">LDL</span><span class="marker-unit">mmol/L</span></div>
+                  <span class="marker-track" aria-hidden="true"><i class="seg-optimal"></i><i class="seg-transition"></i><i class="seg-clinical"></i></span>
+                </div>
+                <div class="marker">
+                  <div class="marker-top"><span class="marker-name">HDL</span><span class="marker-unit">mmol/L</span></div>
+                  <span class="marker-track" aria-hidden="true"><i class="seg-optimal"></i><i class="seg-transition"></i><i class="seg-clinical"></i></span>
+                </div>
+              </div>
+            </div>
+          </article>
         </section>
+
+        <aside class="reading-key" aria-labelledby="reading-key-title">
+          <p class="key-title" id="reading-key-title">Reading the visual key</p>
+          <ul class="key-list">
+            <li><span class="key-swatch key-swatch--target" aria-hidden="true"></span><span><strong>Target</strong> — solid indigo marks an optimal marker band; an evergreen-capped wash marks the sleep reference window.</span></li>
+            <li><span class="key-swatch key-swatch--range" aria-hidden="true"></span><span><strong>Range</strong> — ochre fill runs from a lower bound to an oxide upper limit.</span></li>
+            <li><span class="key-swatch key-swatch--stop" aria-hidden="true"></span><span><strong>Stop</strong> — oxide marks upper bounds and exposures to cut.</span></li>
+          </ul>
+          <p class="key-note">Biomarker tracks step from optimal to an indigo-wash transition and a muted gray higher-risk segment. Schematic only: bands are not to scale, thresholds are risk-stratified (ACE vs AHA/ACC differ), and direction differs by marker.</p>
+        </aside>
       </div>
     </main>
 
     <footer class="site-footer">
-      <p>Reference only — not medical advice.</p>
-      <p>Singapore units: mmHg · mmol/L · % · mg/L</p>
+      <div class="footer-bar">
+        <p>Reference only — not medical advice. Schematic bands are not to scale.</p>
+        <p>Singapore units: mmHg · mmol/L · g/L · % · mg/L</p>
+        <p class="credit">Theme icons: <a href="https://thesvg.org/ui/sun" target="_blank" rel="noopener noreferrer">sun</a> &amp; <a href="https://thesvg.org/ui/moon" target="_blank" rel="noopener noreferrer">moon</a> from <a href="https://thesvg.org/" target="_blank" rel="noopener noreferrer">thesvg</a> by GLINR Studios · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.</p>
+      </div>
+      <ol class="sources" aria-label="Sources">
+        <li>Sleep: <a href="https://link.springer.com/article/10.1007/s11357-025-01592-y" target="_blank" rel="noopener noreferrer">GeroScience 2025</a> — 79-cohort meta-analysis.</li>
+        <li>Steps: <a href="https://www.acc.org/latest-in-cardiology/journal-scans/2026/10/14/09/58/acc-scientific-statement-calls-for-exercise-prescription" target="_blank" rel="noopener noreferrer">2026 ACC Scientific Statement</a>.</li>
+        <li>Fibre: <a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK594788/" target="_blank" rel="noopener noreferrer">WHO 2023 carbohydrate guideline</a>.</li>
+      </ol>
     </footer>
   </body>
 </html>

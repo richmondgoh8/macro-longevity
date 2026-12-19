@@ -9,6 +9,12 @@ colors:
   hairline: "#D7D0C4"
   signal: "#1D5C4F"
   signal-wash: "#C9DDD4"
+  ochre: "#7D5216"
+  ochre-wash: "#E8DCC4"
+  oxide: "#8B3529"
+  oxide-wash: "#EBD4CE"
+  indigo: "#2F4B73"
+  indigo-wash: "#D4DDE9"
   night: "#141A1D"
   night-raised: "#1B2327"
   night-ink: "#EAE6DD"
@@ -16,94 +22,137 @@ colors:
   night-hairline: "#2C373C"
   night-signal: "#86C9B7"
   night-selection: "#2A4441"
+  night-ochre: "#D7AD6E"
+  night-ochre-wash: "#332919"
+  night-oxide: "#E29285"
+  night-oxide-wash: "#3B221E"
+  night-indigo: "#9AB6E0"
+  night-indigo-wash: "#1F2B3D"
 typography:
   wordmark:
-    fontFamily: '"Archivo", system-ui, sans-serif'
-    fontSize: "0.9375rem"
-    fontWeight: 600
-    lineHeight: 1.2
-    letterSpacing: "-0.01em"
-  display:
-    fontFamily: '"Archivo", system-ui, sans-serif'
-    fontSize: "2.25rem"
-    fontWeight: 600
-    lineHeight: 1.05
-    letterSpacing: "-0.03em"
-  lede:
-    fontFamily: '"Archivo", system-ui, sans-serif'
-    fontSize: "1rem"
-    fontWeight: 400
-    lineHeight: 1.5
-    letterSpacing: "0em"
-  pillar-title:
-    fontFamily: '"Archivo", system-ui, sans-serif'
+    fontFamily: '"Newsreader", Georgia, serif'
     fontSize: "1.125rem"
     fontWeight: 600
-    lineHeight: 1.25
-    letterSpacing: "-0.01em"
-  pillar-focus:
-    fontFamily: '"Archivo", system-ui, sans-serif'
+    lineHeight: 1.15
+    letterSpacing: "-0.015em"
+  display:
+    fontFamily: '"Newsreader", Georgia, serif'
+    fontSize: "2.25rem"
+    fontWeight: 500
+    lineHeight: 1.04
+    letterSpacing: "-0.024em"
+  lede:
+    fontFamily: '"Public Sans", system-ui, sans-serif'
     fontSize: "0.875rem"
     fontWeight: 400
     lineHeight: 1.45
     letterSpacing: "0em"
-  horizon-label:
-    fontFamily: '"IBM Plex Mono", ui-monospace, monospace'
-    fontSize: "0.75rem"
+  stat-value:
+    fontFamily: '"Newsreader", Georgia, serif'
+    fontSize: "1.5rem"
     fontWeight: 500
+    lineHeight: 1.1
+    letterSpacing: "-0.02em"
+  stat-label:
+    fontFamily: '"Public Sans", system-ui, sans-serif'
+    fontSize: "0.75rem"
+    fontWeight: 600
+    lineHeight: 1.25
+    letterSpacing: "0.06em"
+  pillar-title:
+    fontFamily: '"Newsreader", Georgia, serif'
+    fontSize: "1.0625rem"
+    fontWeight: 600
+    lineHeight: 1.18
+    letterSpacing: "-0.012em"
+  pillar-value:
+    fontFamily: '"Newsreader", Georgia, serif'
+    fontSize: "1.375rem"
+    fontWeight: 500
+    lineHeight: 1.05
+    letterSpacing: "-0.02em"
+  pillar-value-small:
+    fontFamily: '"Newsreader", Georgia, serif'
+    fontSize: "1.125rem"
+    fontWeight: 500
+    lineHeight: 1.15
+    letterSpacing: "-0.01em"
+  pillar-focus:
+    fontFamily: '"Public Sans", system-ui, sans-serif'
+    fontSize: "0.875rem"
+    fontWeight: 400
+    lineHeight: 1.38
+    letterSpacing: "0em"
+  horizon-label:
+    fontFamily: '"Public Sans", system-ui, sans-serif'
+    fontSize: "0.75rem"
+    fontWeight: 600
     lineHeight: 1.2
     letterSpacing: "0.08em"
   index:
-    fontFamily: '"IBM Plex Mono", ui-monospace, monospace'
+    fontFamily: '"Public Sans", system-ui, sans-serif'
     fontSize: "0.75rem"
-    fontWeight: 500
+    fontWeight: 600
     lineHeight: 1.2
     letterSpacing: "0.04em"
-  tag:
-    fontFamily: '"IBM Plex Mono", ui-monospace, monospace'
-    fontSize: "0.75rem"
-    fontWeight: 400
-    lineHeight: 1.3
-    letterSpacing: "0.01em"
   meta:
-    fontFamily: '"IBM Plex Mono", ui-monospace, monospace'
+    fontFamily: '"Public Sans", system-ui, sans-serif'
     fontSize: "0.75rem"
     fontWeight: 400
-    lineHeight: 1.4
-    letterSpacing: "0.02em"
-  control:
-    fontFamily: '"IBM Plex Mono", ui-monospace, monospace'
-    fontSize: "0.75rem"
-    fontWeight: 500
-    lineHeight: 1
-    letterSpacing: "0.06em"
+    lineHeight: 1.35
+    letterSpacing: "0.01em"
   md:
+    wordmark:
+      fontFamily: '"Newsreader", Georgia, serif'
+      fontSize: "1.3125rem"
+      fontWeight: 600
+      lineHeight: 1.1
+      letterSpacing: "-0.015em"
     display:
-      fontFamily: '"Archivo", system-ui, sans-serif'
-      fontSize: "3.25rem"
-      fontWeight: 600
-      lineHeight: 1.05
-      letterSpacing: "-0.03em"
+      fontFamily: '"Newsreader", Georgia, serif'
+      fontSize: "3.375rem"
+      fontWeight: 500
+      lineHeight: 1
+      letterSpacing: "-0.028em"
     lede:
-      fontFamily: '"Archivo", system-ui, sans-serif'
-      fontSize: "1.125rem"
-      fontWeight: 400
-      lineHeight: 1.5
-      letterSpacing: "0em"
-    pillar-title:
-      fontFamily: '"Archivo", system-ui, sans-serif'
-      fontSize: "1.1875rem"
-      fontWeight: 600
-      lineHeight: 1.25
-      letterSpacing: "-0.01em"
-    pillar-focus:
-      fontFamily: '"Archivo", system-ui, sans-serif'
+      fontFamily: '"Public Sans", system-ui, sans-serif'
       fontSize: "0.9375rem"
       fontWeight: 400
       lineHeight: 1.45
       letterSpacing: "0em"
+    stat-value:
+      fontFamily: '"Newsreader", Georgia, serif'
+      fontSize: "2.25rem"
+      fontWeight: 500
+      lineHeight: 0.95
+      letterSpacing: "-0.022em"
+    pillar-title:
+      fontFamily: '"Newsreader", Georgia, serif'
+      fontSize: "1.1875rem"
+      fontWeight: 600
+      lineHeight: 1.15
+      letterSpacing: "-0.014em"
+    pillar-value:
+      fontFamily: '"Newsreader", Georgia, serif'
+      fontSize: "1.625rem"
+      fontWeight: 500
+      lineHeight: 1.05
+      letterSpacing: "-0.02em"
+    pillar-value-small:
+      fontFamily: '"Newsreader", Georgia, serif'
+      fontSize: "1.25rem"
+      fontWeight: 500
+      lineHeight: 1.15
+      letterSpacing: "-0.012em"
+    pillar-focus:
+      fontFamily: '"Public Sans", system-ui, sans-serif'
+      fontSize: "0.9375rem"
+      fontWeight: 400
+      lineHeight: 1.38
+      letterSpacing: "0em"
 rounded:
   xs: "2px"
+  round: "999px"
 spacing:
   "1": "4px"
   "2": "8px"
@@ -116,9 +165,8 @@ components:
   theme-toggle:
     backgroundColor: "transparent"
     textColor: "{colors.ink}"
-    typography: "{typography.control}"
     rounded: "{rounded.xs}"
-    padding: "0 12px"
+    width: "44px"
     height: "44px"
   theme-toggle-hover:
     backgroundColor: "{colors.paper-deep}"
@@ -128,124 +176,151 @@ components:
     textColor: "{colors.ink}"
     typography: "{typography.wordmark}"
     height: "44px"
+  stat-ribbon:
+    textColor: "{colors.ink}"
+    typography: "{typography.stat-value}"
+    borderColor: "{colors.hairline}"
   pillar-row:
     textColor: "{colors.ink}"
     typography: "{typography.pillar-title}"
-    padding: "10px 0"
-  keyword:
+    minHeight: "48px"
+  marker-panel:
+    textColor: "{colors.ink}"
+    typography: "{typography.stat-label}"
+    borderColor: "{colors.hairline}"
+  reading-key:
     textColor: "{colors.ink-muted}"
-    typography: "{typography.tag}"
+    typography: "{typography.pillar-focus}"
 ---
 
 ## Overview
 
-**Creative North Star: "The quiet field manual"**
+**Creative North Star: "The Signal Report"**
 
-Macro Longevity is a personal, evidence-based reference manual for an adult in Singapore. It is read at a glance between daily actions, so the landing page behaves like the contents ledger of a field manual: calm, finite, typographically ordered, and free of dashboard theatre.
+Macro Longevity is a personal, evidence-based reference manual for an adult in Singapore. The landing page is a compact signal report: an editorial serif headline, a short evidence ribbon, and a two-column readout of the daily habits, inputs, and markers that shape healthspan. It should feel like the front page of a clinical annual report — calm, sourced, and legible at a glance — not a dashboard or a marketing site.
 
-Phase 1 is the landing page and its minimal PWA foundation. Future phases add one pillar reference at a time using the Reference-first pattern: five-second lookup tables above the fold, with deeper explanation in native `<details>` expanders. The design system must make that expansion feel like turning pages in the same book, not adding widgets to a product.
+Phase 1 is the landing page and its minimal PWA foundation. Future phases add one pillar reference at a time using the Reference-first pattern: five-second lookup tables above the fold, with deeper explanation in native `<details>` expanders. The design system must make that expansion feel like turning pages in the same report, not adding widgets to a product.
 
 **Key Characteristics:**
-- Hairline-ledger rows instead of cards, tiles or bento grids.
+- Hairline rules plus flat tonal mini-visuals instead of cards, tiles or bento grids.
 - Warm paper light surfaces and dimmed slate dark surfaces, with no pure black or pure white.
-- Archivo speaks and IBM Plex Mono labels; body and focus copy never drop below 0.875rem, and labels never below 0.75rem.
-- Reference-first hierarchy: title, one-line focus, and a few scan keywords per pillar.
+- Newsreader sets the headline, pillar titles and values; Public Sans carries body copy, labels and data annotations; labels never drop below 0.75rem and focus copy never below 0.875rem.
+- Data-poster hierarchy: sourced anchor figures, a short focus line, and one schematic visual per pillar with no redundant keyword column.
 - Static, dependency-free delivery: semantic HTML, shared CSS, one tiny classic script, local fonts, and a scoped service worker.
 
-**The Hairline Rule.** Structure comes from typography, whitespace, and 1px rules; no cards, boxes, shadows, or decorative gradients.
+**The Hairline + Tonal Rule.** Structure comes from typography, whitespace, 1px rules, and flat tonal bands inside mini-visuals; no cards, boxes, shadows, glass, or decorative gradients.
 
-**The One Accent Rule.** Evergreen signal is reserved for focus rings, selection, and the small theme state; text hierarchy comes from ink and muted ink.
+**The Semantic Tone Rule.** Evergreen marks daily rhythm and focus, ochre marks inputs and ranges, oxide marks upper bounds and avoidants, and indigo marks the scoreboard; every tone is paired with a text label or shape so colour is never the only signal.
 
-**The Lookup Density Rule.** At 1280×720, all three horizon headers and all seven pillar rows fit without scrolling; density comes from rhythm, not from type below the 12px floor.
+**The Lookup Density Rule.** At 1280×720, all three horizon headers and all seven pillar rows fit without scrolling; density comes from rhythm, not from type below the 12px label floor or 14px focus floor.
 
-**The No Dead Link Rule.** Pillar rows stay non-interactive until their pillar page exists; no placeholder routes and no dead anchors.
+**The No Dead Link Rule.** Pillar rows stay non-interactive until their pillar page exists; no placeholder routes or dead anchors. External links are limited to source citations and icon credit in the footer.
 
 **The Token Parity Rule.** `DESIGN.md` frontmatter is normative. `styles/tokens.css` mirrors it and `.impeccable/design.json` extends it without duplicating primitives; `node scripts/check.mjs` gates drift.
 
 ## Colors
 
-The palette pairs warm uncoated paper with a dimmed blue-green slate. The single evergreen accent reads as signal, not decoration; secondary text stays readable on both the canvas and the raised control surface.
+The palette pairs warm uncoated paper with a dimmed blue-green slate. Three semantic accents extend the evergreen signal so each horizon reads as a distinct band of the report without turning the page into a rainbow.
 
 | Token | Light | Dark | Role |
 | --- | --- | --- | --- |
 | `paper` / `night` | `#F4F0E8` | `#141A1D` | Page canvas; never `#FFFFFF` or `#000000` |
 | `paper-deep` / `night-raised` | `#ECE7DD` | `#1B2327` | Quiet control hover surface |
-| `ink` / `night-ink` | `#1E2523` | `#EAE6DD` | Primary text: 13.75:1 light, 14.11:1 dark on canvas |
-| `ink-muted` / `night-muted` | `#5A625E` | `#A6AEA9` | Secondary text: 5.53:1 light, 7.74:1 dark on canvas; 5.10:1 / 7.03:1 on raised surfaces |
-| `hairline` / `night-hairline` | `#D7D0C4` | `#2C373C` | Row, horizon and header rules |
-| `signal` / `night-signal` | `#1D5C4F` | `#86C9B7` | Focus ring and accent: 6.85:1 light, 9.25:1 dark on canvas |
-| `signal-wash` / `night-selection` | `#C9DDD4` | `#2A4441` | Text selection wash with ink text |
+| `ink` / `night-ink` | `#1E2523` | `#EAE6DD` | Primary text |
+| `ink-muted` / `night-muted` | `#5A625E` | `#A6AEA9` | Secondary text and labels |
+| `hairline` / `night-hairline` | `#D7D0C4` | `#2C373C` | Rules, tracks and hairlines |
+| `signal` / `night-signal` | `#1D5C4F` | `#86C9B7` | Focus ring, daily rhythm, sleep and movement visuals |
+| `signal-wash` / `night-selection` | `#C9DDD4` | `#2A4441` | Selection wash and soft sleep band |
+| `ochre` / `night-ochre` | `#7D5216` | `#D7AD6E` | Inputs, fibre and safe-range bounds |
+| `ochre-wash` / `night-ochre-wash` | `#E8DCC4` | `#332919` | Soft safe-range band |
+| `oxide` / `night-oxide` | `#8B3529` | `#E29285` | Stop markers, upper limits and avoidants |
+| `oxide-wash` / `night-oxide-wash` | `#EBD4CE` | `#3B221E` | Reserved warm wash; never used for muted text |
+| `indigo` / `night-indigo` | `#2F4B73` | `#9AB6E0` | Scoreboard, marker bands and optimal reference |
+| `indigo-wash` / `night-indigo-wash` | `#D4DDE9` | `#1F2B3D` | Transition band on marker tracks |
 
 Theme is controlled by `color-scheme` and CSS `light-dark()`: no duplicated token blocks. The page follows the OS by default; the header toggle stores an explicit `light` or `dark` override in `localStorage` (`ml-theme`). `meta[name="theme-color"]` is updated from the computed canvas color so browser chrome stays aligned with the tokens.
 
-Color is never the only signal. Focus rings are accompanied by a visible outline offset, and the theme control always states the current theme in words.
+Colour is never the only signal. Focus rings are accompanied by a visible outline offset, the theme control is an icon with a state-specific accessible label, and every tonal band in the report sits beside a text label or is described in the Reading key. Muted text is never set on a wash surface; text on soft washes uses ink or the matching tone.
 
 ## Typography
 
-Archivo is the editorial grotesque for the headline, row titles, lede and focus lines. IBM Plex Mono labels horizons, indices, keywords, footer metadata and the theme control. Both families are OFL-licensed, self-hosted Latin subsets in `assets/fonts/` and preloaded; no third-party font origins are allowed.
+Newsreader (roman and italic variable) is the editorial voice: page headline, pillar titles, stat values and numeric row values. Public Sans (variable) carries the wordmark-adjacent body copy, lede, focus sentences, labels, units and footer metadata. Both families are OFL-licensed, self-hosted Latin subsets in `assets/fonts/` and preloaded; no third-party font origins are allowed.
 
-Scale is a minor-third rhythm with a hard floor: labels and keywords sit at `0.75rem` (12px), focus copy at `0.875rem` on mobile and `0.9375rem` from `48rem` upward. Display sizes step at `48rem`; no fluid `clamp()` is used inside token values so the frontmatter stays machine-checkable.
+Scale steps at `48rem`. Hard floors: every label, unit and footer line is at least `0.75rem` (12px); focus copy is at least `0.875rem` (14px). There is no fluid `clamp()` inside token values so the frontmatter stays machine-checkable, and no type below 12px anywhere in `app.css`.
 
 | Token | Family | Mobile | From `48rem` | Use |
 | --- | --- | --- | --- | --- |
-| `wordmark` | Archivo 600 | 0.9375rem / 1.2 | same | Header identity |
-| `display` | Archivo 600 | 2.25rem / 1.05, -0.03em | 3.25rem / 1.05 | Page `h1` |
-| `lede` | Archivo 400 | 1rem / 1.5 | 1.125rem / 1.5 | Intro sentence |
-| `pillar-title` | Archivo 600 | 1.125rem / 1.25 | 1.1875rem / 1.25 | Row `h3` |
-| `pillar-focus` | Archivo 400 | 0.875rem / 1.45 | 0.9375rem / 1.45 | One-line row focus |
-| `horizon-label` | Plex Mono 500 | 0.75rem / 1.2, +0.08em | same | Horizon `h2`, uppercase eyebrow |
-| `index` | Plex Mono 500 | 0.75rem / 1.2, +0.04em | same | Pillar index `01`–`07` |
-| `tag` | Plex Mono 400 | 0.75rem / 1.3, +0.01em | same | Keyword list items |
-| `meta` | Plex Mono 400 | 0.75rem / 1.4, +0.02em | same | Footer and skip link |
-| `control` | Plex Mono 500 | 0.75rem / 1, +0.06em | same | Theme toggle |
+| `wordmark` | Newsreader 600 | 1.125rem / 1.15, -0.015em | 1.3125rem / 1.1 | Header identity |
+| `display` | Newsreader 500 | 2.25rem / 1.04, -0.024em | 3.375rem / 1, -0.028em | Page `h1` |
+| `lede` | Public Sans 400 | 0.875rem / 1.45 | 0.9375rem / 1.45 | Intro sentence |
+| `stat-value` | Newsreader 500 | 1.5rem / 1.1, -0.02em | 2.25rem / 0.95, -0.022em | Ribbon anchor numbers |
+| `stat-label` | Public Sans 600 | 0.75rem / 1.25, +0.06em | same | Ribbon labels, value labels, units, captions |
+| `pillar-title` | Newsreader 600 | 1.0625rem / 1.18 | 1.1875rem / 1.15 | Row `h3` |
+| `pillar-value` | Newsreader 500 | 1.375rem / 1.05 | 1.625rem / 1.05 | Numeric row values |
+| `pillar-value-small` | Newsreader 500 | 1.125rem / 1.15 | 1.25rem / 1.15 | Conceptual values such as `RDA → UL` |
+| `pillar-focus` | Public Sans 400 | 0.875rem / 1.38 | 0.9375rem / 1.38 | Row focus sentence and Reading key copy |
+| `horizon-label` | Public Sans 600 | 0.75rem / 1.2, +0.08em | same | Eyebrow, horizon `h2`, group numbers, key title |
+| `index` | Public Sans 600 | 0.75rem / 1.2, +0.04em | same | Pillar index `01`–`07` |
+| `meta` | Public Sans 400 | 0.75rem / 1.35, +0.01em | same | Footer, notes and skip link |
 
-Monospace is a label voice, not a paragraph voice. Indices and footer numerals use tabular lining figures. Uppercase is reserved for short mono labels; prose never uses all-caps or synthesized italics.
+Newsreader italic is reserved for the emphasised word in the headline and the three short horizon glosses. Public Sans uppercase labels carry letter-spacing; prose never uses all-caps or synthesized italics. All numerals in the ribbon, rows and marker labels use lining tabular figures.
 
 ## Layout
 
-The content column is `min(calc(100% - 2 × gutter), 74rem)` with a gutter that scales from 16px to 40px. The header, main ledger and footer share that column and their hairlines align. The header is a single 3.5rem row: wordmark left, theme toggle right, no navigation until destination pages exist.
+The content column is `min(calc(100% - 2 × gutter), 75rem)` with a gutter that scales from 16px to 40px. The header, landing report and footer share that column and their hairlines align. The header is a single 48px row: wordmark left, a 44×44 icon-only theme button right, no navigation until destination pages exist.
 
-The landing page has three layers: a compact intro (eyebrow, `h1`, lede), three horizon sections (`h2` plus hairline), and seven pillar rows (`article` with index, title, focus, keywords). Horizons are lightweight labels, never boxes. A row is separated only by its bottom hairline.
+The page has four layers:
 
-Row breakpoints:
+1. **Hero** — eyebrow, Newsreader `h1`, and short lede on the left; an evidence ribbon on the right with three anchors: `7–8 h` sleep reference, `5–7k` daily steps, and `6` core markers.
+2. **Daily Rhythm** (`01`) — Sleep, Movement, Hydration & Electrolytes.
+3. **Inputs & Guardrails** (`02`) — Gut & Core Foods, Supplementation, Critical Avoidants.
+4. **Scoreboard** (`03`) — Health Biomarkers panel, followed by the Reading key aside.
 
-- **Below `48rem`:** two-column grid (index + title), then focus and wrapped keywords beneath. Rows grow vertically; nothing is hidden.
-- **`48rem` to `78rem`:** three-column top line (index, title, keywords right-aligned), focus on a second line spanning the text columns.
-- **At `78rem` and above:** a four-column single-line ledger — index, fixed-rhythm title column, flexible focus column, and a 17rem keyword column. At 1280×720 the desktop ledger row is 48px high, so the three horizon labels and seven rows all sit above the fold.
-- **Scaling:** an eighth or ninth pillar adds a row to an existing horizon or a fourth horizon section; columns do not change. Headings and metadata never state a hardcoded pillar count.
+Each pillar row has four parts: zero-padded index, title, focus sentence, and a right-aligned value block with a figure, a short label and a flat mini-visual. The keyword/tag column is gone. The Health Biomarkers pillar is a full-width schematic panel of six markers in Singapore units (`BP mmHg`, `HbA1c %`, `hs-CRP mg/L`, `ApoB g/L`, `LDL mmol/L`, `HDL mmol/L`) with flat optimal/transition bands and no numeric thresholds.
 
-Keywords are plain text separated by spacing below `78rem` and by an interpunct at `78rem` and above. They do not become pills. Rows are not focusable in Phase 1 because they do not yet navigate anywhere.
+Layout breakpoints:
 
-All interactive targets are at least 44×44px. The skip link jumps to `#pillars`; the DOM order is header, main, footer. No horizontal scroll decks, sticky bars or overlays exist in Phase 1.
+- **Below `48rem`:** single column. Hero stacked; stat ribbon three equal columns; each row puts index, title and right-aligned value on top, with the focus sentence wrapping beneath title; mini-visuals stay inside the value column. The marker grid stays two columns. Nothing essential is hidden.
+- **`48rem` to `77.99rem`:** single column sections. Rows use a three-column grid (index | title+focus | value); the hero stays stacked with the ribbon full width.
+- **At `78rem` and above:** the report grid becomes two columns with CSS Grid placement — `01 Daily Rhythm` top-left, `02 Inputs & Guardrails` top-right, `03 Scoreboard` bottom-left, and the Reading key bottom-right. DOM order remains `01 → 02 → 03 → aside` for assistive tech and source order. At 1280×720 all three horizon headers and all seven pillar articles fit without scrolling.
+- **Scaling:** an eighth or ninth pillar adds a row to an existing horizon; columns do not change and copy never hardcodes the pillar count.
+
+All standalone controls (wordmark, skip link, theme toggle) are at least 44×44px. Inline source and credit links in footer prose are the only target-size exception. The skip link jumps to `#pillars`; DOM order is header, main, footer. No horizontal scroll decks, sticky bars or overlays exist in Phase 1.
 
 ## Elevation & Depth
 
-There is no elevation. Surfaces are flat; hierarchy comes from type scale, measure, whitespace and 1px rules. The only tonal shift is the quiet hover/active surface on the theme toggle. Shadows, glows, glassmorphism and translucent chrome are not part of the system.
+There is no elevation. Surfaces are flat; hierarchy comes from type scale, measure, whitespace, 1px rules and flat tonal bands. The only tonal shift is the quiet hover/active surface on the theme button. Shadows, glows, glassmorphism and translucent chrome are not part of the system.
 
 ## Shapes
 
-Corners are near-square: `2px` for the theme toggle and focus outline. Pills and rounded cards are absent. The only circular/separator glyph is the interpunct between desktop keywords, which comes from the text face and is never an icon.
+Corners are near-square: `2px` for the theme toggle and focus outline. Pills and rounded cards are absent. The only round forms are the tiny nutrient-node markers inside the Hydration mini-visual (`--radius-round`), and the mini-visual rails themselves never become cards. Flat rectangular segments define every chart-like mark.
 
 ## Components
 
-- **Site header:** 56px quiet bar with a 44px wordmark link and a 44px text theme control. The control is `hidden` in HTML and revealed by script so it never appears as a dead button without JavaScript.
-- **Theme toggle:** mono uppercase label `Theme: Light` / `Theme: Dark`; hover raises the paper/slate surface, active uses the hairline tone, focus uses the signal outline. `aria-label` states the current theme and the action.
-- **Horizon header:** mono uppercase `h2` with a bottom hairline. It groups pillars semantically and carries no background or border box.
-- **Pillar row:** `article` with zero-padded mono index, Archivo title, secondary-ink focus sentence, and a keyword list. The desktop row is 48px and the mobile row keeps index and title on one baseline.
-- **Keyword list:** semantic `<ul>` with an accessible label for the pillar's focus areas. Separators appear only in the single-line desktop layout.
-- **Footer:** two mono metadata lines: scope note and Singapore units. It wraps without changing the ledger width.
+- **Site header:** 48px quiet bar with a 44px wordmark link and a 44×44 icon-only theme button. The button is `hidden` in HTML and revealed by script so it never appears as a dead control without JavaScript.
+- **Theme toggle:** inline SVG moon in light theme and sun in dark theme from thesvg UI outline icons (GLINR Studios, CC BY 4.0), `currentColor` stroke; hover raises the paper/slate surface, active uses the hairline tone, focus uses the signal outline. `aria-label` states the action (“Switch to dark theme” / “Switch to light theme”).
+- **Stat ribbon:** a semantic `<dl>` with three bordered cells. Values are Newsreader, labels are Public Sans uppercase with numbered source markers (`¹ ²`) matching the footer source list. The first value uses signal; the third uses indigo to tie to the Scoreboard.
+- **Horizon header:** grid/flex row with tone-coloured index, uppercase `h2`, hairline rule and an italic Newsreader gloss. It groups pillars semantically and carries no background or border box.
+- **Pillar row:** `article` with zero-padded index, Newsreader title, secondary-ink focus sentence, and a right value block (Newsreader figure, Public Sans label, flat mini-visual). Values use the semantic tone only where it carries meaning (`RDA → UL` in ochre, avoidant count in oxide). Rows are not focusable in Phase 1.
+- **Mini-visuals:** sleep band, step ticks, Na/K/Mg node rail, four staple bars, safe-range rail, five oxide crosses, each with `role="img"` and an accessible label. They are schematic and flat; no gradients or data-less decoration.
+- **Health Biomarkers panel:** one border-top/bottom hairline panel with a six-item grid. Each marker has its name and unit on one line and a three-segment flat track (solid indigo, indigo-wash, hairline) below. The caption reads “schematic bands · not to scale”; no universal numeric thresholds are printed.
+- **Reading key:** an `<aside>` with a styled `<p>` title (not a heading, so the document keeps exactly three `h2`s and seven `h3`s), three swatch explanations (Target, Range, Stop) covering the indigo optimal marker bands, the ochre/oxide safe-range rail, the evergreen-capped sleep reference and the muted gray higher-risk marker segment, plus the ACE vs AHA/ACC risk-stratification and not-to-scale note.
+- **Footer:** disclaimer, Singapore units (`mmHg · mmol/L · g/L · % · mg/L`), numbered source citations, and the thesvg/GLINR Studios CC BY 4.0 icon credit. Source and credit links are the only external URLs anywhere in the page.
 
 The `.impeccable/design.json` sidecar carries component previews with `ds-` classes and theme-aware CSS variables; it extends this document rather than replacing it.
 
 ## Do's and Don'ts
 
 - Do keep every concept in one pillar and cross-link later rather than repeating it.
-- Do preserve Singapore report units: mmHg, mmol/L, %, mg/L.
+- Do preserve Singapore report units: mmHg, mmol/L, g/L, %, mg/L.
 - Do keep the 44px minimum touch target, visible focus ring, and reduced-motion fallback.
+- Do pair every chart tone with a label or shape, and label schematic bands as not to scale.
 - Do add a pillar by adding a row and a pillar page, not by redrawing the grid.
 - Do bump the service-worker `VERSION` whenever a precached asset changes.
-- Don't introduce cards, bento grids, fake KPI tiles, or stat strips on the landing page.
-- Don't use pure #000000 or #FFFFFF, glassmorphism, or decorative gradients.
+- Don't introduce cards, bento grids, fake KPI tiles, or decorative gradients.
+- Don't use pure #000000 or #FFFFFF, glassmorphism, or drop shadows.
 - Don't load fonts, scripts, or styles from third-party origins.
 - Don't hardcode the pillar count in headings or metadata.
 - Don't treat culinary seed oils as equivalent to smoking or alcohol.
+- Don't present risk-stratified biomarker thresholds as universal targets, or treat long sleep as a goal.
+- Don't put external URLs anywhere except source citations and icon credit in the footer.
