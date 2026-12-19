@@ -1,0 +1,35 @@
+{
+  "name": "Macro Longevity",
+  "short_name": "Longevity",
+  "description": "A calm, evidence-based Singapore reference for longevity habits and health markers.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F4F0E8",
+  "theme_color": "#F4F0E8",
+  "lang": "en-SG",
+  "dir": "ltr",
+  "orientation": "any",
+  "categories": ["health", "lifestyle", "education"],
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

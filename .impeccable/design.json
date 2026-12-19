@@ -1,0 +1,386 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-19T06:53:01.167Z",
+  "title": "Design System: Macro Longevity",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "background",
+        "displayName": "Warm Paper",
+        "canonical": "#F4F0E8",
+        "tonalRamp": [
+          "#0F0D0A",
+          "#2B2823",
+          "#4B4741",
+          "#6C6862",
+          "#8F8C84",
+          "#B4B1A9",
+          "#D8D4CC",
+          "#F0EEEA"
+        ]
+      },
+      "paper-deep": {
+        "role": "surface",
+        "displayName": "Paper Inset",
+        "canonical": "#ECE7DD",
+        "tonalRamp": [
+          "#0F0D09",
+          "#2C2821",
+          "#4B473F",
+          "#6D6860",
+          "#908C82",
+          "#B5B1A7",
+          "#D9D4CA",
+          "#F1EEE9"
+        ]
+      },
+      "ink": {
+        "role": "text",
+        "displayName": "Ink",
+        "canonical": "#1E2523",
+        "tonalRamp": [
+          "#0A0E0D",
+          "#242B29",
+          "#424A47",
+          "#636B69",
+          "#868E8C",
+          "#AAB3B1",
+          "#CDD7D4",
+          "#EBF0EE"
+        ]
+      },
+      "ink-muted": {
+        "role": "text-muted",
+        "displayName": "Muted Ink",
+        "canonical": "#5A625E",
+        "tonalRamp": [
+          "#0A0E0C",
+          "#242B27",
+          "#424A46",
+          "#636B67",
+          "#868E8A",
+          "#ABB4AF",
+          "#CED7D2",
+          "#EBF0ED"
+        ]
+      },
+      "hairline": {
+        "role": "border",
+        "displayName": "Warm Hairline",
+        "canonical": "#D7D0C4",
+        "tonalRamp": [
+          "#100D08",
+          "#2D281F",
+          "#4D473D",
+          "#6E685D",
+          "#928B80",
+          "#B7B0A5",
+          "#DAD3C7",
+          "#F2EEE8"
+        ]
+      },
+      "signal": {
+        "role": "accent",
+        "displayName": "Evergreen Signal",
+        "canonical": "#1D5C4F",
+        "tonalRamp": [
+          "#00130D",
+          "#003328",
+          "#125347",
+          "#397668",
+          "#5D9A8B",
+          "#82C0B0",
+          "#A5E3D3",
+          "#D8F6EE"
+        ]
+      },
+      "signal-wash": {
+        "role": "selection",
+        "displayName": "Signal Wash",
+        "canonical": "#C9DDD4",
+        "tonalRamp": [
+          "#070F0C",
+          "#1D2D26",
+          "#3B4C45",
+          "#5C6E66",
+          "#7F9189",
+          "#A3B6AE",
+          "#C6DAD1",
+          "#E7F1ED"
+        ]
+      },
+      "night": {
+        "role": "background",
+        "displayName": "Dimmed Slate",
+        "canonical": "#141A1D",
+        "tonalRamp": [
+          "#0A0E10",
+          "#242A2D",
+          "#42494C",
+          "#636A6E",
+          "#868E91",
+          "#AAB2B7",
+          "#CDD6DA",
+          "#EBEFF1"
+        ]
+      },
+      "night-raised": {
+        "role": "surface",
+        "displayName": "Slate Raised",
+        "canonical": "#1B2327",
+        "tonalRamp": [
+          "#090E10",
+          "#222A2E",
+          "#40494E",
+          "#616B6F",
+          "#848E93",
+          "#A9B3B8",
+          "#CCD6DC",
+          "#EAEFF2"
+        ]
+      },
+      "night-ink": {
+        "role": "text",
+        "displayName": "Night Ink",
+        "canonical": "#EAE6DD",
+        "tonalRamp": [
+          "#0F0D09",
+          "#2C2922",
+          "#4B4740",
+          "#6C6961",
+          "#8F8C84",
+          "#B4B1A8",
+          "#D8D4CB",
+          "#F0EEEA"
+        ]
+      },
+      "night-muted": {
+        "role": "text-muted",
+        "displayName": "Night Muted",
+        "canonical": "#A6AEA9",
+        "tonalRamp": [
+          "#0B0E0C",
+          "#242B27",
+          "#434A45",
+          "#646B66",
+          "#878E8A",
+          "#ABB3AE",
+          "#CED7D1",
+          "#EBF0ED"
+        ]
+      },
+      "night-hairline": {
+        "role": "border",
+        "displayName": "Night Hairline",
+        "canonical": "#2C373C",
+        "tonalRamp": [
+          "#080E11",
+          "#202B30",
+          "#3E4A4F",
+          "#5F6B71",
+          "#828E94",
+          "#A6B4BA",
+          "#C9D7DD",
+          "#E9F0F3"
+        ]
+      },
+      "night-signal": {
+        "role": "accent",
+        "displayName": "Night Signal",
+        "canonical": "#86C9B7",
+        "tonalRamp": [
+          "#00130C",
+          "#003427",
+          "#065446",
+          "#347767",
+          "#599B8A",
+          "#7EC1AF",
+          "#A1E5D2",
+          "#D6F7ED"
+        ]
+      },
+      "night-selection": {
+        "role": "selection",
+        "displayName": "Night Selection",
+        "canonical": "#2A4441",
+        "tonalRamp": [
+          "#03100F",
+          "#142E2B",
+          "#334E4A",
+          "#546F6C",
+          "#77938F",
+          "#9BB8B4",
+          "#BDDCD8",
+          "#E3F2F0"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "Header identity only."
+      },
+      "display": {
+        "displayName": "Display",
+        "purpose": "The single page h1; 2.25rem mobile, 3.25rem from 48rem."
+      },
+      "lede": {
+        "displayName": "Lede",
+        "purpose": "Intro sentence under the h1; capped at 76ch."
+      },
+      "pillar-title": {
+        "displayName": "Pillar Title",
+        "purpose": "h3 title for each of the seven pillar rows."
+      },
+      "pillar-focus": {
+        "displayName": "Pillar Focus",
+        "purpose": "One-line scope summary; secondary ink."
+      },
+      "horizon-label": {
+        "displayName": "Horizon Label",
+        "purpose": "Mono uppercase h2 and intro eyebrow."
+      },
+      "index": {
+        "displayName": "Pillar Index",
+        "purpose": "Zero-padded 01–07 index; tabular lining figures."
+      },
+      "tag": {
+        "displayName": "Keyword",
+        "purpose": "Plain-text scan keywords under each row."
+      },
+      "meta": {
+        "displayName": "Metadata",
+        "purpose": "Footer notes and the skip link."
+      },
+      "control": {
+        "displayName": "Control",
+        "purpose": "The single theme toggle button."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "motion-fast",
+        "value": "140ms",
+        "purpose": "Only the theme toggle background and border state change."
+      },
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.2, 0, 0, 1)",
+        "purpose": "Quiet deceleration for the theme toggle state."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "md",
+        "value": "48rem",
+        "purpose": "Display sizes step up and rows move to the two-line tablet ledger."
+      },
+      {
+        "name": "wide",
+        "value": "78rem",
+        "purpose": "Rows become the four-column single-line desktop ledger."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Theme Toggle",
+      "kind": "button",
+      "refersTo": "theme-toggle",
+      "description": "The only control in Phase 1; states the current theme and toggles the persisted override.",
+      "html": "<button class=\"ds-toggle\" type=\"button\" aria-label=\"Theme: light. Switch to dark theme.\">Theme: Light</button>",
+      "css": ".ds-toggle { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 12px; border: 1px solid transparent; border-radius: var(--radius-xs); background: transparent; color: var(--color-text); font-family: var(--font-mono); font-size: var(--text-control); font-weight: var(--weight-control); line-height: var(--leading-control); letter-spacing: var(--tracking-control); text-transform: uppercase; white-space: nowrap; cursor: pointer; transition: background-color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out); }\n.ds-toggle:hover { background: var(--color-surface); border-color: var(--color-rule); }\n.ds-toggle:active { background: var(--color-rule); }\n.ds-toggle:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 4px; }"
+    },
+    {
+      "name": "Wordmark",
+      "kind": "nav",
+      "refersTo": "wordmark",
+      "description": "A quiet link home; 44px tall and never crowded by navigation.",
+      "html": "<a class=\"ds-wordmark\" href=\"#\" aria-label=\"Macro Longevity home\">Macro Longevity</a>",
+      "css": ".ds-wordmark { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-text); font-family: var(--font-sans); font-size: var(--text-wordmark); font-weight: var(--weight-wordmark); line-height: var(--leading-wordmark); letter-spacing: var(--tracking-wordmark); text-decoration: none; white-space: nowrap; }\n.ds-wordmark:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 4px; }"
+    },
+    {
+      "name": "Horizon Header",
+      "kind": "custom",
+      "description": "A lightweight semantic h2 with a hairline baseline; no box or card.",
+      "html": "<h2 class=\"ds-horizon\">Daily Rhythm</h2>",
+      "css": ".ds-horizon { display: block; margin: 0; padding-bottom: 8px; border-bottom: 1px solid var(--color-rule); color: var(--color-text-muted); font-family: var(--font-mono); font-size: var(--text-horizon-label); font-weight: var(--weight-horizon-label); line-height: var(--leading-horizon-label); letter-spacing: var(--tracking-horizon-label); text-transform: uppercase; }"
+    },
+    {
+      "name": "Pillar Row",
+      "kind": "custom",
+      "refersTo": "pillar-row",
+      "description": "The ledger unit: index, title, one-line focus and keywords separated by hairlines.",
+      "html": "<article class=\"ds-pillar\">\n  <span class=\"ds-index\">01</span>\n  <h3 class=\"ds-title\">Sleep</h3>\n  <p class=\"ds-focus\">Circadian anchor, consistent wake time, cool/dark bedroom setup for SG humidity.</p>\n  <ul class=\"ds-tags\"><li>Circadian</li><li>Wake time</li><li>Cool/dark room</li></ul>\n</article>",
+      "css": ".ds-pillar { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); gap: 2px 12px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--color-rule); }\n.ds-index { grid-column: 1; grid-row: 1; color: var(--color-text-muted); font-family: var(--font-mono); font-size: var(--text-index); font-weight: var(--weight-index); line-height: var(--leading-index); letter-spacing: var(--tracking-index); font-variant-numeric: lining-nums tabular-nums; }\n.ds-title { grid-column: 2; grid-row: 1; margin: 0; color: var(--color-text); font-family: var(--font-sans); font-size: var(--text-pillar-title); font-weight: var(--weight-pillar-title); line-height: var(--leading-pillar-title); letter-spacing: var(--tracking-pillar-title); }\n.ds-focus { grid-column: 2; grid-row: 2; margin: 0; color: var(--color-text-muted); font-family: var(--font-sans); font-size: var(--text-pillar-focus); font-weight: var(--weight-pillar-focus); line-height: var(--leading-pillar-focus); letter-spacing: var(--tracking-pillar-focus); }\n.ds-tags { grid-column: 2; grid-row: 3; display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 4px 0 0; padding: 0; list-style: none; color: var(--color-text-muted); font-family: var(--font-mono); font-size: var(--text-tag); font-weight: var(--weight-tag); line-height: var(--leading-tag); letter-spacing: var(--tracking-tag); }\n.ds-tags li { white-space: nowrap; }\n@media (min-width: 860px) { .ds-pillar { grid-template-columns: 1.75rem minmax(9rem, 0.85fr) minmax(0, 2.15fr) 13rem; column-gap: 16px; padding: 10px 0; } .ds-focus { grid-column: 3; grid-row: 1; } .ds-tags { grid-column: 4; grid-row: 1; margin-top: 0; } }"
+    },
+    {
+      "name": "Keyword List",
+      "kind": "custom",
+      "refersTo": "keyword",
+      "description": "A semantic list of scan keywords; plain text, never pills.",
+      "html": "<ul class=\"ds-keywords\"><li>Fiber</li><li>Gut health</li><li>Protein baseline</li></ul>",
+      "css": ".ds-keywords { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; padding: 0; list-style: none; color: var(--color-text-muted); font-family: var(--font-mono); font-size: var(--text-tag); font-weight: var(--weight-tag); line-height: var(--leading-tag); letter-spacing: var(--tracking-tag); }\n.ds-keywords li { white-space: nowrap; }"
+    },
+    {
+      "name": "Site Footer",
+      "kind": "custom",
+      "description": "Two quiet metadata lines: reference scope and Singapore units.",
+      "html": "<footer class=\"ds-footer\">\n  <p>Reference only — not medical advice.</p>\n  <p>Singapore units: mmHg · mmol/L · % · mg/L</p>\n</footer>",
+      "css": ".ds-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding: 20px 0 24px; color: var(--color-text-muted); font-family: var(--font-mono); font-size: var(--text-meta); font-weight: var(--weight-meta); line-height: var(--leading-meta); letter-spacing: var(--tracking-meta); }\n.ds-footer p { margin: 0; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The quiet field manual",
+    "overview": "Macro Longevity is a personal, evidence-based reference manual for an adult in Singapore. It is read at a glance between daily actions, so the landing page behaves like the contents ledger of a field manual: calm, finite, typographically ordered, and free of dashboard theatre.\n\nPhase 1 is the landing page and its minimal PWA foundation. Future phases add one pillar reference at a time using the Reference-first pattern: five-second lookup tables above the fold, with deeper explanation in native `<details>` expanders. The design system must make that expansion feel like turning pages in the same book, not adding widgets to a product.",
+    "keyCharacteristics": [
+      "Hairline-ledger rows instead of cards, tiles or bento grids.",
+      "Warm paper light surfaces and dimmed slate dark surfaces, with no pure black or pure white.",
+      "Archivo speaks and IBM Plex Mono labels; body and focus copy never drop below 0.875rem, and labels never below 0.75rem.",
+      "Reference-first hierarchy: title, one-line focus, and a few scan keywords per pillar.",
+      "Static, dependency-free delivery: semantic HTML, shared CSS, one tiny classic script, local fonts, and a scoped service worker."
+    ],
+    "rules": [
+      {
+        "name": "The Hairline Rule",
+        "body": "Structure comes from typography, whitespace, and 1px rules; no cards, boxes, shadows, or decorative gradients.",
+        "section": "elevation"
+      },
+      {
+        "name": "The One Accent Rule",
+        "body": "Evergreen signal is reserved for focus rings, selection, and the small theme state; text hierarchy comes from ink and muted ink.",
+        "section": "colors"
+      },
+      {
+        "name": "The Lookup Density Rule",
+        "body": "At 1280×720, all three horizon headers and all seven pillar rows fit without scrolling; density comes from rhythm, not from type below the 12px floor.",
+        "section": "layout"
+      },
+      {
+        "name": "The No Dead Link Rule",
+        "body": "Pillar rows stay non-interactive until their pillar page exists; no placeholder routes and no dead anchors.",
+        "section": "components"
+      },
+      {
+        "name": "The Token Parity Rule",
+        "body": "`DESIGN.md` frontmatter is normative. `styles/tokens.css` mirrors it and `.impeccable/design.json` extends it without duplicating primitives; `node scripts/check.mjs` gates drift.",
+        "section": "overview"
+      }
+    ],
+    "dos": [
+      "Do keep every concept in one pillar and cross-link later rather than repeating it.",
+      "Do preserve Singapore report units: mmHg, mmol/L, %, mg/L.",
+      "Do keep the 44px minimum touch target, visible focus ring, and reduced-motion fallback.",
+      "Do add a pillar by adding a row and a pillar page, not by redrawing the grid.",
+      "Do bump the service-worker `VERSION` whenever a precached asset changes."
+    ],
+    "donts": [
+      "Don't introduce cards, bento grids, fake KPI tiles, or stat strips on the landing page.",
+      "Don't use pure #000000 or #FFFFFF, glassmorphism, or decorative gradients.",
+      "Don't load fonts, scripts, or styles from third-party origins.",
+      "Don't hardcode the pillar count in headings or metadata.",
+      "Don't treat culinary seed oils as equivalent to smoking or alcohol."
+    ]
+  }
+}

@@ -1,0 +1,166 @@
+/*
+ * Macro Longevity — token layer.
+ * Primitives mirror DESIGN.md frontmatter; .impeccable/design.json holds
+ * metadata only. Run `node scripts/check.mjs` after editing any of the three.
+ */
+
+@font-face {
+  font-family: "Archivo";
+  src: url("../assets/fonts/archivo-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("../assets/fonts/plexmono-400-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("../assets/fonts/plexmono-500-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light dark;
+
+  /* Primitive colors */
+  --paper: #F4F0E8;
+  --paper-deep: #ECE7DD;
+  --ink: #1E2523;
+  --ink-muted: #5A625E;
+  --hairline: #D7D0C4;
+  --signal: #1D5C4F;
+  --signal-wash: #C9DDD4;
+  --night: #141A1D;
+  --night-raised: #1B2327;
+  --night-ink: #EAE6DD;
+  --night-muted: #A6AEA9;
+  --night-hairline: #2C373C;
+  --night-signal: #86C9B7;
+  --night-selection: #2A4441;
+
+  /* Semantic colors: one declaration covers both themes */
+  --color-bg: light-dark(var(--paper), var(--night));
+  --color-surface: light-dark(var(--paper-deep), var(--night-raised));
+  --color-text: light-dark(var(--ink), var(--night-ink));
+  --color-text-muted: light-dark(var(--ink-muted), var(--night-muted));
+  --color-rule: light-dark(var(--hairline), var(--night-hairline));
+  --color-accent: light-dark(var(--signal), var(--night-signal));
+  --color-selection-bg: light-dark(var(--signal-wash), var(--night-selection));
+  --color-selection-text: light-dark(var(--ink), var(--night-ink));
+
+  /* Families */
+  --font-sans: "Archivo", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  /* Typography roles */
+  --text-wordmark: 0.9375rem;
+  --leading-wordmark: 1.2;
+  --weight-wordmark: 600;
+  --tracking-wordmark: -0.01em;
+
+  --text-display: 2.25rem;
+  --leading-display: 1.05;
+  --weight-display: 600;
+  --tracking-display: -0.03em;
+
+  --text-lede: 1rem;
+  --leading-lede: 1.5;
+  --weight-lede: 400;
+  --tracking-lede: 0em;
+
+  --text-pillar-title: 1.125rem;
+  --leading-pillar-title: 1.25;
+  --weight-pillar-title: 600;
+  --tracking-pillar-title: -0.01em;
+
+  --text-pillar-focus: 0.875rem;
+  --leading-pillar-focus: 1.45;
+  --weight-pillar-focus: 400;
+  --tracking-pillar-focus: 0em;
+
+  --text-horizon-label: 0.75rem;
+  --leading-horizon-label: 1.2;
+  --weight-horizon-label: 500;
+  --tracking-horizon-label: 0.08em;
+
+  --text-index: 0.75rem;
+  --leading-index: 1.2;
+  --weight-index: 500;
+  --tracking-index: 0.04em;
+
+  --text-tag: 0.75rem;
+  --leading-tag: 1.3;
+  --weight-tag: 400;
+  --tracking-tag: 0.01em;
+
+  --text-meta: 0.75rem;
+  --leading-meta: 1.4;
+  --weight-meta: 400;
+  --tracking-meta: 0.02em;
+
+  --text-control: 0.75rem;
+  --leading-control: 1;
+  --weight-control: 500;
+  --tracking-control: 0.06em;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-10: 40px;
+
+  /* Shapes */
+  --radius-xs: 2px;
+
+  /* Motion */
+  --motion-fast: 140ms;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Layout */
+  --layout-max: 74rem;
+  --gutter: clamp(var(--space-4), 4vw, var(--space-10));
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --text-display: 3.25rem;
+    --leading-display: 1.05;
+    --weight-display: 600;
+    --tracking-display: -0.03em;
+
+    --text-lede: 1.125rem;
+    --leading-lede: 1.5;
+    --weight-lede: 400;
+    --tracking-lede: 0em;
+
+    --text-pillar-title: 1.1875rem;
+    --leading-pillar-title: 1.25;
+    --weight-pillar-title: 600;
+    --tracking-pillar-title: -0.01em;
+
+    --text-pillar-focus: 0.9375rem;
+    --leading-pillar-focus: 1.45;
+    --weight-pillar-focus: 400;
+    --tracking-pillar-focus: 0em;
+  }
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}

@@ -1,0 +1,90 @@
+(function () {
+  "use strict";
+
+  var root = document.documentElement;
+  var key = "ml-theme";
+  var media = window.matchMedia("(prefers-color-scheme: dark)");
+  var stored = readStoredTheme();
+
+  function readStoredTheme() {
+    try {
+      var value = localStorage.getItem(key);
+      return value === "light" || value === "dark" ? value : null;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function effectiveTheme() {
+    return stored || (media.matches ? "dark" : "light");
+  }
+
+  function paintTheme() {
+    if (stored) root.dataset.theme = stored;
+    else delete root.dataset.theme;
+
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = getComputedStyle(root).backgroundColor;
+  }
+
+  function labelToggle(button) {
+    var current = effectiveTheme();
+    var currentLabel = current === "dark" ? "Dark" : "Light";
+    var next = current === "dark" ? "light" : "dark";
+    button.textContent = "Theme: " + currentLabel;
+    button.setAttribute(
+      "aria-label",
+      "Theme: " + currentLabel + ". Switch to " + next + " theme."
+    );
+  }
+
+  function syncToggle() {
+    var button = document.querySelector("[data-theme-toggle]");
+    if (button) labelToggle(button);
+  }
+
+  paintTheme();
+
+  if (media.addEventListener) {
+    media.addEventListener("change", function () {
+      if (stored) return;
+      paintTheme();
+      syncToggle();
+    });
+  }
+
+  window.addEventListener("storage", function (event) {
+    if (event.key !== key) return;
+    stored =
+      event.newValue === "light" || event.newValue === "dark"
+        ? event.newValue
+        : null;
+    paintTheme();
+    syncToggle();
+  });
+
+  document.addEventListener("DOMContentLoaded", function () {
+    var button = document.querySelector("[data-theme-toggle]");
+
+    if (button) {
+      button.hidden = false;
+      labelToggle(button);
+      button.addEventListener("click", function () {
+        stored = effectiveTheme() === "dark" ? "light" : "dark";
+        try {
+          localStorage.setItem(key, stored);
+        } catch (error) {
+          /* Storage can be unavailable in private contexts. */
+        }
+        paintTheme();
+        labelToggle(button);
+      });
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./sw.js").catch(function () {});
+      });
+    }
+  });
+})();
