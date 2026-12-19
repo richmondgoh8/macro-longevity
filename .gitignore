@@ -1,30 +1,26 @@
-# Local configuration and secrets
-.env
-.env.*
-!.env.example
+# Local research inputs (never deployed)
+reference/
 
-# Dependencies and package-manager logs
+# Local tooling and generated artifacts
 node_modules/
+_site/
+.wrangler/
+.playwright-cli/
+test-results/
+playwright-report/
+coverage/
+
+# Logs and coverage
 *.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# Test and coverage output
-.playwright-cli/
-playwright-report/
-test-results/
-blob-report/
-coverage/
-
-# Local app state and the staged deploy artifact
-.opencode/
-_site/
-
-# Test screenshots and snapshots
-tests/**/*.png
-*-snapshots/
+# Environment and secrets
+.env
+.env.*
+!.env.example
 
 # Editor and OS metadata
 .idea/
@@ -34,19 +30,3 @@ tests/**/*.png
 *~
 .DS_Store
 Thumbs.db
-
-# Local caches
-.cache/
-__pycache__/
-*.py[cod]
-
-# Local knowledge graph
-graphify-out/
-
-# Cloudflare local state and secrets
-.wrangler/
-.dev.vars*
-!.dev.vars.example
-
-# Local research inputs
-reference/
