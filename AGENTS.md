@@ -67,7 +67,7 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 ## 5. Project-specific architecture
 
-- Keep Macro Longevity a dependency-free static PWA: semantic HTML, shared CSS, vanilla JS only where needed, local assets, no build step and no committed npm dependencies. Run `node scripts/check.mjs` for the static gate and `python3 -m http.server 8080` for local browser work.
+- Keep Macro Longevity a dependency-free static PWA: semantic HTML, shared CSS, vanilla JS only where needed, local assets, no build step and no committed npm dependencies. Run `make run` (default `127.0.0.1:8081`, override with `PORT=`) for local browser work, and `node scripts/check.mjs` for the static gate.
 - Phase 1 is the landing page only. Pillar rows are non-interactive until their phase adds real pillar pages; do not add placeholder routes, dead anchors or "coming soon" controls.
 - `DESIGN.md` frontmatter is the normative design-token layer (Impeccable/Stitch format). `.impeccable/design.json` is the schemaVersion 2 sidecar and does not duplicate primitives; `styles/tokens.css` mirrors the tokens for CSS. Edit them together and let `node scripts/check.mjs` prove parity. Keep raw colors and font declarations in `tokens.css`; `app.css` and `app.js` use custom properties only.
 - All URLs are relative so the site works at a domain root or under a project path. Every page has one `<main>`, one `<h1>`, a logical heading order, a skip link and local font/script/style assets. Do not add root-relative or third-party URLs.

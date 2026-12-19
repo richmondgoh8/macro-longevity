@@ -5,10 +5,10 @@ A calm, dependency-free Singapore reference for the daily habits and health mark
 ## Run
 
 ```sh
-python3 -m http.server 8080
+make run
 ```
 
-Open `http://localhost:8080/`. Service-worker installation requires `localhost` or HTTPS.
+Open `http://127.0.0.1:8081/`. Override with `make run PORT=8080`; `make serve` is an alias. Service-worker installation requires `localhost` or HTTPS. Without `make`: `python3 -m http.server 8081 --bind 127.0.0.1`.
 
 ## Check
 
@@ -28,6 +28,7 @@ The zero-dependency gate verifies:
 ## Structure
 
 ```text
+Makefile                make run / make serve (default 8081)
 index.html              Landing page (Phase 1 only)
 manifest.json           Minimal install manifest
 sw.js                   Versioned Phase 1 shell precache
