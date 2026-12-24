@@ -15,6 +15,10 @@ colors:
   oxide-wash: "#EBD4CE"
   indigo: "#2F4B73"
   indigo-wash: "#D4DDE9"
+  card-signal: "#E2ECE6"
+  card-ochre: "#F0E7D5"
+  card-oxide: "#F0E0DC"
+  card-indigo: "#E3E9F1"
   night: "#141A1D"
   night-raised: "#1B2327"
   night-ink: "#EAE6DD"
@@ -28,6 +32,10 @@ colors:
   night-oxide-wash: "#3B221E"
   night-indigo: "#9AB6E0"
   night-indigo-wash: "#1F2B3D"
+  night-card-signal: "#203331"
+  night-card-ochre: "#2D271B"
+  night-card-oxide: "#33201D"
+  night-card-indigo: "#1D2A3B"
 typography:
   wordmark:
     fontFamily: '"Newsreader", Georgia, serif'
@@ -47,54 +55,72 @@ typography:
     fontWeight: 400
     lineHeight: 1.45
     letterSpacing: "0em"
-  stat-value:
-    fontFamily: '"Newsreader", Georgia, serif'
-    fontSize: "1.5rem"
-    fontWeight: 500
-    lineHeight: 1.1
-    letterSpacing: "-0.02em"
-  stat-label:
-    fontFamily: '"Public Sans", system-ui, sans-serif'
-    fontSize: "0.75rem"
-    fontWeight: 600
-    lineHeight: 1.25
-    letterSpacing: "0.06em"
-  pillar-title:
-    fontFamily: '"Newsreader", Georgia, serif'
-    fontSize: "1.0625rem"
-    fontWeight: 600
-    lineHeight: 1.18
-    letterSpacing: "-0.012em"
-  pillar-value:
-    fontFamily: '"Newsreader", Georgia, serif'
-    fontSize: "1.375rem"
-    fontWeight: 500
-    lineHeight: 1.05
-    letterSpacing: "-0.02em"
-  pillar-value-small:
-    fontFamily: '"Newsreader", Georgia, serif'
-    fontSize: "1.125rem"
-    fontWeight: 500
-    lineHeight: 1.15
-    letterSpacing: "-0.01em"
-  pillar-focus:
-    fontFamily: '"Public Sans", system-ui, sans-serif'
-    fontSize: "0.875rem"
-    fontWeight: 400
-    lineHeight: 1.38
-    letterSpacing: "0em"
   horizon-label:
     fontFamily: '"Public Sans", system-ui, sans-serif'
     fontSize: "0.75rem"
     fontWeight: 600
-    lineHeight: 1.2
+    lineHeight: 1.25
     letterSpacing: "0.08em"
-  index:
+  label:
     fontFamily: '"Public Sans", system-ui, sans-serif'
     fontSize: "0.75rem"
     fontWeight: 600
-    lineHeight: 1.2
-    letterSpacing: "0.04em"
+    lineHeight: 1.25
+    letterSpacing: "0.055em"
+  card-title:
+    fontFamily: '"Newsreader", Georgia, serif'
+    fontSize: "1.25rem"
+    fontWeight: 600
+    lineHeight: 1.15
+    letterSpacing: "-0.012em"
+  card-value:
+    fontFamily: '"Newsreader", Georgia, serif'
+    fontSize: "2.5rem"
+    fontWeight: 500
+    lineHeight: 1.06
+    letterSpacing: "-0.02em"
+  card-note:
+    fontFamily: '"Public Sans", system-ui, sans-serif'
+    fontSize: "0.9375rem"
+    fontWeight: 400
+    lineHeight: 1.4
+    letterSpacing: "0em"
+  panel-title:
+    fontFamily: '"Newsreader", Georgia, serif'
+    fontSize: "1.5rem"
+    fontWeight: 600
+    lineHeight: 1.06
+    letterSpacing: "-0.015em"
+  marker-name:
+    fontFamily: '"Newsreader", Georgia, serif'
+    fontSize: "1.375rem"
+    fontWeight: 600
+    lineHeight: 1.06
+    letterSpacing: "-0.012em"
+  marker-target:
+    fontFamily: '"Newsreader", Georgia, serif'
+    fontSize: "1.75rem"
+    fontWeight: 500
+    lineHeight: 1.07
+    letterSpacing: "-0.02em"
+  marker-target-dual:
+    fontFamily: '"Newsreader", Georgia, serif'
+    fontSize: "1rem"
+    fontWeight: 500
+    lineHeight: 1.15
+    letterSpacing: "-0.01em"
+  marker-unit:
+    fontFamily: '"Public Sans", system-ui, sans-serif'
+    fontSize: "0.75rem"
+    fontWeight: 600
+    lineHeight: 1
+    letterSpacing: "0.01em"
+  marker-desc:
+    fontFamily: '"Public Sans", system-ui, sans-serif'
+    fontSize: "0.9375rem"
+    fontWeight: 400
+    lineHeight: 1.35
+    letterSpacing: "0em"
   meta:
     fontFamily: '"Public Sans", system-ui, sans-serif'
     fontSize: "0.75rem"
@@ -120,38 +146,156 @@ typography:
       fontWeight: 400
       lineHeight: 1.45
       letterSpacing: "0em"
-    stat-value:
+    horizon-label:
+      fontFamily: '"Public Sans", system-ui, sans-serif'
+      fontSize: "0.8125rem"
+      fontWeight: 600
+      lineHeight: 1.25
+      letterSpacing: "0.08em"
+    card-title:
+      fontFamily: '"Newsreader", Georgia, serif'
+      fontSize: "1.125rem"
+      fontWeight: 600
+      lineHeight: 1.16
+      letterSpacing: "-0.012em"
+    card-value:
       fontFamily: '"Newsreader", Georgia, serif'
       fontSize: "2.25rem"
       fontWeight: 500
-      lineHeight: 0.95
-      letterSpacing: "-0.022em"
-    pillar-title:
-      fontFamily: '"Newsreader", Georgia, serif'
-      fontSize: "1.1875rem"
-      fontWeight: 600
-      lineHeight: 1.15
-      letterSpacing: "-0.014em"
-    pillar-value:
-      fontFamily: '"Newsreader", Georgia, serif'
-      fontSize: "1.625rem"
-      fontWeight: 500
-      lineHeight: 1.05
+      lineHeight: 1.06
       letterSpacing: "-0.02em"
-    pillar-value-small:
-      fontFamily: '"Newsreader", Georgia, serif'
-      fontSize: "1.25rem"
-      fontWeight: 500
-      lineHeight: 1.15
-      letterSpacing: "-0.012em"
-    pillar-focus:
+    card-note:
       fontFamily: '"Public Sans", system-ui, sans-serif'
-      fontSize: "0.9375rem"
+      fontSize: "0.875rem"
       fontWeight: 400
       lineHeight: 1.38
       letterSpacing: "0em"
+    panel-title:
+      fontFamily: '"Newsreader", Georgia, serif'
+      fontSize: "1.25rem"
+      fontWeight: 600
+      lineHeight: 1.06
+      letterSpacing: "-0.015em"
+    marker-name:
+      fontFamily: '"Newsreader", Georgia, serif'
+      fontSize: "1.125rem"
+      fontWeight: 600
+      lineHeight: 1.06
+      letterSpacing: "-0.012em"
+    marker-target:
+      fontFamily: '"Newsreader", Georgia, serif'
+      fontSize: "1.375rem"
+      fontWeight: 500
+      lineHeight: 1.07
+      letterSpacing: "-0.02em"
+    marker-target-dual:
+      fontFamily: '"Newsreader", Georgia, serif'
+      fontSize: "0.9375rem"
+      fontWeight: 500
+      lineHeight: 1.15
+      letterSpacing: "-0.01em"
+    marker-desc:
+      fontFamily: '"Public Sans", system-ui, sans-serif'
+      fontSize: "0.875rem"
+      fontWeight: 400
+      lineHeight: 1.35
+      letterSpacing: "0em"
+  bento:
+    wordmark:
+      fontFamily: '"Newsreader", Georgia, serif'
+      fontSize: "1.5rem"
+      fontWeight: 600
+      lineHeight: 1.05
+      letterSpacing: "-0.015em"
+    display:
+      fontFamily: '"Newsreader", Georgia, serif'
+      fontSize: "4.125rem"
+      fontWeight: 500
+      lineHeight: 1.06
+      letterSpacing: "-0.026em"
+    lede:
+      fontFamily: '"Public Sans", system-ui, sans-serif'
+      fontSize: "1.09375rem"
+      fontWeight: 400
+      lineHeight: 1.45
+      letterSpacing: "0em"
+    horizon-label:
+      fontFamily: '"Public Sans", system-ui, sans-serif'
+      fontSize: "0.8125rem"
+      fontWeight: 600
+      lineHeight: 1.2
+      letterSpacing: "0.085em"
+    label:
+      fontFamily: '"Public Sans", system-ui, sans-serif'
+      fontSize: "0.8125rem"
+      fontWeight: 600
+      lineHeight: 1.25
+      letterSpacing: "0.055em"
+    card-title:
+      fontFamily: '"Newsreader", Georgia, serif'
+      fontSize: "1.375rem"
+      fontWeight: 600
+      lineHeight: 1.16
+      letterSpacing: "-0.012em"
+    card-value:
+      fontFamily: '"Newsreader", Georgia, serif'
+      fontSize: "3.5rem"
+      fontWeight: 500
+      lineHeight: 1.06
+      letterSpacing: "-0.02em"
+    card-note:
+      fontFamily: '"Public Sans", system-ui, sans-serif'
+      fontSize: "0.90625rem"
+      fontWeight: 400
+      lineHeight: 1.4
+      letterSpacing: "0em"
+    panel-title:
+      fontFamily: '"Newsreader", Georgia, serif'
+      fontSize: "1.875rem"
+      fontWeight: 600
+      lineHeight: 1.06
+      letterSpacing: "-0.015em"
+    marker-name:
+      fontFamily: '"Newsreader", Georgia, serif'
+      fontSize: "1.875rem"
+      fontWeight: 600
+      lineHeight: 1.06
+      letterSpacing: "-0.012em"
+    marker-target:
+      fontFamily: '"Newsreader", Georgia, serif'
+      fontSize: "2.9375rem"
+      fontWeight: 500
+      lineHeight: 1.07
+      letterSpacing: "-0.022em"
+    marker-target-dual:
+      fontFamily: '"Newsreader", Georgia, serif'
+      fontSize: "1.5rem"
+      fontWeight: 500
+      lineHeight: 1.13
+      letterSpacing: "-0.01em"
+    marker-unit:
+      fontFamily: '"Public Sans", system-ui, sans-serif'
+      fontSize: "0.8125rem"
+      fontWeight: 600
+      lineHeight: 1
+      letterSpacing: "0.01em"
+    marker-desc:
+      fontFamily: '"Public Sans", system-ui, sans-serif'
+      fontSize: "0.9375rem"
+      fontWeight: 400
+      lineHeight: 1.3
+      letterSpacing: "0em"
+    meta:
+      fontFamily: '"Public Sans", system-ui, sans-serif'
+      fontSize: "0.8125rem"
+      fontWeight: 400
+      lineHeight: 1.4
+      letterSpacing: "0.01em"
 rounded:
   xs: "2px"
+  sm: "6px"
+  md: "11px"
+  lg: "14px"
   round: "999px"
 spacing:
   "1": "4px"
@@ -165,9 +309,10 @@ components:
   theme-toggle:
     backgroundColor: "transparent"
     textColor: "{colors.ink}"
+    typography: "{typography.meta}"
     rounded: "{rounded.xs}"
-    width: "44px"
-    height: "44px"
+    minWidth: "44px"
+    minHeight: "44px"
   theme-toggle-hover:
     backgroundColor: "{colors.paper-deep}"
   theme-toggle-active:
@@ -176,151 +321,211 @@ components:
     textColor: "{colors.ink}"
     typography: "{typography.wordmark}"
     height: "44px"
-  stat-ribbon:
+  group-heading:
+    textColor: "{colors.signal}"
+    typography: "{typography.horizon-label}"
+  scorecard-signal:
+    backgroundColor: "{colors.card-signal}"
     textColor: "{colors.ink}"
-    typography: "{typography.stat-value}"
-    borderColor: "{colors.hairline}"
-  pillar-row:
+    typography: "{typography.card-title}"
+    rounded: "{rounded.md}"
+  scorecard-ochre:
+    backgroundColor: "{colors.card-ochre}"
     textColor: "{colors.ink}"
-    typography: "{typography.pillar-title}"
-    minHeight: "48px"
-  marker-panel:
+    typography: "{typography.card-title}"
+    rounded: "{rounded.md}"
+  scorecard-oxide:
+    backgroundColor: "{colors.card-oxide}"
     textColor: "{colors.ink}"
-    typography: "{typography.stat-label}"
-    borderColor: "{colors.hairline}"
-  reading-key:
+    typography: "{typography.card-title}"
+    rounded: "{rounded.md}"
+  biomarker-panel:
+    backgroundColor: "{colors.card-indigo}"
+    textColor: "{colors.ink}"
+    typography: "{typography.panel-title}"
+    rounded: "{rounded.lg}"
+  marker-card:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    typography: "{typography.marker-name}"
+    rounded: "{rounded.md}"
+  marker-unit:
+    backgroundColor: "{colors.indigo-wash}"
+    textColor: "{colors.indigo}"
+    typography: "{typography.marker-unit}"
+    rounded: "{rounded.sm}"
+  site-footer:
     textColor: "{colors.ink-muted}"
-    typography: "{typography.pillar-focus}"
+    typography: "{typography.meta}"
 ---
 
 ## Overview
 
-**Creative North Star: "The Signal Report"**
+**Creative North Star: "The Scorecard Bento"**
 
-Macro Longevity is a personal, evidence-based reference manual for an adult in Singapore. The landing page is a compact signal report: an editorial serif headline, a short evidence ribbon, and a two-column readout of the daily habits, inputs, and markers that shape healthspan. It should feel like the front page of a clinical annual report — calm, sourced, and legible at a glance — not a dashboard or a marketing site.
+Macro Longevity is a personal, evidence-based reference manual for an adult in Singapore. The landing page is a calm, sourced scorecard: an editorial serif headline above six tinted pillar cards arranged as two open trios, with a full-width indigo Health Biomarkers panel docked below them. It should feel like the front page of a clinical annual report — legible at a glance, never a dashboard or a marketing site.
 
-Phase 1 is the landing page and its minimal PWA foundation. Future phases add one pillar reference at a time using the Reference-first pattern: five-second lookup tables above the fold, with deeper explanation in native `<details>` expanders. The design system must make that expansion feel like turning pages in the same report, not adding widgets to a product.
+Phase 1 is the landing page and its minimal PWA foundation. Phase 2 adds the Sleep pillar as a full-width, full-viewport, scroll-staged evidence dossier — three always-visible, unnumbered chapters (Night arc, The room, Helpers) reached from the single live Sleep card, with one responsive Sleep navigation item that sits in a sticky left rail from `64rem` and a fixed app-style bottom bar below it. It adds a persistent full-width 48px sticky header carrying only the wordmark and theme toggle. Future phases add one pillar reference at a time using the Reference-first pattern: five-second lookup tables above the fold, with deeper explanation in native `<details>` expanders. The design system must make that expansion feel like turning pages in the same report, not adding widgets to a product.
 
 **Key Characteristics:**
-- Hairline rules plus flat tonal mini-visuals instead of cards, tiles or bento grids.
+- Open scorecard cards on flat tonal surfaces above a full-width indigo Health Biomarkers panel, with hairline borders and generous rhythm replacing chart chrome.
 - Warm paper light surfaces and dimmed slate dark surfaces, with no pure black or pure white.
-- Newsreader sets the headline, pillar titles and values; Public Sans carries body copy, labels and data annotations; labels never drop below 0.75rem and focus copy never below 0.875rem.
-- Data-poster hierarchy: sourced anchor figures, a short focus line, and one schematic visual per pillar with no redundant keyword column.
-- Static, dependency-free delivery: semantic HTML, shared CSS, one tiny classic script, local fonts, and a scoped service worker.
+- Newsreader sets the headline, card titles, values and biomarker targets; Public Sans carries body copy, labels, units and metadata; labels never drop below 0.75rem and focus copy never below 0.875rem.
+- Scorecard hierarchy: six pillar cards show either a large numeric anchor with a short focus line or a short checklist, and six biomarker cards pair a target with its unit chip and plain-language purpose.
+- Static, dependency-free delivery: semantic HTML, shared CSS, small classic scripts, local fonts, and a scoped service worker. The Sleep pillar adds one locally vendored, tree-shaken D3 v7.9 subset for its SVG visuals, with no CDN or build step.
+- Sleep pillar: a full-width editorial evidence dossier — three always-visible, unnumbered full-height chapters with a persistent full-width 48px header, one responsive Sleep navigation item (sticky left rail on desktop, fixed app-style bottom bar on mobile), a dark full-height Night arc paired with a D3 sleep-duration bar chart and caveat, an enlarged Room stage with numbered hotspots and a directional popup, clinical-first Rule out and CBT-I guidance, a sorted split-view supplement reference (inline on phones) with no trial bars, and one collapsed Sources & notes disclosure in the footer.
 
-**The Hairline + Tonal Rule.** Structure comes from typography, whitespace, 1px rules, and flat tonal bands inside mini-visuals; no cards, boxes, shadows, glass, or decorative gradients.
+**The Flat Scorecard Rule.** Structure comes from open typographic cards on flat tonal surfaces, hairline borders and whitespace; no drop shadows, glass, gradients or decorative chrome.
 
-**The Semantic Tone Rule.** Evergreen marks daily rhythm and focus, ochre marks inputs and ranges, oxide marks upper bounds and avoidants, and indigo marks the scoreboard; every tone is paired with a text label or shape so colour is never the only signal.
+**The Semantic Tone Rule.** Evergreen marks daily rhythm and focus, ochre marks inputs and fibre, oxide marks avoidants, and indigo marks the biomarker scoreboard; each tone tints its card surface and is paired with a text label or shape so colour is never the only signal.
 
-**The Lookup Density Rule.** At 1280×720, all three horizon headers and all seven pillar rows fit without scrolling; density comes from rhythm, not from type below the 12px label floor or 14px focus floor.
+**The Lookup Density Rule.** At 1280×720, the three group headers and all seven pillars fit without scrolling at the compact wide tier; from 90rem wide and 66rem tall the bento tier fills the viewport with the footer ending at 1080px on a 1920×1080 display, and density never comes from type below the 12px label floor or 14px focus floor.
 
-**The No Dead Link Rule.** Pillar rows stay non-interactive until their pillar page exists; no placeholder routes or dead anchors. External links are limited to source citations and icon credit in the footer.
+**The Reference Target Rule.** Biomarker cards show a common reference target with its unit chip and a plain-language purpose; the collapsed Sources & notes disclosure states that individual goals vary, and targets are never presented as universal prescriptions.
+
+**The Quiet Disclosure Rule.** The disclaimer, Singapore units and numbered citations stay inside a collapsed native `<details>` disclosure labelled “Sources & notes”; the open page keeps only the scorecards and marker panel.
+
+**The No Dead Link Rule.** Pillar cards stay non-interactive until their pillar page exists; no placeholder routes or dead anchors. External links are limited to source citations in the footer.
 
 **The Token Parity Rule.** `DESIGN.md` frontmatter is normative. `styles/tokens.css` mirrors it and `.impeccable/design.json` extends it without duplicating primitives; `node scripts/check.mjs` gates drift.
 
+**The Sleep Evidence Rule.** Sleep guidance is sized to the trial it cites: every supplement and free lever names its study size, verdict and limit; safety flags and Singapore legal stops stay visible in the selected supplement evidence pane, and medical red flags point to a clinician rather than a supplement.
+
+**The Sleep Dossier Rule.** Sleep is one continuous full-width page staged as three always-visible, unnumbered chapters; its DOM keeps one `main`, one `h1`, three `h2`s and four `h3`s, with no hidden sections. A persistent full-width 48px sticky header carries only the wordmark link and theme toggle. One responsive Sleep navigation item sits in a sticky left rail from `64rem` and in a fixed app-style bottom bar below it, with a non-colour active indicator and bottom clearance for the night focal view, footer and Top shortcut. Station, room, helper, supplement and caveat changes use accessible buttons with `aria-pressed`, `aria-expanded` or native `<details>`; every reveal, chart draw, ambient loop and smooth scroll stops under `prefers-reduced-motion`. A fixed Top shortcut appears after one viewport at every width and moves focus to the page title.
+
 ## Colors
 
-The palette pairs warm uncoated paper with a dimmed blue-green slate. Three semantic accents extend the evergreen signal so each horizon reads as a distinct band of the report without turning the page into a rainbow.
+The palette pairs warm uncoated paper with a dimmed blue-green slate. Three semantic accents extend the evergreen signal, and each tone has a flat card tint so the scorecard reads as tonal paper rather than a dashboard. The biomarker panel uses the indigo tint, with marker cards returning to the page canvas.
 
 | Token | Light | Dark | Role |
 | --- | --- | --- | --- |
-| `paper` / `night` | `#F4F0E8` | `#141A1D` | Page canvas; never `#FFFFFF` or `#000000` |
+| `paper` / `night` | `#F4F0E8` | `#141A1D` | Page canvas and marker cards; never `#FFFFFF` or `#000000` |
 | `paper-deep` / `night-raised` | `#ECE7DD` | `#1B2327` | Quiet control hover surface |
 | `ink` / `night-ink` | `#1E2523` | `#EAE6DD` | Primary text |
 | `ink-muted` / `night-muted` | `#5A625E` | `#A6AEA9` | Secondary text and labels |
-| `hairline` / `night-hairline` | `#D7D0C4` | `#2C373C` | Rules, tracks and hairlines |
-| `signal` / `night-signal` | `#1D5C4F` | `#86C9B7` | Focus ring, daily rhythm, sleep and movement visuals |
-| `signal-wash` / `night-selection` | `#C9DDD4` | `#2A4441` | Selection wash and soft sleep band |
-| `ochre` / `night-ochre` | `#7D5216` | `#D7AD6E` | Inputs, fibre and safe-range bounds |
-| `ochre-wash` / `night-ochre-wash` | `#E8DCC4` | `#332919` | Soft safe-range band |
-| `oxide` / `night-oxide` | `#8B3529` | `#E29285` | Stop markers, upper limits and avoidants |
-| `oxide-wash` / `night-oxide-wash` | `#EBD4CE` | `#3B221E` | Reserved warm wash; never used for muted text |
-| `indigo` / `night-indigo` | `#2F4B73` | `#9AB6E0` | Scoreboard, marker bands and optimal reference |
-| `indigo-wash` / `night-indigo-wash` | `#D4DDE9` | `#1F2B3D` | Transition band on marker tracks |
+| `hairline` / `night-hairline` | `#D7D0C4` | `#2C373C` | Rules, borders and hairlines |
+| `signal` / `night-signal` | `#1D5C4F` | `#86C9B7` | Focus ring, Daily Rhythm header label and headline emphasis |
+| `signal-wash` / `night-selection` | `#C9DDD4` | `#2A4441` | Selection wash |
+| `ochre` / `night-ochre` | `#7D5216` | `#D7AD6E` | Inputs header label, fibre value and list accents |
+| `ochre-wash` / `night-ochre-wash` | `#E8DCC4` | `#332919` | Soft ochre wash for references |
+| `oxide` / `night-oxide` | `#8B3529` | `#E29285` | Avoidants and list accents |
+| `oxide-wash` / `night-oxide-wash` | `#EBD4CE` | `#3B221E` | Soft oxide wash for references |
+| `indigo` / `night-indigo` | `#2F4B73` | `#9AB6E0` | Biomarker targets, unit-chips and panel kicker |
+| `indigo-wash` / `night-indigo-wash` | `#D4DDE9` | `#1F2B3D` | Unit-chip fill, mixed with the canvas |
+| `card-signal` / `night-card-signal` | `#E2ECE6` | `#203331` | Daily Rhythm scorecard surface |
+| `card-ochre` / `night-card-ochre` | `#F0E7D5` | `#2D271B` | Inputs scorecard surface |
+| `card-oxide` / `night-card-oxide` | `#F0E0DC` | `#33201D` | Avoidants scorecard surface |
+| `card-indigo` / `night-card-indigo` | `#E3E9F1` | `#1D2A3B` | Health Biomarkers panel surface |
 
 Theme is controlled by `color-scheme` and CSS `light-dark()`: no duplicated token blocks. The page follows the OS by default; the header toggle stores an explicit `light` or `dark` override in `localStorage` (`ml-theme`). `meta[name="theme-color"]` is updated from the computed canvas color so browser chrome stays aligned with the tokens.
 
-Colour is never the only signal. Focus rings are accompanied by a visible outline offset, the theme control is an icon with a state-specific accessible label, and every tonal band in the report sits beside a text label or is described in the Reading key. Muted text is never set on a wash surface; text on soft washes uses ink or the matching tone.
+Colour is never the only signal. Focus rings are accompanied by a visible outline offset, the theme control pairs original inline moon/sun icons with its Dark/Light label and a state-specific accessible name, each group header is set in its group tone as an uppercase text label, and each biomarker target is paired with its unit chip and a plain-language purpose. Muted text is only set on paper or card-tint surfaces where it clears AA contrast; the unit chip uses indigo on an indigo-wash mix.
 
 ## Typography
 
-Newsreader (roman and italic variable) is the editorial voice: page headline, pillar titles, stat values and numeric row values. Public Sans (variable) carries the wordmark-adjacent body copy, lede, focus sentences, labels, units and footer metadata. Both families are OFL-licensed, self-hosted Latin subsets in `assets/fonts/` and preloaded; no third-party font origins are allowed.
+Newsreader (roman and italic variable) is the editorial voice: page headline, scorecard titles, large numeric anchors and biomarker targets. Public Sans (variable) carries the eyebrow, lede, group headers, card notes and lists, labels, unit chips, theme toggle, biomarker purposes and footer metadata. Both families are OFL-licensed, self-hosted Latin subsets in `assets/fonts/` and preloaded; no third-party font origins are allowed. The bundled subsets cover Latin text and punctuation but not comparison or arrow symbols or subscript digits; use covered glyphs and HTML entities for `<` and `>` instead.
 
-Scale steps at `48rem`. Hard floors: every label, unit and footer line is at least `0.75rem` (12px); focus copy is at least `0.875rem` (14px). There is no fluid `clamp()` inside token values so the frontmatter stays machine-checkable, and no type below 12px anywhere in `app.css`.
+Scale steps at `48rem` and again at `90rem` wide with `66rem` height (the bento tier). Hard floors: every label, unit and footer line is at least `0.75rem` (12px); lede and focus copy are at least `0.875rem` (14px). There is no fluid `clamp()` inside token values so the frontmatter stays machine-checkable, and no type below 12px anywhere in `app.css`.
 
-| Token | Family | Mobile | From `48rem` | Use |
-| --- | --- | --- | --- | --- |
-| `wordmark` | Newsreader 600 | 1.125rem / 1.15, -0.015em | 1.3125rem / 1.1 | Header identity |
-| `display` | Newsreader 500 | 2.25rem / 1.04, -0.024em | 3.375rem / 1, -0.028em | Page `h1` |
-| `lede` | Public Sans 400 | 0.875rem / 1.45 | 0.9375rem / 1.45 | Intro sentence |
-| `stat-value` | Newsreader 500 | 1.5rem / 1.1, -0.02em | 2.25rem / 0.95, -0.022em | Ribbon anchor numbers |
-| `stat-label` | Public Sans 600 | 0.75rem / 1.25, +0.06em | same | Ribbon labels, value labels, units, captions |
-| `pillar-title` | Newsreader 600 | 1.0625rem / 1.18 | 1.1875rem / 1.15 | Row `h3` |
-| `pillar-value` | Newsreader 500 | 1.375rem / 1.05 | 1.625rem / 1.05 | Numeric row values |
-| `pillar-value-small` | Newsreader 500 | 1.125rem / 1.15 | 1.25rem / 1.15 | Conceptual values such as `RDA → UL` |
-| `pillar-focus` | Public Sans 400 | 0.875rem / 1.38 | 0.9375rem / 1.38 | Row focus sentence and Reading key copy |
-| `horizon-label` | Public Sans 600 | 0.75rem / 1.2, +0.08em | same | Eyebrow, horizon `h2`, group numbers, key title |
-| `index` | Public Sans 600 | 0.75rem / 1.2, +0.04em | same | Pillar index `01`–`07` |
-| `meta` | Public Sans 400 | 0.75rem / 1.35, +0.01em | same | Footer, notes and skip link |
+| Token | Family | Mobile | From `48rem` | Bento tier (`90rem × 66rem`) | Use |
+| --- | --- | --- | --- | --- | --- |
+| `wordmark` | Newsreader 600 | 1.125rem / 1.15, -0.015em | 1.3125rem / 1.1 | 1.5rem / 1.05 | Header identity |
+| `display` | Newsreader 500 | 2.25rem / 1.04, -0.024em | 3.375rem / 1, -0.028em | 4.125rem / 1.06, -0.026em | Page `h1` |
+| `lede` | Public Sans 400 | 0.875rem / 1.45 | 0.9375rem / 1.45 | 1.09375rem / 1.45 | Intro sentence |
+| `horizon-label` | Public Sans 600 | 0.75rem / 1.25, +0.08em | 0.8125rem / 1.25 | 0.8125rem / 1.2, +0.085em | Eyebrow, group `h2`, panel kicker |
+| `label` | Public Sans 600 | 0.75rem / 1.25, +0.055em | same | 0.8125rem / 1.25 | Scorecard labels |
+| `card-title` | Newsreader 600 | 1.25rem / 1.15 | 1.125rem / 1.16 | 1.375rem / 1.16 | Scorecard `h3` |
+| `card-value` | Newsreader 500 | 2.5rem / 1.06 | 2.25rem / 1.06 | 3.5rem / 1.06 | Numeric scorecard anchors |
+| `card-note` | Public Sans 400 | 0.9375rem / 1.4 | 0.875rem / 1.38 | 0.90625rem / 1.4 | Scorecard focus line and list items |
+| `panel-title` | Newsreader 600 | 1.5rem / 1.06 | 1.25rem / 1.06 | 1.875rem / 1.06 | Health Biomarkers `h2` |
+| `marker-name` | Newsreader 600 | 1.375rem / 1.06 | 1.125rem / 1.06 | 1.875rem / 1.06 | Marker card name |
+| `marker-target` | Newsreader 500 | 1.75rem / 1.07 | 1.375rem / 1.07 | 2.9375rem / 1.07 | Target value |
+| `marker-target-dual` | Newsreader 500 | 1rem / 1.15 | 0.9375rem / 1.15 | 1.5rem / 1.13 | Dual HDL target lines |
+| `marker-unit` | Public Sans 600 | 0.75rem / 1, +0.01em | same | 0.8125rem / 1 | Unit chip |
+| `marker-desc` | Public Sans 400 | 0.9375rem / 1.35 | 0.875rem / 1.35 | 0.9375rem / 1.3 | Marker plain-language purpose |
+| `meta` | Public Sans 400 | 0.75rem / 1.35, +0.01em | same | 0.8125rem / 1.4 | Footer disclosure, notes, skip link and theme toggle label |
 
-Newsreader italic is reserved for the emphasised word in the headline and the three short horizon glosses. Public Sans uppercase labels carry letter-spacing; prose never uses all-caps or synthesized italics. All numerals in the ribbon, rows and marker labels use lining tabular figures.
+Newsreader italic is reserved for the emphasised word in the headline. Public Sans uppercase labels carry letter-spacing; prose never uses all-caps or synthesized italics. All numerals in scorecard values, targets and labels use lining tabular figures where they align in columns.
 
 ## Layout
 
-The content column is `min(calc(100% - 2 × gutter), 75rem)` with a gutter that scales from 16px to 40px. The header, landing report and footer share that column and their hairlines align. The header is a single 48px row: wordmark left, a 44×44 icon-only theme button right, no navigation until destination pages exist.
+The content column is `min(calc(100% - 2 × gutter), 90rem)` with a gutter that scales from 16px to 40px. The header, landing page and footer share that column and their hairlines align. The header is a single 48px row on small screens: wordmark left, the shared pillar tabs beside the wordmark on the landing page (Sleep today, unmarked because only the Sleep page's own navigation item carries `aria-current="page"`), and a 44px-minimum theme button pairing an inline moon/sun icon with its “Dark”/“Light” label at the right edge (on Sleep below `24rem` the label collapses to a 44px icon button with its `aria-label` intact). Inert pillar cards wait for their pillar pages. On the Sleep page the shared header sits inside an opaque sticky bar that spans the full viewport width with safe-area gutter padding and keeps only the wordmark and theme toggle. One responsive Sleep navigation item sits in a fixed app-style bottom bar below `64rem` and in a sticky `11rem` left rail from `64rem` beside the chapters. All three Sleep chapters run edge-to-edge across the remaining content width with safe gutters rather than a centred reading column, capped only where an illustration needs viewport-height framing.
 
 The page has four layers:
 
-1. **Hero** — eyebrow, Newsreader `h1`, and short lede on the left; an evidence ribbon on the right with three anchors: `7–8 h` sleep reference, `5–7k` daily steps, and `6` core markers.
-2. **Daily Rhythm** (`01`) — Sleep, Movement, Hydration & Electrolytes.
-3. **Inputs & Guardrails** (`02`) — Gut & Core Foods, Supplementation, Critical Avoidants.
-4. **Scoreboard** (`03`) — Health Biomarkers panel, followed by the Reading key aside.
-
-Each pillar row has four parts: zero-padded index, title, focus sentence, and a right-aligned value block with a figure, a short label and a flat mini-visual. The keyword/tag column is gone. The Health Biomarkers pillar is a full-width schematic panel of six markers in Singapore units (`BP mmHg`, `HbA1c %`, `hs-CRP mg/L`, `ApoB g/L`, `LDL mmol/L`, `HDL mmol/L`) with flat optimal/transition bands and no numeric thresholds.
+1. **Hero** — eyebrow, Newsreader `h1` and the full lede sentence in a single left-aligned column with equal top and bottom padding; no top-right cards or evidence ribbon. The lede is uncapped so it sits on one line at desktop widths and wraps naturally on narrow screens.
+2. **Pillar scorecards** — six open cards in two trios. Daily Rhythm holds Sleep, Movement and Hydration & Electrolytes; Inputs & Guardrails holds Gut & Core Foods, Supplementation and Critical Avoidants. Each group header is a single uppercase label in its group tone, with no dot or subtitle. Value cards carry a Newsreader title, a large numeric anchor with a Public Sans label and a short focus line; list cards carry the title and a vertically centered bulleted list.
+3. **Health Biomarkers panel** — a full-width indigo-tinted panel with a “Scoreboard” kicker in indigo and the `h2` title. Six marker cards carry BP (`mmHg`), HbA1c (`%`), hs-CRP (`mg/L`), ApoB (`g/L`), LDL (`mmol/L`) and HDL (`mmol/L`), each with marker name, unit chip, target and a plain-language purpose.
+4. **Footer** — a single collapsed native `<details>` disclosure labelled “Sources & notes”. Opening it reveals the health disclaimer, Singapore units and eight numbered source citations in a single-column structured list.
 
 Layout breakpoints:
 
-- **Below `48rem`:** single column. Hero stacked; stat ribbon three equal columns; each row puts index, title and right-aligned value on top, with the focus sentence wrapping beneath title; mini-visuals stay inside the value column. The marker grid stays two columns. Nothing essential is hidden.
-- **`48rem` to `77.99rem`:** single column sections. Rows use a three-column grid (index | title+focus | value); the hero stays stacked with the ribbon full width.
-- **At `78rem` and above:** the report grid becomes two columns with CSS Grid placement — `01 Daily Rhythm` top-left, `02 Inputs & Guardrails` top-right, `03 Scoreboard` bottom-left, and the Reading key bottom-right. DOM order remains `01 → 02 → 03 → aside` for assistive tech and source order. At 1280×720 all three horizon headers and all seven pillar articles fit without scrolling.
-- **Scaling:** an eighth or ninth pillar adds a row to an existing horizon; columns do not change and copy never hardcodes the pillar count.
+- **Below `48rem`:** single column. Hero stacked; the six scorecards stack one per row; markers stack in one column at or below `24rem` (384px) and use two columns above `24rem`. Nothing essential is hidden and there is no horizontal overflow at 320px, 360px or 390px.
+- **`48rem` to `77.99rem`:** two trios stack vertically with three cards per trio; the marker grid becomes three columns; hero stays stacked and left-aligned.
+- **At `78rem` and above (compact wide tier):** Daily Rhythm and Inputs & Guardrails sit side by side as two groups of three cards, and the biomarker grid becomes one row of six. At 1280×720 the three group headers and all seven pillars fit within 720px without scrolling, with the footer following below. DOM order remains Daily Rhythm, Inputs & Guardrails, Health Biomarkers.
+- **At `90rem` wide and `66rem` tall (bento tier):** the shell becomes a viewport-filling flex column. The hero sits above a two-row report grid — 0.94fr for the scorecard rows and 1.06fr for the biomarker panel, each with a `min-content` floor so content never clips — and the footer sits at the bottom of the shell. At 1920×1080 the footer ends at 1080px with no vertical scroll. Below the height threshold the compact wide tier applies and fits the pillars and marker panel above the fold.
+- **Scaling:** an eighth or ninth pillar adds a card to its group; columns do not change and copy never hardcodes the pillar count.
 
-All standalone controls (wordmark, skip link, theme toggle) are at least 44×44px. Inline source and credit links in footer prose are the only target-size exception. The skip link jumps to `#pillars`; DOM order is header, main, footer. No horizontal scroll decks, sticky bars or overlays exist in Phase 1.
+All standalone controls (wordmark, pillar tab, skip link, theme toggle, disclosure summary, the Sleep navigation item and the Sleep Top shortcut) are at least 44×44px. Inline source citation links inside the opened footer panel are the only target-size exception. The skip link jumps to `#pillars` on the landing page and `#sleep-main` on the Sleep page; DOM order on Sleep is header, navigation, main, footer. No horizontal scroll decks exist. The landing page carries no sticky rail or sticky header; the Sleep page adds a persistent full-width 48px sticky header and one responsive Sleep navigation item (sticky left rail from `64rem`, fixed bottom bar below), with bottom clearance for the night focal view, the footer and the Top shortcut. The Room section uses one anchored popup card that closes on the active hotspot, outside click, Escape or its close control, and a fixed bottom-right Top button appears after one viewport of scrolling at every width (compact arrow below `64rem`, with its label above). Only the live Sleep card is focusable today via its stretched card link; other pillar cards stay non-focusable until their pillar pages exist.
 
 ## Elevation & Depth
 
-There is no elevation. Surfaces are flat; hierarchy comes from type scale, measure, whitespace, 1px rules and flat tonal bands. The only tonal shift is the quiet hover/active surface on the theme button. Shadows, glows, glassmorphism and translucent chrome are not part of the system.
+There is no elevation. Surfaces are flat; hierarchy comes from type scale, measure, whitespace, 1px borders and flat card tints. The only tonal shift is the quiet hover/active surface on the theme button. Shadows, glows, glassmorphism and translucent chrome are not part of the system.
 
 ## Shapes
 
-Corners are near-square: `2px` for the theme toggle and focus outline. Pills and rounded cards are absent. The only round forms are the tiny nutrient-node markers inside the Hydration mini-visual (`--radius-round`), and the mini-visual rails themselves never become cards. Flat rectangular segments define every chart-like mark.
+Corners are softly rounded: `2px` for the focus outline and theme button, `6px` for unit chips, `11px` for scorecards and marker cards, and `14px` for the Health Biomarkers panel. The only fully round form is the small list bullets (`--radius-round`). Value figures and labels remain square-edged and typographic.
 
 ## Components
 
-- **Site header:** 48px quiet bar with a 44px wordmark link and a 44×44 icon-only theme button. The button is `hidden` in HTML and revealed by script so it never appears as a dead control without JavaScript.
-- **Theme toggle:** inline SVG moon in light theme and sun in dark theme from thesvg UI outline icons (GLINR Studios, CC BY 4.0), `currentColor` stroke; hover raises the paper/slate surface, active uses the hairline tone, focus uses the signal outline. `aria-label` states the action (“Switch to dark theme” / “Switch to light theme”).
-- **Stat ribbon:** a semantic `<dl>` with three bordered cells. Values are Newsreader, labels are Public Sans uppercase with numbered source markers (`¹ ²`) matching the footer source list. The first value uses signal; the third uses indigo to tie to the Scoreboard.
-- **Horizon header:** grid/flex row with tone-coloured index, uppercase `h2`, hairline rule and an italic Newsreader gloss. It groups pillars semantically and carries no background or border box.
-- **Pillar row:** `article` with zero-padded index, Newsreader title, secondary-ink focus sentence, and a right value block (Newsreader figure, Public Sans label, flat mini-visual). Values use the semantic tone only where it carries meaning (`RDA → UL` in ochre, avoidant count in oxide). Rows are not focusable in Phase 1.
-- **Mini-visuals:** sleep band, step ticks, Na/K/Mg node rail, four staple bars, safe-range rail, five oxide crosses, each with `role="img"` and an accessible label. They are schematic and flat; no gradients or data-less decoration.
-- **Health Biomarkers panel:** one border-top/bottom hairline panel with a six-item grid. Each marker has its name and unit on one line and a three-segment flat track (solid indigo, indigo-wash, hairline) below. The caption reads “schematic bands · not to scale”; no universal numeric thresholds are printed.
-- **Reading key:** an `<aside>` with a styled `<p>` title (not a heading, so the document keeps exactly three `h2`s and seven `h3`s), three swatch explanations (Target, Range, Stop) covering the indigo optimal marker bands, the ochre/oxide safe-range rail, the evergreen-capped sleep reference and the muted gray higher-risk marker segment, plus the ACE vs AHA/ACC risk-stratification and not-to-scale note.
-- **Footer:** disclaimer, Singapore units (`mmHg · mmol/L · g/L · % · mg/L`), numbered source citations, and the thesvg/GLINR Studios CC BY 4.0 icon credit. Source and credit links are the only external URLs anywhere in the page.
+- **Site header:** 48px quiet bar with a 44px wordmark link, the shared pillar tabs grouped beside the wordmark on the landing page (Sleep today, without `aria-current="page"`; only the Sleep page's own navigation item carries `aria-current="page"`), and a 44px-minimum theme button pairing an inline moon/sun icon with its “Dark” / “Light” label at the right edge (collapsing to a 44px icon button with its label hidden and `aria-label` intact below `24rem` on Sleep). The button is `hidden` in HTML and revealed by script so it never appears as a dead control without JavaScript. On the Sleep page the same header drops the pillar tabs and keeps only the wordmark and theme toggle; its single Sleep navigation item moves into the responsive rail or bottom bar.
+- **Theme toggle:** a quiet button pairing an inline SVG icon (moon in light theme, sun in dark) with the visible “Dark” / “Light” label (label hidden below `24rem` on Sleep, where the 44×44px icon button keeps its `aria-label`); it uses Public Sans meta tokens and keeps at least a 44×44px target. The two 14px icons use original circle/line/mask primitives in `currentColor`, are `aria-hidden`, and swap via CSS when `data-theme="dark"` or the OS is dark without an explicit light override. Hover raises the paper/slate surface with a hairline border, active uses the hairline tone, focus uses the signal outline, and `aria-label` states the action (“Switch to dark theme” / “Switch to light theme”). The primary shell script updates both the `.theme-label` text and `aria-label` on load, click, system theme change and storage sync. No third-party icons or attribution are used.
+- **Group header:** a single uppercase Public Sans label set in the group tone — evergreen for the Daily Rhythm `h2`, ochre for the Inputs & Guardrails `h2` and indigo for the Scoreboard panel kicker above the Health Biomarkers `h2`. No dot, gloss or background box; whitespace and the label separate the group. It groups cards semantically at every width.
+- **Scorecard:** an `article` with a tinted surface and 1px tone-mixed border. Daily Rhythm uses the signal tint; Inputs & Guardrails uses ochre and oxide tints. Value cards show a large Newsreader anchor, a Public Sans label and a focus line; list cards show the title above a vertically centered bulleted list with matching ochre or oxide dots. The Sleep card is the only live pillar card today: its title link carries an underline and stretches an invisible hit area over the card, with a visible focus ring; the other five cards stay non-focusable until their pillar pages exist.
+- **Health Biomarkers panel:** one indigo-tinted, 14px-radius panel containing a header and a six-card marker grid. Its “Scoreboard” kicker is set in indigo. Each marker card has the marker name and unit chip on top, the target beneath, and the plain-language purpose at the bottom. Marker cards use the page canvas with an indigo-mixed hairline border.
+- **Marker card:** an `<li>` with a `minmax(0, 1fr)` grid cell; `white-space: nowrap` protects short marker names and targets from breaking while the cell stays within its column. No charts, tracks or schematic bands are drawn.
+- **Footer:** a native `<details class="footer-disclosure">` collapsed by default to a single quiet row. Its 44px `<summary>` reads “Sources & notes” and carries a chevron that rotates when open. On the landing page the revealed panel holds the disclaimer (“General information — not medical advice. Targets are common reference goals; individual goals vary.”), Singapore units (`mmHg · mmol/L · g/L · % · mg/L`), and eight numbered source citations for sleep, movement, fluids, fibre, BP, HbA1c, hs-CRP and lipids in a single-column ordered list at every width. The Sleep page reuses the disclosure for 17 numbered citations and the US-only/voluntary-reporting caveat. On Sleep below `64rem` the footer adds bottom padding so the fixed bottom bar and lifted Top shortcut clear the disclosure and its expanded notes. Source citation links are the only external URLs anywhere in either page.
 
 The `.impeccable/design.json` sidecar carries component previews with `ds-` classes and theme-aware CSS variables; it extends this document rather than replacing it.
 
+## Phase 2 — Sleep pillar
+
+**Page shell.** `sleep/index.html` reuses the shared header, wordmark link home, 48px bar and moon/sun theme toggle, wrapped in an opaque, full-width sticky `.sleep-header-wrap` so the header remains visible at every scroll position. On Sleep the shared `.site-header` stretches edge-to-edge with safe-area gutter padding and keeps only the wordmark link and the theme toggle; the Sleep pillar tab, chapter links, contents menu and header utilities are gone. On narrow viewports the wordmark shrinks to `1rem` at `27rem` and below and to `0.9rem` at `21.5rem` and below; at `24rem` and below the theme toggle hides its label to a 44px icon button while keeping its `aria-label`; header focus rings use an inset offset so all four sides stay visible inside the bar. One `<nav class="sleep-nav" aria-label="Pillars">` inside `.sleep-shell` holds the single active `Sleep` link (`aria-current="page"`) with an inline moon icon and label: below `64rem` it is a fixed app-style bottom bar (56px plus safe-area inset, top accent indicator), and from `64rem` it becomes a sticky `11rem` left rail beside the page content with a filled `--color-accent-soft` active item, left accent bar and border. The page has one `<main id="sleep-main">`, one visually hidden focusable `<h1 id="sleep-title" tabindex="-1">Sleep</h1>` and three sequential, always-visible, unnumbered chapters (`Night arc`, `The room`, `Helpers`) with no hidden sections, chapter kickers, centred reading column or second navigation. Chapters fill the content column edge-to-edge with safe gutters and normal scrolling, no scroll-jacking and no scroll-snap; each is at least one viewport tall from `64rem` (Night's focal view is `calc(100svh - 3rem)`, with the duration beat following beneath) and the desktop focal stages stick below the header while the opaque duration sheet rises over the Night arc. Below `64rem` the Night focal view subtracts the bottom bar height, the footer gets extra bottom padding and the fixed bottom-right Top shortcut lifts above the bar. The Top shortcut at every width (44px minimum, inline `currentColor` arrow, safe-area inset; compact arrow below `64rem`, label and arrow above) stays hidden until `scrollY` passes one viewport, returns smoothly to the top (instantly under reduced motion) and moves focus to `#sleep-title` with `preventScroll`.
+
+**Night arc.** A full-height dark `night` act opens the dossier, with its focal block centred below the header (minus the mobile bottom bar below `64rem`) and generous editorial type. An illustrative SVG sky — stars, moon halo, horizon, silhouettes and a D3 arc with three nodes — sits above three station buttons (Evening `21:00`, Night `23:00–07:00`, Morning `07:00`); selecting a station or arc node moves an orb, morphs the active arc band along the curve with colour change, fades the sun and dusk glow and cross-fades the live caption with the practical example windows (21:00 dim lights and screens 2 h before sleep, 21:30 start wind-down 90 min before sleep, 23:00–07:00 sleep block for 7–8 h, 07:00 wake with bright light within 30 min). The `7–8 h` nightly reference anchor is guidance, not a proven target, and a hairline separates the focal block from the duration beat below. From `64rem` the focal block sticks below the header while the full-width opaque duration sheet rises over it. The duration beat reflows from one column to two at `56rem`: heading, label and native collapsed “Caveat” `<details>` on the left; a D3 horizontal bar chart on the right (Under 7 h `+14%` in night-ochre, 7–8 h `0% baseline` as a signal marker on the horizon zero line, 9+ h `+34%` in night-oxide; scale ticks 0%, +20%, +40%; 79 observational cohorts). The chart keeps the exact semantic `<dl class="duration-compare">` in the DOM as its text equivalent and no-JS fallback; when the chart is built the original list becomes visually hidden and the chart is `aria-hidden`, so screen readers hear the figures once. Bars draw in on entry; the caveat explains that the +34% association is not proof that extra sleep causes harm, that long sleep can reflect underlying illness and when to ask a clinician.
+
+**The room.** A full-height paper act fills the content column and presents a large room SVG stage capped at `min(100%, 86rem, 62svh × 2)` inside a focal area that settles into view and sticks below the header on desktop. It carries four CSS-positioned numbered 44px hotspots (Temperature, Humidity, Fresh air, Dark & quiet) with no separate chip row: the lede reads `Tap a number in the room — four settings do most of the work.` Subtle ambient motion keeps the illustration alive — fan spin, air drift, window-star twinkle, lamp pulse and hotspot pulse. Selecting a hotspot opens a compact tinted card anchored next to it — left, right, above or below by position — with directional motion from that side, staggered copy reveals, plain-language lever, evidence caveat and a 44px close control; there is no whole-scene flip and no secondary detail panel. Selecting the active hotspot again, clicking outside the popup, pressing Escape, or using the close control dismisses it; Escape, the close control and the active-hotspot toggle return focus to the hotspot, while an outside click leaves focus where the user clicked. On phones the scene stays at the illustration height until a popup opens, when it expands to hold the anchored card. Comfort defaults (`24–26 °C`, RH under 60%, CO<sub>2</sub> under 800 ppm, dark and under 35 dB) are clearly labelled as comfort or indirect evidence, not a proven optimum.
+
+**Helpers.** A full-height paper act opens clinical-first: the header lede (`Rule out clinical causes first; for chronic insomnia, CBT-I is first-line. Then start with the free levers, and supplements and melatonin sized by the evidence.`) is followed by an always-visible “Rule out first” callout on a dark slate surface for sleep apnoea signs, restless legs/iron and low mood, anxiety or chronic insomnia (two columns from `48rem`, oxide kicker and bullets on the dark surface), then the chronic-insomnia CBT-I accent card (`ACP 2016: cognitive behavioural therapy for insomnia is initial treatment — by self-help, web, phone or clinician.`) with a decorative D3 self-help-to-clinician curve: a solid path drawn on reveal over an ambient dashed path; under reduced motion the solid path is shown complete and the dashed path sits static beneath it. Then “Levers & supplements”, then the closing dark takeaway strip `Cool room · fixed wake · CBT-I if chronic.` The “Levers & supplements” block has five chips (Caffeine, Alcohol, Exercise, Warm shower, Supplements) that reveal dose, timing and caveat with a soft rise-in; selecting Supplements swaps in the supplement reference. Twelve compact rows — the four evidence rows, the seven also-asked items and Melatonin — are sorted strongest evidence first, weakest or skip next, with Melatonin last as the clock-tool special case: Magnesium glycinate, Chamomile, Kiwifruit, Tart cherry, L-theanine, Weighted blanket, Glycine, Valerian, Taurine, Ashwagandha, CBD and Melatonin. Each row shows only its name and one verdict pill, with a tone edge sweep on hover and a tinted active surface with an accent edge; there are no trial bars and no flip cards. From `48rem` wide the block is a split view: the 12-row list on the left and one tinted, sticky evidence pane on the right for the selected supplement (Magnesium glycinate by default, one selection at a time) showing its label, verdict title, evidence, caveat and safety or legal flags from the existing cited data. Below `48rem` the same single evidence pane expands inline directly beneath the active row with a height-and-fade reveal; tapping the active row or its close control collapses it and returns focus to that row. Ashwagandha carries a safety flag, and CBD carries a Singapore legal stop; Melatonin states that it is a clock tool, available OTC or prescribed (Circadin 2 mg prolonged-release), taken 1–2 h before bed and not first-line. The section lede signposts ruling out clinical causes first and CBT-I as first-line; the Rule out panel keeps distinct bullets without repeating the CBT-I claim.
+
+**Look and tokens.** The Sleep pillar adds no colour primitives. It reuses the 34 existing colours and semantic tokens; `styles/sleep.css` holds only custom properties, `color-mix()` and local component variables, with raw colours confined to `styles/tokens.css`. Prose on tone backgrounds uses `--color-text` or the night ink/muted tokens, never muted text on paper without contrast. Dark acts and cards use the night family in both themes; light content follows the theme tokens. SVG illustration gradients are defined in `sleep/index.html` and coloured strictly through CSS classes; `styles/sleep.css` contains no raw gradients, box shadows, backdrop filters or horizontal overflow hiding. Bento blocks remain flat: hierarchy comes from scale, hairlines, whitespace and flat tones, with a sharp accent indicator on the single Sleep navigation item. `js/vendor/d3-sleep.min.js` is a local tree-shaken D3 v7.9.0 subset with its ISC licence beside it; no remote script or font is loaded.
+
+**Footer and motion.** The Sleep footer reuses the collapsed “Sources & notes” native `<details>` disclosure and holds 17 numbered citation entries plus the caveats: not medical advice, Singapore units, US-only regulatory check (EU, UK, AU and CA unchecked), voluntary FAERS/CAERS reports, supplements not US FDA-approved for sleep, dose/formulation scope, interactions/pregnancy/children/kidney/liver not covered, and the 2026 Adndale Magnesium Glycinate Gummies recall. External `https://` links appear only as numbered source citations inside this footer. Below `64rem` the footer leaves bottom padding for the fixed bottom bar and the lifted Top shortcut so neither covers its summary or expanded notes. Progressive displays are gated behind `has-sleep-motion` only while motion is allowed, so content is never hidden without JavaScript; content is never hidden under reduced motion. Under `prefers-reduced-motion: reduce` all star twinkle, fan spin, air drift, lamp glow, hotspot pulse, CBT path dashes, room popup and disclosure reveals, transitions, transforms, smooth scrolling and JS-driven motion stop; when the preference changes at runtime the script finishes in-flight animations and snaps charts and reveals to their final state; every chart has a text equivalent.
+
 ## Do's and Don'ts
 
-- Do keep every concept in one pillar and cross-link later rather than repeating it.
+- Do keep every concept in one pillar card and cross-link later rather than repeating it.
 - Do preserve Singapore report units: mmHg, mmol/L, g/L, %, mg/L.
 - Do keep the 44px minimum touch target, visible focus ring, and reduced-motion fallback.
-- Do pair every chart tone with a label or shape, and label schematic bands as not to scale.
-- Do add a pillar by adding a row and a pillar page, not by redrawing the grid.
+- Do pair every tone with a label or shape.
+- Do keep the individual-goals disclaimer, Singapore units and citations inside the collapsed Sources & notes disclosure.
+- Do add a pillar by adding a card and a pillar page, not by redrawing the grid.
+- Do keep Sleep on one continuous full-width page staged as full-height chapters: keep the full-width sticky header with only the wordmark and theme toggle, one responsive Sleep navigation item (sticky left rail on desktop, fixed app-style bottom bar on mobile), merged night-arc stations, sleep-duration chart with caveat, numbered Room hotspots, helper chips and split-view supplement rows on shared tokens, with `aria-pressed`/`aria-expanded`/`aria-current`, 44px targets and a visible focus ring; keep one supplement selected on wide screens and collapsible inline on phones.
+- Do verify the selected supplement evidence pane fits without clipping and keep the 7–8 h baseline as the `0%` marker on the sleep-duration chart's zero line, not Goal.
+- Do keep progressive reveals, chart draws and press feedback subtle and cancellable by `prefers-reduced-motion`, with every transition, ambient loop and smooth scroll stopping when requested.
+- Do keep the single Sleep navigation item clear of the night focal view, footer and Top shortcut, with safe-area bottom inset on mobile.
+- Do size every Sleep supplement verdict to its cited trial and keep caveats, interactions and legal notes in the collapsed Sources & notes disclosure.
 - Do bump the service-worker `VERSION` whenever a precached asset changes.
-- Don't introduce cards, bento grids, fake KPI tiles, or decorative gradients.
+- Don't introduce KPI chrome, numbering columns, schematic biomarker bands or decorative gradients; numbers belong only to diagram markers, chart ticks and footer citations.
 - Don't use pure #000000 or #FFFFFF, glassmorphism, or drop shadows.
 - Don't load fonts, scripts, or styles from third-party origins.
 - Don't hardcode the pillar count in headings or metadata.
 - Don't treat culinary seed oils as equivalent to smoking or alcohol.
-- Don't present risk-stratified biomarker thresholds as universal targets, or treat long sleep as a goal.
-- Don't put external URLs anywhere except source citations and icon credit in the footer.
+- Don't present reference biomarker targets as universal goals. Don't treat long sleep as a goal, and don't imply extra sleep is proven harmful: frame the mortality link as an association.
+- Don't repeat reference-target labels on every marker card or show citations on the open page; keep them behind the Sources & notes disclosure.
+- Don't put external URLs anywhere except source citations in the footer.
+- Don't add a Sleep supplement or helper claim without its cited source, trial size or safety caveat.
+- Don't invent supplement evidence bars or filler receipts; fill horizontal space only with the selected supplement's existing cited copy.
+- Don't use scroll-jacking, scroll-snap or a sticky header on the landing page; the Sleep sticky full-width header, single responsive Sleep navigation item and chapter acts are scoped to that pillar.
+- Don't confine the Sleep page to a centred narrow column or add chapter links, a contents menu or extra navigation; its acts fill the content width with safe gutters and its only Sleep navigation is the single Sleep item in the left rail or bottom bar.
+- Don't use raw colours, third-party scripts or remote fonts in the Sleep pillar; its SVG illustrations and charts read from shared tokens.

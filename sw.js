@@ -1,12 +1,17 @@
-/* Macro Longevity Phase 1 shell. Bump VERSION when any precached asset changes. */
-const VERSION = "phase1-v2";
+/* Macro Longevity Phase 2 shell. Bump VERSION when any precached asset changes. */
+const VERSION = "phase2-v10";
 const CACHE = `ml-${VERSION}`;
 const SHELL = "./index.html";
+const SLEEP_SHELL = "./sleep/index.html";
 const PRECACHE = [
   "./index.html",
+  "./sleep/index.html",
   "./styles/tokens.css",
   "./styles/app.css",
+  "./styles/sleep.css",
   "./js/app.js",
+  "./js/sleep.js",
+  "./js/vendor/d3-sleep.min.js",
   "./manifest.json",
   "./assets/fonts/newsreader-latin.woff2",
   "./assets/fonts/newsreader-italic-latin.woff2",
@@ -17,6 +22,11 @@ const PRECACHE = [
   "./assets/icons/icon-512.png",
   "./assets/icons/icon-maskable-512.png"
 ];
+
+function shellFor(url) {
+  const path = url.pathname.replace(/\/index\.html$/, "").replace(/\/+$/, "");
+  return /(?:^|\/)sleep$/.test(path) ? SLEEP_SHELL : SHELL;
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -50,7 +60,15 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === "navigate") {
-    event.respondWith(fetch(request).catch(() => caches.match(SHELL)));
+    if (/(?:^|\/)sleep$/.test(url.pathname)) {
+      event.respondWith(Response.redirect(url.origin + url.pathname + "/" + url.search, 301));
+      return;
+    }
+    event.respondWith(
+      fetch(request).catch(() =>
+        caches.match(shellFor(url)).then((cached) => cached || caches.match(SHELL))
+      )
+    );
     return;
   }
 

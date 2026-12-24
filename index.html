@@ -21,10 +21,10 @@
 
     <header class="site-header">
       <a class="wordmark" href="./" aria-label="Macro Longevity — home">Macro Longevity</a>
-      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" hidden>
-        <svg class="theme-icon theme-icon-moon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><!-- thesvg UI icon: moon, GLINR Studios, CC BY 4.0 --><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="butt" stroke-linejoin="miter"><path d="M20.5 14.5L19.147 17.205L18.743 17.706L16.624 19.401L16.358 19.571L13.817 20.842L13.146 21L10.743 21L10.269 20.923L7.836 20.112L7.25 19.75L5.131 17.631L4.905 17.342L3.656 15.26L3.457 14.7L3.05 11.851L3.112 11.164L4 8.5L5.305 5.891L5.875 5.275L7.83 4.102L8.19 3.946L10.635 3.247L10.96 3.72L10.219 4.707L9.94 5.361L9.545 7.729L9.554 8.27L9.961 10.303L10.09 10.68L10.891 12.282L11.172 12.672L12.782 14.282L13.286 14.614L15.232 15.393L15.789 15.5L17.711 15.5L18.268 15.393L20.5 14.5Z"/><path d="M18 5L18 9"/><path d="M16 7L20 7"/></g></svg>
-        <svg class="theme-icon theme-icon-sun" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><!-- thesvg UI icon: sun, GLINR Studios, CC BY 4.0 --><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="butt" stroke-linejoin="miter"><path d="M16.5 12C16.5 14.485 14.485 16.5 12 16.5C9.515 16.5 7.5 14.485 7.5 12C7.5 9.515 9.515 7.5 12 7.5C14.485 7.5 16.5 9.515 16.5 12Z"/><path d="M19 12L22.5 12"/><path d="M12 19L12 22.5"/><path d="M5 12L1.5 12"/><path d="M12 5L12 1.5"/><path d="M16.95 16.95L18.36 18.36"/><path d="M7.05 16.95L5.64 18.36"/><path d="M7.05 7.05L5.64 5.64"/><path d="M16.95 7.05L18.36 5.64"/></g></svg>
-      </button>
+      <nav class="pillar-tabs" aria-label="Pillars">
+        <a class="pillar-tab" href="sleep/">Sleep</a>
+      </nav>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" hidden><svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><mask id="theme-moon-mask"><circle cx="12" cy="12" r="12" fill="white"></circle><circle cx="15" cy="9" r="6.5" fill="black"></circle></mask><circle cx="12" cy="12" r="7.5" fill="currentColor" mask="url(#theme-moon-mask)"></circle></svg><svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4" fill="currentColor"></circle><line x1="12" y1="2.25" x2="12" y2="4.75" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line><line x1="12" y1="19.25" x2="12" y2="21.75" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line><line x1="2.25" y1="12" x2="4.75" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line><line x1="19.25" y1="12" x2="21.75" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line><line x1="5.11" y1="5.11" x2="6.87" y2="6.87" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line><line x1="17.13" y1="17.13" x2="18.89" y2="18.89" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line><line x1="5.11" y1="18.89" x2="6.87" y2="17.13" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line><line x1="17.13" y1="6.87" x2="18.89" y2="5.11" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line></svg><span class="theme-label">Dark</span></button>
     </header>
 
     <main class="page" id="main">
@@ -34,181 +34,143 @@
           <h1 id="page-title">The <em>long-run</em> essentials.</h1>
           <p class="lede">A calm, evidence-based reference for the habits and markers that shape healthspan in Singapore — with the guideline anchors visible up front.</p>
         </div>
-        <div class="hero-evidence">
-          <dl class="stat-ribbon" aria-label="Evidence anchors">
-            <div class="stat">
-              <dt class="stat-label">Sleep / night¹</dt>
-              <dd class="stat-value">7–8 h</dd>
-            </div>
-            <div class="stat">
-              <dt class="stat-label">Steps / day²</dt>
-              <dd class="stat-value">5–7k</dd>
-            </div>
-            <div class="stat">
-              <dt class="stat-label">Core markers</dt>
-              <dd class="stat-value">6</dd>
-            </div>
-          </dl>
-          <p class="ribbon-note">Guideline anchors · sources in footer</p>
-        </div>
       </section>
 
       <div class="report-grid" id="pillars">
-        <section class="horizon horizon-daily" aria-labelledby="horizon-daily">
-          <div class="horizon-head">
-            <span class="horizon-num" aria-hidden="true">01</span>
-            <h2 id="horizon-daily">Daily Rhythm</h2>
-            <span class="horizon-rule" aria-hidden="true"></span>
-            <span class="horizon-desc">What repeats every day.</span>
-          </div>
-
-          <article class="pillar pillar-row pillar-row--sleep" aria-labelledby="pillar-sleep">
-            <span class="pillar-index" aria-hidden="true">01</span>
-            <h3 class="pillar-title" id="pillar-sleep">Sleep</h3>
-            <p class="pillar-focus">A consistent wake anchor and a cool, dark room tuned for Singapore humidity.</p>
-            <div class="pillar-value">
-              <span class="pillar-value-number">7–8 h</span>
-              <span class="pillar-value-label">nightly reference¹</span>
-              <span class="viz viz-sleep" role="img" aria-label="Schematic sleep reference band on a rail"><span class="viz-rail"><span class="viz-band"></span></span></span>
+        <div class="pillars">
+          <section class="horizon horizon-daily" aria-labelledby="horizon-daily">
+            <div class="horizon-head">
+              <h2 class="horizon-title" id="horizon-daily">Daily Rhythm</h2>
             </div>
-          </article>
-
-          <article class="pillar pillar-row pillar-row--movement" aria-labelledby="pillar-movement">
-            <span class="pillar-index" aria-hidden="true">02</span>
-            <h3 class="pillar-title" id="pillar-movement">Movement</h3>
-            <p class="pillar-focus">Daily walking plus home calisthenics and isometric holds — no gym required.</p>
-            <div class="pillar-value">
-              <span class="pillar-value-number">5–7k</span>
-              <span class="pillar-value-label">steps / day²</span>
-              <span class="viz viz-ticks" role="img" aria-label="Stepping cadence bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-            </div>
-          </article>
-
-          <article class="pillar pillar-row pillar-row--hydration" aria-labelledby="pillar-hydration">
-            <span class="pillar-index" aria-hidden="true">03</span>
-            <h3 class="pillar-title" id="pillar-hydration">Hydration &amp; Electrolytes</h3>
-            <p class="pillar-focus">Fluid baseline for tropical heat and sick-day rehydration.</p>
-            <div class="pillar-value">
-              <span class="pillar-value-number">H₂O</span>
-              <span class="pillar-value-label">fluid balance</span>
-              <span class="viz viz-nodes" role="img" aria-label="Sodium, potassium and magnesium balance"><span class="viz-node">Na</span><span class="viz-link"></span><span class="viz-node">K</span><span class="viz-link"></span><span class="viz-node">Mg</span></span>
-            </div>
-          </article>
-        </section>
-
-        <section class="horizon horizon-inputs" aria-labelledby="horizon-inputs">
-          <div class="horizon-head">
-            <span class="horizon-num" aria-hidden="true">02</span>
-            <h2 id="horizon-inputs">Inputs &amp; Guardrails</h2>
-            <span class="horizon-rule" aria-hidden="true"></span>
-            <span class="horizon-desc">What goes in — and what stays out.</span>
-          </div>
-
-          <article class="pillar pillar-row pillar-row--foods" aria-labelledby="pillar-foods">
-            <span class="pillar-index" aria-hidden="true">04</span>
-            <h3 class="pillar-title" id="pillar-foods">Gut &amp; Core Foods</h3>
-            <p class="pillar-focus">Psyllium, chia, oats and milk: repeatable staples for fibre, gut health and protein.</p>
-            <div class="pillar-value">
-              <span class="pillar-value-number">≥25 g</span>
-              <span class="pillar-value-label">fibre daily³</span>
-              <span class="viz viz-staples" role="img" aria-label="Four daily staples: psyllium, chia, oats and milk"><i></i><i></i><i></i><i></i></span>
-            </div>
-          </article>
-
-          <article class="pillar pillar-row pillar-row--supplementation" aria-labelledby="pillar-supplementation">
-            <span class="pillar-index" aria-hidden="true">05</span>
-            <h3 class="pillar-title" id="pillar-supplementation">Supplementation</h3>
-            <p class="pillar-focus">Core evidence-backed stack; know where the safe range starts and ends.</p>
-            <div class="pillar-value">
-              <span class="pillar-value-number">RDA → UL</span>
-              <span class="pillar-value-label">safe range</span>
-              <span class="viz viz-range" role="img" aria-label="Schematic safe range from RDA to UL"><span class="viz-rail"><span class="viz-safe"></span></span></span>
-            </div>
-          </article>
-
-          <article class="pillar pillar-row pillar-row--avoidants" aria-labelledby="pillar-avoidants">
-            <span class="pillar-index" aria-hidden="true">06</span>
-            <h3 class="pillar-title" id="pillar-avoidants">Critical Avoidants</h3>
-            <p class="pillar-focus">Harm-reduction stop list: smoking, alcohol, UPFs, reheated oils, trans fats.</p>
-            <div class="pillar-value">
-              <span class="pillar-value-number">5</span>
-              <span class="pillar-value-label">exposures to cut</span>
-              <span class="viz viz-avoid" role="img" aria-label="Five exposures to cut"><span aria-hidden="true">× × × × ×</span></span>
-            </div>
-          </article>
-        </section>
-
-        <section class="horizon horizon-scoreboard" aria-labelledby="horizon-scoreboard">
-          <div class="horizon-head">
-            <span class="horizon-num" aria-hidden="true">03</span>
-            <h2 id="horizon-scoreboard">Scoreboard</h2>
-            <span class="horizon-rule" aria-hidden="true"></span>
-            <span class="horizon-desc">What the numbers say.</span>
-          </div>
-
-          <article class="pillar pillar-markers" aria-labelledby="pillar-biomarkers">
-            <div class="marker-head">
-              <span class="pillar-index" aria-hidden="true">07</span>
-              <div class="marker-intro">
-                <h3 class="pillar-title" id="pillar-biomarkers">Health Biomarkers</h3>
-                <p class="pillar-focus">Core cardiometabolic markers in Singapore units.</p>
-              </div>
-            </div>
-            <div class="marker-panel">
-              <p class="marker-caption"><span>Marker</span><span>Schematic bands · not to scale</span></p>
-              <div class="marker-grid">
-                <div class="marker">
-                  <div class="marker-top"><span class="marker-name">BP</span><span class="marker-unit">mmHg</span></div>
-                  <span class="marker-track" aria-hidden="true"><i class="seg-optimal"></i><i class="seg-transition"></i><i class="seg-clinical"></i></span>
+            <div class="card-grid">
+              <article class="scorecard scorecard--daily scorecard--live" aria-labelledby="card-sleep">
+                <h3 class="card-title" id="card-sleep"><a class="card-link" href="sleep/">Sleep</a></h3>
+                <div class="card-metric">
+                  <span class="card-value">7–8 h</span>
+                  <span class="card-label">nightly reference</span>
                 </div>
-                <div class="marker">
-                  <div class="marker-top"><span class="marker-name">HbA1c</span><span class="marker-unit">%</span></div>
-                  <span class="marker-track" aria-hidden="true"><i class="seg-optimal"></i><i class="seg-transition"></i><i class="seg-clinical"></i></span>
-                </div>
-                <div class="marker">
-                  <div class="marker-top"><span class="marker-name">hs-CRP</span><span class="marker-unit">mg/L</span></div>
-                  <span class="marker-track" aria-hidden="true"><i class="seg-optimal"></i><i class="seg-transition"></i><i class="seg-clinical"></i></span>
-                </div>
-                <div class="marker">
-                  <div class="marker-top"><span class="marker-name">ApoB</span><span class="marker-unit">g/L</span></div>
-                  <span class="marker-track" aria-hidden="true"><i class="seg-optimal"></i><i class="seg-transition"></i><i class="seg-clinical"></i></span>
-                </div>
-                <div class="marker">
-                  <div class="marker-top"><span class="marker-name">LDL</span><span class="marker-unit">mmol/L</span></div>
-                  <span class="marker-track" aria-hidden="true"><i class="seg-optimal"></i><i class="seg-transition"></i><i class="seg-clinical"></i></span>
-                </div>
-                <div class="marker">
-                  <div class="marker-top"><span class="marker-name">HDL</span><span class="marker-unit">mmol/L</span></div>
-                  <span class="marker-track" aria-hidden="true"><i class="seg-optimal"></i><i class="seg-transition"></i><i class="seg-clinical"></i></span>
-                </div>
-              </div>
-            </div>
-          </article>
-        </section>
+                <p class="card-note">Consistent wake anchor · cool, dark room · humidity</p>
+              </article>
 
-        <aside class="reading-key" aria-labelledby="reading-key-title">
-          <p class="key-title" id="reading-key-title">Reading the visual key</p>
-          <ul class="key-list">
-            <li><span class="key-swatch key-swatch--target" aria-hidden="true"></span><span><strong>Target</strong> — solid indigo marks an optimal marker band; an evergreen-capped wash marks the sleep reference window.</span></li>
-            <li><span class="key-swatch key-swatch--range" aria-hidden="true"></span><span><strong>Range</strong> — ochre fill runs from a lower bound to an oxide upper limit.</span></li>
-            <li><span class="key-swatch key-swatch--stop" aria-hidden="true"></span><span><strong>Stop</strong> — oxide marks upper bounds and exposures to cut.</span></li>
+              <article class="scorecard scorecard--daily" aria-labelledby="card-movement">
+                <h3 class="card-title" id="card-movement">Movement</h3>
+                <div class="card-metric">
+                  <span class="card-value">5–7k</span>
+                  <span class="card-label">steps / day</span>
+                </div>
+                <p class="card-note">Daily walk · squats · push-ups · wall sits · planks</p>
+              </article>
+
+              <article class="scorecard scorecard--daily" aria-labelledby="card-hydration">
+                <h3 class="card-title" id="card-hydration">Hydration &amp; Electrolytes</h3>
+                <div class="card-metric">
+                  <span class="card-value">2–3 L</span>
+                  <span class="card-label">fluids / day</span>
+                </div>
+                <p class="card-note">Heavy-sweat days: a sprinkle of iodised salt</p>
+              </article>
+            </div>
+          </section>
+
+          <section class="horizon horizon-inputs" aria-labelledby="horizon-inputs">
+            <div class="horizon-head">
+              <h2 class="horizon-title" id="horizon-inputs">Inputs &amp; Guardrails</h2>
+            </div>
+            <div class="card-grid">
+              <article class="scorecard scorecard--ochre" aria-labelledby="card-foods">
+                <h3 class="card-title" id="card-foods">Gut &amp; Core Foods</h3>
+                <div class="card-metric">
+                  <span class="card-value card-value--ochre">25 g+</span>
+                  <span class="card-label">fibre daily</span>
+                </div>
+                <p class="card-note">Psyllium · chia · oats · milk for fibre and protein</p>
+              </article>
+
+              <article class="scorecard scorecard--ochre scorecard--list" aria-labelledby="card-supplementation">
+                <h3 class="card-title" id="card-supplementation">Supplementation</h3>
+                <ul class="card-list">
+                  <li>Omega-3</li>
+                  <li>Creatine</li>
+                  <li>Magnesium glycinate</li>
+                  <li>Vitamin D + K2</li>
+                </ul>
+              </article>
+
+              <article class="scorecard scorecard--oxide scorecard--list" aria-labelledby="card-avoidants">
+                <h3 class="card-title" id="card-avoidants">Critical Avoidants</h3>
+                <ul class="card-list">
+                  <li>Smoking</li>
+                  <li>Alcohol</li>
+                  <li>Ultra-processed foods</li>
+                  <li>Reheated oils</li>
+                  <li>Trans fats</li>
+                </ul>
+              </article>
+            </div>
+          </section>
+        </div>
+
+        <article class="horizon horizon-scoreboard bio" aria-labelledby="horizon-scoreboard">
+          <header class="bio-head">
+            <p class="bio-kicker">Scoreboard</p>
+            <h2 class="bio-title" id="horizon-scoreboard">Health Biomarkers</h2>
+          </header>
+          <ul class="marker-grid" aria-label="Biomarker targets">
+            <li class="marker-card">
+              <div class="marker-top"><span class="marker-name">BP</span><span class="marker-unit">mmHg</span></div>
+              <span class="marker-target">&lt;120/80</span>
+              <span class="marker-desc">Blood pressure</span>
+            </li>
+            <li class="marker-card">
+              <div class="marker-top"><span class="marker-name">HbA1c</span><span class="marker-unit">%</span></div>
+              <span class="marker-target">&lt;5.7</span>
+              <span class="marker-desc">Long-term glucose</span>
+            </li>
+            <li class="marker-card">
+              <div class="marker-top"><span class="marker-name">hs-CRP</span><span class="marker-unit">mg/L</span></div>
+              <span class="marker-target">&lt;1</span>
+              <span class="marker-desc">Inflammation</span>
+            </li>
+            <li class="marker-card">
+              <div class="marker-top"><span class="marker-name">ApoB</span><span class="marker-unit">g/L</span></div>
+              <span class="marker-target">&lt;0.8</span>
+              <span class="marker-desc">Atherogenic particles</span>
+            </li>
+            <li class="marker-card">
+              <div class="marker-top"><span class="marker-name">LDL</span><span class="marker-unit">mmol/L</span></div>
+              <span class="marker-target">&lt;2.6</span>
+              <span class="marker-desc">LDL cholesterol</span>
+            </li>
+            <li class="marker-card">
+              <div class="marker-top"><span class="marker-name">HDL</span><span class="marker-unit">mmol/L</span></div>
+              <span class="marker-target marker-target--dual"><span>&gt;1.0 men</span><span>&gt;1.3 women</span></span>
+              <span class="marker-desc">HDL cholesterol</span>
+            </li>
           </ul>
-          <p class="key-note">Biomarker tracks step from optimal to an indigo-wash transition and a muted gray higher-risk segment. Schematic only: bands are not to scale, thresholds are risk-stratified (ACE vs AHA/ACC differ), and direction differs by marker.</p>
-        </aside>
+        </article>
       </div>
     </main>
 
     <footer class="site-footer">
-      <div class="footer-bar">
-        <p>Reference only — not medical advice. Schematic bands are not to scale.</p>
-        <p>Singapore units: mmHg · mmol/L · g/L · % · mg/L</p>
-        <p class="credit">Theme icons: <a href="https://thesvg.org/ui/sun" target="_blank" rel="noopener noreferrer">sun</a> &amp; <a href="https://thesvg.org/ui/moon" target="_blank" rel="noopener noreferrer">moon</a> from <a href="https://thesvg.org/" target="_blank" rel="noopener noreferrer">thesvg</a> by GLINR Studios · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.</p>
-      </div>
-      <ol class="sources" aria-label="Sources">
-        <li>Sleep: <a href="https://link.springer.com/article/10.1007/s11357-025-01592-y" target="_blank" rel="noopener noreferrer">GeroScience 2025</a> — 79-cohort meta-analysis.</li>
-        <li>Steps: <a href="https://www.acc.org/latest-in-cardiology/journal-scans/2026/10/14/09/58/acc-scientific-statement-calls-for-exercise-prescription" target="_blank" rel="noopener noreferrer">2026 ACC Scientific Statement</a>.</li>
-        <li>Fibre: <a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK594788/" target="_blank" rel="noopener noreferrer">WHO 2023 carbohydrate guideline</a>.</li>
-      </ol>
+      <details class="footer-disclosure">
+        <summary class="footer-summary">Sources &amp; notes</summary>
+        <div class="footer-panel">
+          <div class="footer-notes">
+            <p>General information — not medical advice. Targets are common reference goals; individual goals vary.</p>
+            <p>Singapore units: mmHg · mmol/L · g/L · % · mg/L</p>
+          </div>
+          <ol class="sources" aria-label="Sources">
+            <li>Sleep — <a href="https://link.springer.com/article/10.1007/s11357-025-01592-y" target="_blank" rel="noopener noreferrer">GeroScience 2025</a></li>
+            <li>Movement — <a href="https://www.acc.org/latest-in-cardiology/journal-scans/2026/10/14/09/58/acc-scientific-statement-calls-for-exercise-prescription" target="_blank" rel="noopener noreferrer">2026 ACC Scientific Statement</a></li>
+            <li>Fluids — <a href="https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2010.1459" target="_blank" rel="noopener noreferrer">EFSA 2010</a> · <a href="https://www.healthhub.sg/health-conditions/dehydration-adults" target="_blank" rel="noopener noreferrer">HealthHub Singapore</a></li>
+            <li>Fibre — <a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK594788/" target="_blank" rel="noopener noreferrer">WHO 2023 carbohydrate guideline</a></li>
+            <li>BP — <a href="https://www.ahajournals.org/doi/full/10.1161/HYP.0000000000000249" target="_blank" rel="noopener noreferrer">2025 AHA/ACC blood pressure guideline</a></li>
+            <li>HbA1c — <a href="https://diabetesjournals.org/care/article/49/Supplement_1/S27/163926/2-Diagnosis-and-Classification-of-Diabetes" target="_blank" rel="noopener noreferrer">ADA 2026 Standards of Care</a></li>
+            <li>hs-CRP — <a href="https://www.ahajournals.org/doi/full/10.1161/01.cir.0000052939.59093.45" target="_blank" rel="noopener noreferrer">AHA/CDC statement</a></li>
+            <li>Lipids — <a href="https://www.ace-hta.gov.sg/healthcare-professionals/acg/lipids-title-test/" target="_blank" rel="noopener noreferrer">MOH/ACE lipid guidance</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11734832/" target="_blank" rel="noopener noreferrer">NLA 2024 ApoB consensus</a></li>
+          </ol>
+        </div>
+      </details>
     </footer>
   </body>
 </html>

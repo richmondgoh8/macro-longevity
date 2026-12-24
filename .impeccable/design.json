@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-19T07:45:10.055Z",
+  "generatedAt": "2026-12-19T16:31:30.440Z",
   "title": "Design System: Macro Longevity",
   "extensions": {
     "colorMeta": {
@@ -393,56 +393,188 @@
           "#CDDCF3",
           "#E5EFFF"
         ]
+      },
+      "card-signal": {
+        "role": "surface",
+        "displayName": "Signal Card",
+        "canonical": "#E2ECE6",
+        "tonalRamp": [
+          "#3B403E",
+          "#656B68",
+          "#8E9692",
+          "#B8C1BC",
+          "#E9EFE9",
+          "#EEF1EB",
+          "#F2F3ED",
+          "#F6F5EF"
+        ]
+      },
+      "card-ochre": {
+        "role": "surface",
+        "displayName": "Ochre Card",
+        "canonical": "#F0E7D5",
+        "tonalRamp": [
+          "#3E3F3B",
+          "#6A6961",
+          "#979388",
+          "#C3BDAE",
+          "#F3ECDD",
+          "#F5EFE2",
+          "#F7F2E7",
+          "#F8F4ED"
+        ]
+      },
+      "card-oxide": {
+        "role": "surface",
+        "displayName": "Oxide Card",
+        "canonical": "#F0E0DC",
+        "tonalRamp": [
+          "#3E3E3C",
+          "#6A6664",
+          "#978F8C",
+          "#C3B7B4",
+          "#F3E7E2",
+          "#F5EBE6",
+          "#F7EFEA",
+          "#F8F3EE"
+        ]
+      },
+      "card-indigo": {
+        "role": "surface",
+        "displayName": "Indigo Panel",
+        "canonical": "#E3E9F1",
+        "tonalRamp": [
+          "#3B3F40",
+          "#656A6C",
+          "#8F9499",
+          "#B9BFC5",
+          "#EAEDF1",
+          "#EEF0F1",
+          "#F2F2F1",
+          "#F6F5F1"
+        ]
+      },
+      "night-card-signal": {
+        "role": "surface",
+        "displayName": "Night Signal Card",
+        "canonical": "#203331",
+        "tonalRamp": [
+          "#141B1A",
+          "#172120",
+          "#1A2725",
+          "#1D2D2B",
+          "#616E6B",
+          "#89918D",
+          "#B0B4B0",
+          "#D7D8D2"
+        ]
+      },
+      "night-card-ochre": {
+        "role": "surface",
+        "displayName": "Night Ochre Card",
+        "canonical": "#2D271B",
+        "tonalRamp": [
+          "#171915",
+          "#1C1C17",
+          "#222018",
+          "#27231A",
+          "#6B655B",
+          "#8F8B82",
+          "#B4B0A8",
+          "#D9D6CF"
+        ]
+      },
+      "night-card-oxide": {
+        "role": "surface",
+        "displayName": "Night Oxide Card",
+        "canonical": "#33201D",
+        "tonalRamp": [
+          "#181716",
+          "#1F1918",
+          "#251C19",
+          "#2C1E1B",
+          "#6F615D",
+          "#938783",
+          "#B6AEA9",
+          "#DAD5CF"
+        ]
+      },
+      "night-card-indigo": {
+        "role": "surface",
+        "displayName": "Night Indigo Panel",
+        "canonical": "#1D2A3B",
+        "tonalRamp": [
+          "#13191C",
+          "#161D24",
+          "#18222B",
+          "#1B2633",
+          "#5F6872",
+          "#878C92",
+          "#AFB1B3",
+          "#D7D6D4"
+        ]
       }
     },
     "typographyMeta": {
       "wordmark": {
         "displayName": "Wordmark",
-        "purpose": "Newsreader header identity; 1.125rem mobile, 1.3125rem from 48rem."
+        "purpose": "Newsreader header identity; 1.125rem mobile, 1.3125rem from 48rem, 1.5rem in the bento tier."
       },
       "display": {
         "displayName": "Display",
-        "purpose": "The single page h1 in Newsreader; 2.25rem mobile, 3.375rem from 48rem."
+        "purpose": "The single page h1 in Newsreader; 2.25rem mobile, 3.375rem from 48rem, 4.125rem in the bento tier."
       },
       "lede": {
         "displayName": "Lede",
-        "purpose": "Intro sentence under the h1 in Public Sans; capped at 60ch."
-      },
-      "stat-value": {
-        "displayName": "Stat Value",
-        "purpose": "Newsreader anchor figures in the hero evidence ribbon."
-      },
-      "stat-label": {
-        "displayName": "Stat Label",
-        "purpose": "Public Sans uppercase labels, value labels, units and captions at the 12px floor."
-      },
-      "pillar-title": {
-        "displayName": "Pillar Title",
-        "purpose": "Newsreader h3 title for each of the seven pillar rows."
-      },
-      "pillar-value": {
-        "displayName": "Pillar Value",
-        "purpose": "Newsreader numeric row values aligned right."
-      },
-      "pillar-value-small": {
-        "displayName": "Pillar Value Small",
-        "purpose": "Newsreader conceptual row value such as RDA to UL."
-      },
-      "pillar-focus": {
-        "displayName": "Pillar Focus",
-        "purpose": "Public Sans focus sentence and Reading key copy at 14px or larger."
+        "purpose": "Intro sentence under the h1 in Public Sans; at least 0.875rem throughout."
       },
       "horizon-label": {
         "displayName": "Horizon Label",
-        "purpose": "Public Sans uppercase h2, eyebrow, group number and key title."
+        "purpose": "Public Sans uppercase eyebrow, group h2 and panel kicker."
       },
-      "index": {
-        "displayName": "Pillar Index",
-        "purpose": "Zero-padded 01 to 07 index with tabular lining figures."
+      "label": {
+        "displayName": "Label",
+        "purpose": "Public Sans uppercase scorecard label at the 0.75rem label floor."
+      },
+      "card-title": {
+        "displayName": "Card Title",
+        "purpose": "Newsreader h3 title for each of the six scorecards."
+      },
+      "card-value": {
+        "displayName": "Card Value",
+        "purpose": "Newsreader numeric anchor inside value scorecards."
+      },
+      "card-note": {
+        "displayName": "Card Note",
+        "purpose": "Public Sans focus line under scorecard values and scorecard list items, at the 0.875rem focus floor."
+      },
+      "panel-title": {
+        "displayName": "Panel Title",
+        "purpose": "Newsreader h2 inside the Health Biomarkers panel."
+      },
+      "marker-name": {
+        "displayName": "Marker Name",
+        "purpose": "Newsreader marker name at the top of each biomarker card."
+      },
+      "marker-target": {
+        "displayName": "Marker Target",
+        "purpose": "Newsreader reference target in indigo; the dual variant sets HDL targets."
+      },
+      "marker-target-dual": {
+        "displayName": "Marker Target Dual",
+        "purpose": "Smaller Newsreader two-line target for sex-specific HDL reference values."
+      },
+      "marker-unit": {
+        "displayName": "Marker Unit",
+        "purpose": "Public Sans unit chip text at the 0.75rem floor."
+      },
+      "marker-desc": {
+        "displayName": "Marker Description",
+        "purpose": "Public Sans plain-language purpose at the bottom of each marker card, at least 0.875rem."
       },
       "meta": {
         "displayName": "Metadata",
-        "purpose": "Footer notes, sources, credit and skip link."
+        "purpose": "Footer disclosure, notes, sources, skip link and mixed-case theme toggle label at the 0.75rem floor or larger."
       }
     },
     "shadows": [],
@@ -450,24 +582,38 @@
       {
         "name": "motion-fast",
         "value": "140ms",
-        "purpose": "Only the theme button background and border state change."
+        "purpose": "Shared UI state transitions (theme button, pillar tab, live Sleep card border and footer disclosure chevron); Sleep illustration animations are local and stop under reduced motion."
       },
       {
         "name": "ease-out",
         "value": "cubic-bezier(0.2, 0, 0, 1)",
-        "purpose": "Quiet deceleration for the theme button state."
+        "purpose": "Quiet deceleration for shared UI transitions and the disclosure chevron."
       }
     ],
     "breakpoints": [
       {
+        "name": "narrow",
+        "value": "24rem",
+        "query": "@media (max-width: 24rem)",
+        "purpose": "At or below 384px the marker grid stacks into a single column so marker names, unit chips and targets never overflow."
+      },
+      {
         "name": "md",
         "value": "48rem",
-        "purpose": "Display sizes step up, rows gain a value column with a 10rem minimum and max-content width, and horizon headers become single-line."
+        "query": "@media (min-width: 48rem)",
+        "purpose": "Display sizes step up, scorecards form three-column rows and the marker grid becomes three columns."
       },
       {
         "name": "wide",
         "value": "78rem",
-        "purpose": "Hero splits and the report grid becomes two columns while DOM order stays 01, 02, 03, Reading key."
+        "query": "@media (min-width: 78rem)",
+        "purpose": "Compact wide tier: Daily Rhythm and Inputs sit side by side as two groups of three cards and the biomarker grid becomes one row of six."
+      },
+      {
+        "name": "bento",
+        "value": "90rem",
+        "query": "@media (min-width: 90rem) and (min-height: 66rem)",
+        "purpose": "Bento tier: the page becomes a viewport-filling flex shell with two report rows and a footer docked to the bottom at 1920×1080."
       }
     ]
   },
@@ -476,9 +622,9 @@
       "name": "Theme Toggle",
       "kind": "button",
       "refersTo": "theme-toggle",
-      "description": "The only control in Phase 1: a 44px icon-only button whose moon/sun icon and aria-label follow the effective theme.",
-      "html": "<button class=\"ds-toggle\" type=\"button\" aria-label=\"Switch to dark theme\">\n  <svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M20.5 14.5L18.27 18.5L13.15 21H10.27L5.13 17.63L3.05 11.85L4 8.5L7.83 4.1L10.64 3.25L10.22 4.71L9.55 8.27L10.09 10.68L12.78 14.28L15.23 15.39L18.27 15.39Z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\"/></svg>\n</button>",
-      "css": ".ds-toggle { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; background: transparent; color: var(--color-text); border: 1px solid transparent; border-radius: var(--radius-xs); cursor: pointer; transition: background-color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out); }\n.ds-toggle:hover { background: var(--color-surface); border-color: var(--color-rule); }\n.ds-toggle:active { background: var(--color-rule); }\n.ds-toggle:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 4px; }\n.ds-icon { display: block; width: 20px; height: 20px; }"
+      "description": "A quiet button pairing original inline moon (light) / sun (dark) SVG icons with “Dark”/“Light” labels; aria-label states the action.",
+      "html": "<button class=\"ds-toggle\" type=\"button\" aria-label=\"Switch to dark theme\"><svg class=\"ds-theme-icon ds-theme-icon-moon\" viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" aria-hidden=\"true\" focusable=\"false\"><mask id=\"ds-theme-moon-mask\"><circle cx=\"12\" cy=\"12\" r=\"12\" fill=\"white\"></circle><circle cx=\"15\" cy=\"9\" r=\"6.5\" fill=\"black\"></circle></mask><circle cx=\"12\" cy=\"12\" r=\"7.5\" fill=\"currentColor\" mask=\"url(#ds-theme-moon-mask)\"></circle></svg><svg class=\"ds-theme-icon ds-theme-icon-sun\" viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" aria-hidden=\"true\" focusable=\"false\"><circle cx=\"12\" cy=\"12\" r=\"4\" fill=\"currentColor\"></circle><line x1=\"12\" y1=\"2.25\" x2=\"12\" y2=\"4.75\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"></line><line x1=\"12\" y1=\"19.25\" x2=\"12\" y2=\"21.75\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"></line><line x1=\"2.25\" y1=\"12\" x2=\"4.75\" y2=\"12\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"></line><line x1=\"19.25\" y1=\"12\" x2=\"21.75\" y2=\"12\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"></line><line x1=\"5.11\" y1=\"5.11\" x2=\"6.87\" y2=\"6.87\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"></line><line x1=\"17.13\" y1=\"17.13\" x2=\"18.89\" y2=\"18.89\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"></line><line x1=\"5.11\" y1=\"18.89\" x2=\"6.87\" y2=\"17.13\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"></line><line x1=\"17.13\" y1=\"6.87\" x2=\"18.89\" y2=\"5.11\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"></line></svg><span class=\"ds-theme-label\">Dark</span></button>",
+      "css": ".ds-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem; min-width: 44px; min-height: 44px; padding-inline: var(--space-2); background: transparent; color: var(--color-text); border: 1px solid transparent; border-radius: var(--radius-xs); font-family: var(--font-sans); font-size: var(--text-meta); font-weight: var(--weight-meta); line-height: var(--leading-meta); letter-spacing: var(--tracking-meta); white-space: nowrap; cursor: pointer; transition: background-color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out); }\n.ds-toggle:hover { background: var(--color-surface); border-color: var(--color-rule); }\n.ds-toggle:active { background: var(--color-rule); }\n.ds-theme-icon { display: block; flex: none; width: 0.875rem; height: 0.875rem; }\n.ds-theme-icon-sun { display: none; }\n:root[data-theme=\"dark\"] .ds-theme-icon-moon { display: none; }\n:root[data-theme=\"dark\"] .ds-theme-icon-sun { display: block; }\n@media (prefers-color-scheme: dark) {\n  :root:not([data-theme=\"light\"]) .ds-theme-icon-moon { display: none; }\n  :root:not([data-theme=\"light\"]) .ds-theme-icon-sun { display: block; }\n}\n.ds-toggle:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 4px; }"
     },
     {
       "name": "Wordmark",
@@ -489,105 +635,132 @@
       "css": ".ds-wordmark { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-text); font-family: var(--font-serif); font-size: var(--text-wordmark); font-weight: var(--weight-wordmark); line-height: var(--leading-wordmark); letter-spacing: var(--tracking-wordmark); text-decoration: none; white-space: nowrap; }\n.ds-wordmark:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 4px; }"
     },
     {
-      "name": "Stat Ribbon",
+      "name": "Group Header",
       "kind": "custom",
-      "refersTo": "stat-ribbon",
-      "description": "A three-cell evidence ribbon with Newsreader values, Public Sans labels and numbered source markers.",
-      "html": "<dl class=\"ds-ribbon\" aria-label=\"Evidence anchors\">\n  <div class=\"ds-stat\"><dt class=\"ds-stat-label\">Sleep / night¹</dt><dd class=\"ds-stat-value ds-stat-value--accent\">7–8 h</dd></div>\n  <div class=\"ds-stat\"><dt class=\"ds-stat-label\">Steps / day²</dt><dd class=\"ds-stat-value\">5–7k</dd></div>\n  <div class=\"ds-stat\"><dt class=\"ds-stat-label\">Core markers</dt><dd class=\"ds-stat-value ds-stat-value--indigo\">6</dd></div>\n</dl>",
-      "css": ".ds-ribbon { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 12px 0; border-block: 1px solid var(--color-rule); }\n.ds-stat { display: flex; flex-direction: column-reverse; gap: 4px; padding-inline: 12px; border-left: 1px solid var(--color-rule); }\n.ds-stat:first-child { padding-left: 0; border-left: 0; }\n.ds-stat:last-child { padding-right: 0; }\n.ds-stat-value { margin: 0; color: var(--color-text); font-family: var(--font-serif); font-size: var(--text-stat-value); font-weight: var(--weight-stat-value); line-height: var(--leading-stat-value); letter-spacing: var(--tracking-stat-value); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }\n.ds-stat-value--accent { color: var(--color-accent); }\n.ds-stat-value--indigo { color: var(--color-indigo); }\n.ds-stat-label { color: var(--color-text-muted); font-family: var(--font-sans); font-size: var(--text-stat-label); font-weight: var(--weight-stat-label); line-height: var(--leading-stat-label); letter-spacing: var(--tracking-stat-label); text-transform: uppercase; }"
+      "refersTo": "group-heading",
+      "description": "A single uppercase label in its group tone above each trio of scorecards, with no dot or gloss.",
+      "html": "<div class=\"ds-group\">\n  <h2 class=\"ds-group-title\">Daily Rhythm</h2>\n</div>",
+      "css": ".ds-group { min-width: 0; }\n.ds-group-title { margin: 0; color: var(--color-accent); font-family: var(--font-sans); font-size: var(--text-horizon-label); font-weight: var(--weight-horizon-label); line-height: var(--leading-horizon-label); letter-spacing: var(--tracking-horizon-label); text-transform: uppercase; white-space: nowrap; }"
     },
     {
-      "name": "Horizon Header",
+      "name": "Scorecard",
       "kind": "custom",
-      "description": "A tone-led semantic h2 with a hairline rule and an italic Newsreader gloss; no box or card.",
-      "html": "<div class=\"ds-horizon\">\n  <span class=\"ds-horizon-num\">01</span>\n  <h2 class=\"ds-horizon-title\">Daily Rhythm</h2>\n  <span class=\"ds-horizon-rule\" aria-hidden=\"true\"></span>\n  <span class=\"ds-horizon-desc\">What repeats every day.</span>\n</div>",
-      "css": ".ds-horizon { display: flex; align-items: center; gap: 8px; min-height: 28px; --ds-tone: var(--color-accent); }\n.ds-horizon-num { color: var(--ds-tone); font-family: var(--font-sans); font-size: var(--text-horizon-label); font-weight: var(--weight-horizon-label); line-height: var(--leading-horizon-label); letter-spacing: var(--tracking-horizon-label); }\n.ds-horizon-title { margin: 0; color: var(--color-text); font-family: var(--font-sans); font-size: var(--text-horizon-label); font-weight: var(--weight-horizon-label); line-height: var(--leading-horizon-label); letter-spacing: var(--tracking-horizon-label); text-transform: uppercase; white-space: nowrap; }\n.ds-horizon-rule { flex: 1; height: 1px; background: var(--color-rule); }\n.ds-horizon-desc { color: var(--color-text-muted); font-family: var(--font-serif); font-size: var(--text-lede); font-style: italic; line-height: 1.25; white-space: nowrap; }"
+      "refersTo": "scorecard-signal",
+      "description": "Open tinted card with Newsreader title, large numeric anchor, Public Sans label and focus line.",
+      "html": "<article class=\"ds-card\">\n  <h3 class=\"ds-card-title\">Sleep</h3>\n  <div class=\"ds-card-metric\"><span class=\"ds-card-value\">7–8 h</span><span class=\"ds-card-label\">nightly reference</span></div>\n  <p class=\"ds-card-note\">Consistent wake anchor · cool, dark room · humidity</p>\n</article>",
+      "css": ".ds-card { display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: 15rem; padding: 14px 12px 12px; border: 1px solid color-mix(in srgb, var(--color-accent) 18%, var(--color-rule)); border-radius: var(--radius-md); background: var(--color-card-signal); text-align: center; }\n.ds-card-title { margin: 0; color: var(--color-text); font-family: var(--font-serif); font-size: var(--text-card-title); font-weight: var(--weight-card-title); line-height: var(--leading-card-title); letter-spacing: var(--tracking-card-title); }\n.ds-card-metric { display: flex; flex-direction: column; align-items: center; padding-block: 6px; }\n.ds-card-value { color: var(--color-text); font-family: var(--font-serif); font-size: var(--text-card-value); font-weight: var(--weight-card-value); line-height: var(--leading-card-value); letter-spacing: var(--tracking-card-value); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }\n.ds-card-label { margin-top: 4px; color: var(--color-text-muted); font-family: var(--font-sans); font-size: var(--text-label); font-weight: var(--weight-label); line-height: var(--leading-label); letter-spacing: var(--tracking-label); text-transform: uppercase; }\n.ds-card-note { margin: 0; color: var(--color-text-muted); font-family: var(--font-sans); font-size: var(--text-card-note); line-height: var(--leading-card-note); }"
     },
     {
-      "name": "Report Row",
+      "name": "List Scorecard",
       "kind": "custom",
-      "refersTo": "pillar-row",
-      "description": "The report unit: index, Newsreader title, Public Sans focus, and a right value block with a flat mini-visual.",
-      "html": "<article class=\"ds-row\">\n  <span class=\"ds-index\" aria-hidden=\"true\">01</span>\n  <h3 class=\"ds-title\">Sleep</h3>\n  <p class=\"ds-focus\">A consistent wake anchor and a cool, dark room tuned for Singapore humidity.</p>\n  <div class=\"ds-value\">\n    <span class=\"ds-value-number\">7–8 h</span>\n    <span class=\"ds-value-label\">nightly reference¹</span>\n    <span class=\"ds-viz\" role=\"img\" aria-label=\"Schematic sleep reference band\"><span class=\"ds-viz-band\"></span></span>\n  </div>\n</article>",
-      "css": ".ds-row { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr) minmax(10rem, max-content); grid-template-areas: \"idx title value\" \"idx focus value\"; column-gap: 12px; row-gap: 2px; align-items: center; min-height: 4.75rem; padding: 4px 0; border-bottom: 1px solid var(--color-rule); }\n.ds-index { grid-area: idx; align-self: start; padding-top: 4px; color: var(--color-text-muted); font-family: var(--font-sans); font-size: var(--text-index); font-weight: var(--weight-index); line-height: var(--leading-index); letter-spacing: var(--tracking-index); font-variant-numeric: lining-nums tabular-nums; }\n.ds-title { grid-area: title; margin: 0; font-family: var(--font-serif); font-size: var(--text-pillar-title); font-weight: var(--weight-pillar-title); line-height: var(--leading-pillar-title); letter-spacing: var(--tracking-pillar-title); }\n.ds-focus { grid-area: focus; margin: 0; color: var(--color-text-muted); font-family: var(--font-sans); font-size: var(--text-pillar-focus); line-height: var(--leading-pillar-focus); }\n.ds-value { grid-area: value; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 2px; text-align: right; }\n.ds-value-number { font-family: var(--font-serif); font-size: var(--text-pillar-value); font-weight: var(--weight-pillar-value); line-height: var(--leading-pillar-value); letter-spacing: var(--tracking-pillar-value); }\n.ds-value-label { color: var(--color-text-muted); font-family: var(--font-sans); font-size: var(--text-stat-label); font-weight: var(--weight-stat-label); line-height: var(--leading-stat-label); letter-spacing: var(--tracking-stat-label); text-transform: uppercase; }\n.ds-viz { position: relative; display: block; width: 100%; height: 6px; background: var(--color-rule); }\n.ds-viz-band { position: absolute; top: 0; bottom: 0; left: 20%; width: 30%; background: var(--color-accent-soft); border-left: 2px solid var(--color-accent); border-right: 2px solid var(--color-accent); }"
+      "refersTo": "scorecard-ochre",
+      "description": "Ochre-tinted list card with a vertically centered bullet list and matching ochre dots.",
+      "html": "<article class=\"ds-list-card\">\n  <h3 class=\"ds-list-title\">Supplementation</h3>\n  <ul class=\"ds-list\">\n    <li>Omega-3</li>\n    <li>Creatine</li>\n  </ul>\n</article>",
+      "css": ".ds-list-card { display: flex; flex-direction: column; align-items: center; max-width: 13rem; padding: 14px 12px; border: 1px solid color-mix(in srgb, var(--color-ochre) 20%, var(--color-rule)); border-radius: var(--radius-md); background: var(--color-card-ochre); text-align: center; }\n.ds-list-title { margin: 0 0 8px; color: var(--color-text); font-family: var(--font-serif); font-size: var(--text-card-title); font-weight: var(--weight-card-title); line-height: var(--leading-card-title); }\n.ds-list { display: grid; gap: 4px; width: 100%; margin: 0; padding: 0; list-style: none; text-align: left; }\n.ds-list li { display: flex; align-items: center; gap: 8px; color: var(--color-text); font-family: var(--font-sans); font-size: var(--text-card-note); line-height: 1.3; white-space: nowrap; }\n.ds-list li::before { content: \"\"; flex: none; width: 0.3125rem; height: 0.3125rem; border-radius: var(--radius-round); background: var(--color-ochre); }"
     },
     {
       "name": "Biomarker Panel",
       "kind": "custom",
-      "refersTo": "marker-panel",
-      "description": "Six markers in a two-column grid with SG units and flat three-segment schematic tracks; no numeric thresholds.",
-      "html": "<div class=\"ds-marker-panel\">\n  <p class=\"ds-marker-caption\"><span>Marker</span><span>Schematic bands · not to scale</span></p>\n  <div class=\"ds-marker-grid\">\n    <div class=\"ds-marker\"><div class=\"ds-marker-top\"><span class=\"ds-marker-name\">BP</span><span class=\"ds-marker-unit\">mmHg</span></div><span class=\"ds-track\" aria-hidden=\"true\"><i class=\"ds-seg-optimal\"></i><i class=\"ds-seg-transition\"></i><i class=\"ds-seg-clinical\"></i></span></div>\n    <div class=\"ds-marker\"><div class=\"ds-marker-top\"><span class=\"ds-marker-name\">ApoB</span><span class=\"ds-marker-unit\">g/L</span></div><span class=\"ds-track\" aria-hidden=\"true\"><i class=\"ds-seg-optimal\"></i><i class=\"ds-seg-transition\"></i><i class=\"ds-seg-clinical\"></i></span></div>\n  </div>\n</div>",
-      "css": ".ds-marker-panel { padding: 8px 0 12px; border-block: 1px solid var(--color-rule); }\n.ds-marker-caption { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding-bottom: 4px; border-bottom: 1px solid var(--color-rule); color: var(--color-text-muted); font-family: var(--font-sans); font-size: var(--text-stat-label); font-weight: var(--weight-stat-label); line-height: var(--leading-stat-label); letter-spacing: var(--tracking-stat-label); text-transform: uppercase; }\n.ds-marker-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; margin-top: 8px; }\n.ds-marker { display: flex; flex-direction: column; gap: 4px; }\n.ds-marker-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }\n.ds-marker-name { color: var(--color-text); font-family: var(--font-sans); font-size: var(--text-stat-label); font-weight: 600; line-height: var(--leading-stat-label); }\n.ds-marker-unit { color: var(--color-text-muted); font-family: var(--font-sans); font-size: var(--text-stat-label); font-weight: 500; line-height: var(--leading-stat-label); }\n.ds-track { display: flex; gap: 2px; width: 100%; height: 6px; }\n.ds-seg-optimal { width: 46%; background: var(--color-indigo); }\n.ds-seg-transition { width: 24%; background: var(--color-indigo-soft); }\n.ds-seg-clinical { flex: 1; background: var(--color-rule); }"
-    },
-    {
-      "name": "Reading Key",
-      "kind": "custom",
-      "refersTo": "reading-key",
-      "description": "An aside with target, range and stop swatches plus the risk-stratification and not-to-scale note.",
-      "html": "<aside class=\"ds-key\" aria-labelledby=\"ds-key-title\">\n  <p class=\"ds-key-title\" id=\"ds-key-title\">Reading the visual key</p>\n  <ul class=\"ds-key-list\">\n    <li><span class=\"ds-swatch ds-swatch--target\" aria-hidden=\"true\"></span><span><strong>Target</strong> — solid indigo marks an optimal marker band; an evergreen-capped wash marks the sleep reference window.</span></li>\n    <li><span class=\"ds-swatch ds-swatch--range\" aria-hidden=\"true\"></span><span><strong>Range</strong> — ochre fill runs from a lower bound to an oxide upper limit.</span></li>\n    <li><span class=\"ds-swatch ds-swatch--stop\" aria-hidden=\"true\"></span><span><strong>Stop</strong> — oxide marks upper bounds and exposures to cut.</span></li>\n  </ul>\n  <p class=\"ds-key-note\">Biomarker tracks step from optimal to an indigo-wash transition and a muted gray higher-risk segment. Schematic only: bands are not to scale, thresholds are risk-stratified (ACE vs AHA/ACC differ), and direction differs by marker.</p>\n</aside>",
-      "css": ".ds-key { padding-top: 12px; border-top: 1px solid var(--color-rule); }\n.ds-key-title { margin: 0 0 8px; color: var(--color-text-muted); font-family: var(--font-sans); font-size: var(--text-horizon-label); font-weight: var(--weight-horizon-label); line-height: var(--leading-horizon-label); letter-spacing: var(--tracking-horizon-label); text-transform: uppercase; }\n.ds-key-list { display: grid; gap: 8px; margin: 0 0 8px; padding: 0; list-style: none; }\n.ds-key-list li { display: grid; grid-template-columns: 1rem minmax(0, 1fr); column-gap: 8px; color: var(--color-text-muted); font-family: var(--font-sans); font-size: var(--text-pillar-focus); line-height: var(--leading-pillar-focus); }\n.ds-key-list strong { color: var(--color-text); font-weight: 600; }\n.ds-swatch { display: block; width: 0.875rem; height: 0.375rem; margin-top: 0.4rem; }\n.ds-swatch--target { background: var(--color-indigo); }\n.ds-swatch--range { background: var(--color-ochre-soft); border-left: 2px solid var(--color-ochre); border-right: 2px solid var(--color-oxide); }\n.ds-swatch--stop { background: var(--color-oxide); }\n.ds-key-note { margin: 0; max-width: 56ch; color: var(--color-text-muted); font-family: var(--font-sans); font-size: var(--text-meta); line-height: var(--leading-meta); }"
+      "refersTo": "biomarker-panel",
+      "description": "Full-width indigo-tinted panel with a Scoreboard kicker, title and marker cards.",
+      "html": "<section class=\"ds-panel\">\n  <header class=\"ds-panel-head\">\n    <p class=\"ds-panel-kicker\">Scoreboard</p>\n    <h2 class=\"ds-panel-title\">Health Biomarkers</h2>\n  </header>\n  <ul class=\"ds-marker-grid\">\n    <li class=\"ds-marker-card\"><div class=\"ds-marker-top\"><span class=\"ds-marker-name\">BP</span><span class=\"ds-marker-unit\">mmHg</span></div><span class=\"ds-marker-target\">&lt;120/80</span><span class=\"ds-marker-desc\">Blood pressure</span></li>\n    <li class=\"ds-marker-card\"><div class=\"ds-marker-top\"><span class=\"ds-marker-name\">HDL</span><span class=\"ds-marker-unit\">mmol/L</span></div><span class=\"ds-marker-target ds-marker-target--dual\"><span>&gt;1.0 men</span><span>&gt;1.3 women</span></span><span class=\"ds-marker-desc\">HDL cholesterol</span></li>\n  </ul>\n</section>",
+      "css": ".ds-panel { display: flex; flex-direction: column; padding: 12px; border: 1px solid color-mix(in srgb, var(--color-indigo) 20%, var(--color-rule)); border-radius: var(--radius-lg); background: var(--color-card-indigo); }\n.ds-panel-head { margin-bottom: 8px; }\n.ds-panel-kicker { margin: 0 0 4px; color: var(--color-indigo); font-family: var(--font-sans); font-size: var(--text-horizon-label); font-weight: var(--weight-horizon-label); letter-spacing: var(--tracking-horizon-label); text-transform: uppercase; }\n.ds-panel-title { margin: 0; color: var(--color-text); font-family: var(--font-serif); font-size: var(--text-panel-title); font-weight: var(--weight-panel-title); line-height: var(--leading-panel-title); }\n.ds-marker-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }\n.ds-marker-card { display: flex; flex-direction: column; justify-content: space-between; gap: 4px; min-width: 0; padding: 10px; border: 1px solid color-mix(in srgb, var(--color-indigo) 14%, var(--color-rule)); border-radius: var(--radius-md); background: var(--color-bg); }\n.ds-marker-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }\n.ds-marker-name { color: var(--color-text); font-family: var(--font-serif); font-size: var(--text-marker-name); font-weight: var(--weight-marker-name); line-height: var(--leading-marker-name); white-space: nowrap; }\n.ds-marker-unit { display: inline-flex; align-items: center; flex: none; height: 1.5rem; padding-inline: 0.5rem; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--color-indigo-soft) 62%, var(--color-bg)); color: var(--color-indigo); font-family: var(--font-sans); font-size: var(--text-marker-unit); font-weight: var(--weight-marker-unit); line-height: var(--leading-marker-unit); white-space: nowrap; }\n.ds-marker-target { align-self: flex-start; color: var(--color-indigo); font-family: var(--font-serif); font-size: var(--text-marker-target); font-weight: var(--weight-marker-target); line-height: var(--leading-marker-target); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }\n.ds-marker-target--dual { display: flex; flex-direction: column; font-size: var(--text-marker-target-dual); line-height: var(--leading-marker-target-dual); }\n.ds-marker-desc { color: var(--color-text-muted); font-family: var(--font-sans); font-size: var(--text-marker-desc); line-height: var(--leading-marker-desc); }"
     },
     {
       "name": "Site Footer",
       "kind": "custom",
-      "description": "Two compact lines: scope and units plus the numbered source citations and icon credit.",
-      "html": "<footer class=\"ds-footer\">\n  <div class=\"ds-footer-bar\"><p>Reference only — not medical advice.</p><p>Singapore units: mmHg · mmol/L · g/L · % · mg/L</p></div>\n  <ol class=\"ds-sources\"><li>Sleep: GeroScience 2025.</li><li>Steps: 2026 ACC Scientific Statement.</li><li>Fibre: WHO 2023 carbohydrate guideline.</li></ol>\n</footer>",
-      "css": ".ds-footer { padding: 12px 0 20px; border-top: 1px solid var(--color-rule); color: var(--color-text-muted); font-family: var(--font-sans); font-size: var(--text-meta); line-height: var(--leading-meta); }\n.ds-footer-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; }\n.ds-footer-bar p { margin: 0; }\n.ds-sources { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 8px 0 0; padding: 8px 0 0; border-top: 1px solid var(--color-rule); list-style: none; counter-reset: ds-source; }\n.ds-sources li { counter-increment: ds-source; }\n.ds-sources li::before { content: counter(ds-source) \".\"; margin-right: 0.35rem; color: var(--color-text); font-weight: 600; }"
+      "refersTo": "site-footer",
+      "description": "Collapsed native details disclosure with a 44px Sources & notes summary opening to notes and a single-column numbered citation list.",
+      "html": "<footer class=\"ds-footer\">\n  <details class=\"ds-footer-disclosure\">\n    <summary class=\"ds-footer-summary\">Sources &amp; notes</summary>\n    <div class=\"ds-footer-panel\">\n      <p>General information — not medical advice. Targets are common reference goals; individual goals vary.</p>\n      <p>Singapore units: mmHg · mmol/L · g/L · % · mg/L</p>\n      <ol class=\"ds-sources\"><li>Sleep — GeroScience 2025</li><li>Movement — 2026 ACC Scientific Statement</li><li>Lipids — MOH/ACE lipid guidance · NLA 2024 ApoB consensus</li></ol>\n    </div>\n  </details>\n</footer>",
+      "css": ".ds-footer { padding: 8px 0; border-top: 1px solid var(--color-rule); color: var(--color-text-muted); font-family: var(--font-sans); font-size: var(--text-meta); line-height: var(--leading-meta); }\n.ds-footer-summary { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--color-text); list-style: none; cursor: pointer; }\n.ds-footer-summary::-webkit-details-marker { display: none; }\n.ds-footer-summary::marker { content: \"\"; }\n.ds-footer-summary::after { content: \"\"; display: inline-block; width: 0.375rem; height: 0.375rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-0.125rem) rotate(45deg); }\n.ds-footer-disclosure[open] > .ds-footer-summary::after { transform: translateY(0.125rem) rotate(-135deg); }\n.ds-footer-panel { display: grid; gap: 12px; padding-block: 12px 8px; border-top: 1px solid var(--color-rule); }\n.ds-footer-panel p { margin: 0; }\n.ds-sources { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; counter-reset: ds-source; }\n.ds-sources li { position: relative; padding-left: 1.25rem; counter-increment: ds-source; }\n.ds-sources li::before { content: counter(ds-source) \".\"; position: absolute; left: 0; color: var(--color-text); font-weight: 600; }"
     }
   ],
   "narrative": {
-    "northStar": "The Signal Report",
-    "overview": "Macro Longevity is a personal, evidence-based reference manual for an adult in Singapore. The landing page is a compact signal report: an editorial serif headline, a short evidence ribbon, and a two-column readout of the daily habits, inputs, and markers that shape healthspan. It should feel like the front page of a clinical annual report — calm, sourced, and legible at a glance — not a dashboard or a marketing site.\n\nPhase 1 is the landing page and its minimal PWA foundation. Future phases add one pillar reference at a time using the Reference-first pattern: five-second lookup tables above the fold, with deeper explanation in native `<details>` expanders. The design system must make that expansion feel like turning pages in the same report, not adding widgets to a product.",
+    "northStar": "The Scorecard Bento",
+    "overview": "Macro Longevity is a personal, evidence-based reference manual for an adult in Singapore. The landing page is a calm, sourced scorecard: an editorial serif headline above six tinted pillar cards arranged as two open trios, with a full-width indigo Health Biomarkers panel docked below them. It should feel like the front page of a clinical annual report — legible at a glance, never a dashboard or a marketing site.\n\nPhase 1 is the landing page and its minimal PWA foundation. Phase 2 adds the Sleep pillar as a full-width, full-viewport, scroll-staged evidence dossier — three always-visible, unnumbered chapters (Night arc, The room, Helpers) reached from the single live Sleep card, with one responsive Sleep navigation item that sits in a sticky left rail from `64rem` and a fixed app-style bottom bar below it. It adds a persistent full-width 48px sticky header carrying only the wordmark and theme toggle. Future phases add one pillar reference at a time using the Reference-first pattern: five-second lookup tables above the fold, with deeper explanation in native `<details>` expanders. The design system must make that expansion feel like turning pages in the same report, not adding widgets to a product.",
     "keyCharacteristics": [
-      "Hairline rules plus flat tonal mini-visuals instead of cards, tiles or bento grids.",
+      "Open scorecard cards on flat tonal surfaces above a full-width indigo Health Biomarkers panel, with hairline borders and generous rhythm replacing chart chrome.",
       "Warm paper light surfaces and dimmed slate dark surfaces, with no pure black or pure white.",
-      "Newsreader sets the headline, pillar titles and values; Public Sans carries body copy, labels and data annotations; labels never drop below 0.75rem and focus copy never below 0.875rem.",
-      "Data-poster hierarchy: sourced anchor figures, a short focus line, and one schematic visual per pillar with no redundant keyword column.",
-      "Static, dependency-free delivery: semantic HTML, shared CSS, one tiny classic script, local fonts, and a scoped service worker."
+      "Newsreader sets the headline, card titles, values and biomarker targets; Public Sans carries body copy, labels, units and metadata; labels never drop below 0.75rem and focus copy never below 0.875rem.",
+      "Scorecard hierarchy: six pillar cards show either a large numeric anchor with a short focus line or a short checklist, and six biomarker cards pair a target with its unit chip and plain-language purpose.",
+      "Static, dependency-free delivery: semantic HTML, shared CSS, small classic scripts, local fonts, and a scoped service worker. The Sleep pillar adds one locally vendored, tree-shaken D3 v7.9 subset for its SVG visuals, with no CDN or build step.",
+      "Sleep pillar: a full-width editorial evidence dossier — three always-visible, unnumbered full-height chapters with a persistent full-width 48px header, one responsive Sleep navigation item (sticky left rail on desktop, fixed app-style bottom bar on mobile), a dark full-height Night arc paired with a D3 sleep-duration bar chart and caveat, an enlarged Room stage with numbered hotspots and a directional popup, clinical-first Rule out and CBT-I guidance, a sorted split-view supplement reference (inline on phones) with no trial bars, and one collapsed Sources & notes disclosure in the footer."
     ],
     "rules": [
       {
-        "name": "The Hairline + Tonal Rule",
-        "body": "Structure comes from typography, whitespace, 1px rules, and flat tonal bands inside mini-visuals; no cards, boxes, shadows, glass, or decorative gradients.",
+        "name": "The Flat Scorecard Rule",
+        "body": "Structure comes from open typographic cards on flat tonal surfaces, hairline borders and whitespace; no drop shadows, glass, gradients or decorative chrome.",
         "section": "elevation"
       },
       {
         "name": "The Semantic Tone Rule",
-        "body": "Evergreen marks daily rhythm and focus, ochre marks inputs and ranges, oxide marks upper bounds and avoidants, and indigo marks the scoreboard; every tone is paired with a text label or shape so colour is never the only signal.",
+        "body": "Evergreen marks daily rhythm and focus, ochre marks inputs and fibre, oxide marks avoidants, and indigo marks the biomarker scoreboard; each tone tints its card surface and is paired with a text label or shape so colour is never the only signal.",
         "section": "colors"
       },
       {
         "name": "The Lookup Density Rule",
-        "body": "At 1280×720, all three horizon headers and all seven pillar rows fit without scrolling; density comes from rhythm, not from type below the 12px label floor or 14px focus floor.",
+        "body": "At 1280×720, the three group headers and all seven pillars fit without scrolling at the compact wide tier; from 90rem wide and 66rem tall the bento tier fills the viewport with the footer ending at 1080px on a 1920×1080 display, and density never comes from type below the 12px label floor or 14px focus floor.",
         "section": "layout"
       },
       {
+        "name": "The Reference Target Rule",
+        "body": "Biomarker cards show a common reference target with its unit chip and a plain-language purpose; the collapsed Sources & notes disclosure states that individual goals vary, and targets are never presented as universal prescriptions.",
+        "section": "components"
+      },
+      {
+        "name": "The Quiet Disclosure Rule",
+        "body": "The disclaimer, Singapore units and numbered citations stay inside a collapsed native `<details>` disclosure labelled “Sources & notes”; the open page keeps only the scorecards and marker panel.",
+        "section": "components"
+      },
+      {
         "name": "The No Dead Link Rule",
-        "body": "Pillar rows stay non-interactive until their pillar page exists; no placeholder routes or dead anchors. External links are limited to source citations and icon credit in the footer.",
+        "body": "Pillar cards stay non-interactive until their pillar page exists; no placeholder routes or dead anchors. External links are limited to source citations in the footer.",
         "section": "components"
       },
       {
         "name": "The Token Parity Rule",
         "body": "`DESIGN.md` frontmatter is normative. `styles/tokens.css` mirrors it and `.impeccable/design.json` extends it without duplicating primitives; `node scripts/check.mjs` gates drift.",
         "section": "overview"
+      },
+      {
+        "name": "The Sleep Evidence Rule",
+        "body": "Sleep guidance is sized to the trial it cites: every supplement and free lever names its study size, verdict and limit; safety flags and Singapore legal stops stay visible in the selected supplement evidence pane, and medical red flags point to a clinician rather than a supplement.",
+        "section": "components"
+      },
+      {
+        "name": "The Sleep Dossier Rule",
+        "body": "Sleep is one continuous full-width page staged as three always-visible, unnumbered chapters; its DOM keeps one `main`, one `h1`, three `h2`s and four `h3`s, with no hidden sections. A persistent full-width 48px sticky header carries only the wordmark link and theme toggle. One responsive Sleep navigation item sits in a sticky left rail from `64rem` and in a fixed app-style bottom bar below it, with a non-colour active indicator and bottom clearance for the night focal view, footer and Top shortcut. Station, room, helper, supplement and caveat changes use accessible buttons with `aria-pressed`, `aria-expanded` or native `<details>`; every reveal, chart draw, ambient loop and smooth scroll stops under `prefers-reduced-motion`. A fixed Top shortcut appears after one viewport at every width and moves focus to the page title.",
+        "section": "layout"
       }
     ],
     "dos": [
-      "Do keep every concept in one pillar and cross-link later rather than repeating it.",
+      "Do keep every concept in one pillar card and cross-link later rather than repeating it.",
       "Do preserve Singapore report units: mmHg, mmol/L, g/L, %, mg/L.",
       "Do keep the 44px minimum touch target, visible focus ring, and reduced-motion fallback.",
-      "Do pair every chart tone with a label or shape, and label schematic bands as not to scale.",
-      "Do add a pillar by adding a row and a pillar page, not by redrawing the grid.",
+      "Do pair every tone with a label or shape.",
+      "Do keep the individual-goals disclaimer, Singapore units and citations inside the collapsed Sources & notes disclosure.",
+      "Do add a pillar by adding a card and a pillar page, not by redrawing the grid.",
+      "Do keep Sleep on one continuous full-width page staged as full-height chapters: keep the full-width sticky header with only the wordmark and theme toggle, one responsive Sleep navigation item (sticky left rail on desktop, fixed app-style bottom bar on mobile), merged night-arc stations, sleep-duration chart with caveat, numbered Room hotspots, helper chips and split-view supplement rows on shared tokens, with `aria-pressed`/`aria-expanded`/`aria-current`, 44px targets and a visible focus ring; keep one supplement selected on wide screens and collapsible inline on phones.",
+      "Do verify the selected supplement evidence pane fits without clipping and keep the 7–8 h baseline as the `0%` marker on the sleep-duration chart's zero line, not Goal.",
+      "Do keep progressive reveals, chart draws and press feedback subtle and cancellable by `prefers-reduced-motion`, with every transition, ambient loop and smooth scroll stopping when requested.",
+      "Do keep the single Sleep navigation item clear of the night focal view, footer and Top shortcut, with safe-area bottom inset on mobile.",
+      "Do size every Sleep supplement verdict to its cited trial and keep caveats, interactions and legal notes in the collapsed Sources & notes disclosure.",
       "Do bump the service-worker `VERSION` whenever a precached asset changes."
     ],
     "donts": [
-      "Don't introduce cards, bento grids, fake KPI tiles, or decorative gradients.",
+      "Don't introduce KPI chrome, numbering columns, schematic biomarker bands or decorative gradients; numbers belong only to diagram markers, chart ticks and footer citations.",
       "Don't use pure #000000 or #FFFFFF, glassmorphism, or drop shadows.",
       "Don't load fonts, scripts, or styles from third-party origins.",
       "Don't hardcode the pillar count in headings or metadata.",
       "Don't treat culinary seed oils as equivalent to smoking or alcohol.",
-      "Don't present risk-stratified biomarker thresholds as universal targets, or treat long sleep as a goal.",
-      "Don't put external URLs anywhere except source citations and icon credit in the footer."
+      "Don't present reference biomarker targets as universal goals. Don't treat long sleep as a goal, and don't imply extra sleep is proven harmful: frame the mortality link as an association.",
+      "Don't repeat reference-target labels on every marker card or show citations on the open page; keep them behind the Sources & notes disclosure.",
+      "Don't put external URLs anywhere except source citations in the footer.",
+      "Don't add a Sleep supplement or helper claim without its cited source, trial size or safety caveat.",
+      "Don't invent supplement evidence bars or filler receipts; fill horizontal space only with the selected supplement's existing cited copy.",
+      "Don't use scroll-jacking, scroll-snap or a sticky header on the landing page; the Sleep sticky full-width header, single responsive Sleep navigation item and chapter acts are scoped to that pillar.",
+      "Don't confine the Sleep page to a centred narrow column or add chapter links, a contents menu or extra navigation; its acts fill the content width with safe gutters and its only Sleep navigation is the single Sleep item in the left rail or bottom bar.",
+      "Don't use raw colours, third-party scripts or remote fonts in the Sleep pillar; its SVG illustrations and charts read from shared tokens."
     ]
   }
 }

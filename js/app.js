@@ -5,6 +5,21 @@
   var key = "ml-theme";
   var media = window.matchMedia("(prefers-color-scheme: dark)");
   var stored = readStoredTheme();
+  var scriptSrc =
+    document.currentScript && document.currentScript.src
+      ? document.currentScript.src
+      : "";
+
+  function serviceWorkerUrl() {
+    if (scriptSrc) {
+      try {
+        return new URL("../sw.js", scriptSrc).href;
+      } catch (error) {
+        /* Fall back to the page-relative path below. */
+      }
+    }
+    return "./sw.js";
+  }
 
   function readStoredTheme() {
     try {
@@ -30,6 +45,8 @@
   function labelToggle(button) {
     var current = effectiveTheme();
     var next = current === "dark" ? "light" : "dark";
+    var label = button.querySelector(".theme-label");
+    if (label) label.textContent = next === "dark" ? "Dark" : "Light";
     button.setAttribute("aria-label", "Switch to " + next + " theme");
   }
 
@@ -49,7 +66,7 @@
   }
 
   window.addEventListener("storage", function (event) {
-    if (event.key !== key) return;
+    if (event.key !== null && event.key !== key) return;
     stored =
       event.newValue === "light" || event.newValue === "dark"
         ? event.newValue
@@ -78,7 +95,7 @@
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./sw.js").catch(function () {});
+        navigator.serviceWorker.register(serviceWorkerUrl()).catch(function () {});
       });
     }
   });

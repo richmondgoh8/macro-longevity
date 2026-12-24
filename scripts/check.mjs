@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
+import { brotliDecompressSync } from "node:zlib";
 import { dirname, isAbsolute, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -114,6 +115,80 @@ function stripCssComments(css) {
   return css.replace(/\/\*[\s\S]*?\*\//g, "");
 }
 
+function cssBlockAt(css, start) {
+  const open = css.indexOf("{", start);
+  assert(open !== -1, "CSS block opening brace missing");
+  let depth = 0;
+  for (let i = open; i < css.length; i += 1) {
+    if (css[i] === "{") depth += 1;
+    else if (css[i] === "}") {
+      depth -= 1;
+      if (depth === 0) return css.slice(start, i + 1);
+    }
+  }
+  throw new Error("unterminated CSS block");
+}
+
+function assertIconMarkup(markup, label) {
+  const svgs = [...markup.matchAll(/<svg\b[^>]*>([\s\S]*?)<\/svg>/g)];
+  equal(svgs.length, 2, `${label} SVG count`);
+  equal((markup.match(/aria-hidden="true"/g) ?? []).length, 2, `${label} aria-hidden count`);
+  equal((markup.match(/focusable="false"/g) ?? []).length, 2, `${label} focusable count`);
+  const allowedTags = new Set(["svg", "circle", "line", "mask"]);
+  for (const [index, svg] of svgs.entries()) {
+    const opening = svg[0].slice(0, svg[0].indexOf(">") + 1);
+    for (const attribute of ['width="14"', 'height="14"', 'viewBox="0 0 24 24"']) {
+      assert(opening.includes(attribute), `${label} icon ${index + 1} missing ${attribute}`);
+    }
+    for (const tag of svg[0].matchAll(/<\/?([a-z][a-z0-9-]*)\b/gi)) {
+      assert(
+        allowedTags.has(tag[1].toLowerCase()),
+        `${label} icon ${index + 1} uses disallowed SVG tag <${tag[1]}>`
+      );
+    }
+  }
+  assert(
+    !/#[0-9a-f]{3,8}\b/i.test(markup),
+    `${label} inline SVG must not contain raw hex colors`
+  );
+}
+
+function assertIconSwapCss(css, className, label) {
+  const blockFor = (source, selector) => {
+    const start = source.indexOf(`${selector} {`);
+    assert(start !== -1, `${label} missing ${selector} rule`);
+    return cssBlockAt(source, start);
+  };
+  assert(
+    blockFor(css, `.${className}-sun`).includes("display: none"),
+    `${label} sun icon must start hidden`
+  );
+  assert(
+    blockFor(css, `:root[data-theme="dark"] .${className}-moon`).includes("display: none"),
+    `${label} dark-theme moon icon must hide`
+  );
+  assert(
+    blockFor(css, `:root[data-theme="dark"] .${className}-sun`).includes("display: block"),
+    `${label} dark-theme sun icon must show`
+  );
+  const mediaStart = css.indexOf("@media (prefers-color-scheme: dark)");
+  assert(mediaStart !== -1, `${label} OS dark media query missing`);
+  const mediaBlock = cssBlockAt(css, mediaStart);
+  for (const [selector, declaration] of [
+    [`:root:not([data-theme="light"]) .${className}-moon`, "display: none"],
+    [`:root:not([data-theme="light"]) .${className}-sun`, "display: block"]
+  ]) {
+    assert(
+      mediaBlock.includes(selector),
+      `${label} OS dark rule for ${selector} must live inside the media query`
+    );
+    assert(
+      blockFor(mediaBlock, selector).includes(declaration),
+      `${label} OS dark rule for ${selector} must set ${declaration}`
+    );
+  }
+}
+
 function hexToRgb(hex) {
   const clean = hex.replace("#", "");
   return [0, 2, 4].map((i) => parseInt(clean.slice(i, i + 2), 16) / 255);
@@ -132,6 +207,19 @@ function contrast(a, b) {
   return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
 }
 
+function mixHex(a, b, aWeight) {
+  const A = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
+  const B = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
+  return (
+    "#" +
+    A.map((value, i) =>
+      Math.round(value * aWeight + B[i] * (1 - aWeight))
+        .toString(16)
+        .padStart(2, "0")
+    ).join("")
+  );
+}
+
 function pngSize(rel) {
   const buffer = readFileSync(resolve(root, rel));
   assert(buffer.length > 24, `${rel} is too small to be a PNG`);
@@ -139,13 +227,154 @@ function pngSize(rel) {
   return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) };
 }
 
+const WOFF2_KNOWN_TAGS = [
+  "cmap", "head", "hhea", "hmtx", "maxp", "name", "OS/2", "post", "cvt ",
+  "fpgm", "glyf", "loca", "prep", "CFF ", "VORG", "EBDT", "EBLC", "gasp",
+  "hdmx", "kern", "LTSH", "PCLT", "VDMX", "vhea", "vmtx", "BASE", "GDEF",
+  "GPOS", "GSUB", "EBSC", "JSTF", "MATH", "CBDT", "CBLC", "COLR", "CPAL",
+  "SVG ", "sbix", "acnt", "avar", "bdat", "bloc", "bsln", "cvar", "fdsc",
+  "feat", "fmtx", "fvar", "gvar", "hsty", "just", "lcar", "mort", "morx",
+  "opbd", "prop", "trak", "Zapf", "Silf", "Glat", "Gloc", "Feat", "Sill"
+];
+
+function readBase128(buffer, position) {
+  let result = 0;
+  let pos = position;
+  for (let i = 0; i < 5; i += 1) {
+    const byte = buffer[pos];
+    pos += 1;
+    if (i === 0 && byte === 0x80) throw new Error("leading zero in UIntBase128");
+    if (result & 0xfe000000) throw new Error("UIntBase128 overflow");
+    result = (result << 7) | (byte & 0x7f);
+    if ((byte & 0x80) === 0) return [result >>> 0, pos];
+  }
+  throw new Error("UIntBase128 too long");
+}
+
+function woff2Codepoints(rel) {
+  const buffer = readFileSync(resolve(root, rel));
+  assert(buffer.subarray(0, 4).toString("utf8") === "wOF2", `${rel} is not woff2`);
+  const numTables = buffer.readUInt16BE(12);
+  const totalCompressedSize = buffer.readUInt32BE(20);
+  let pos = 48;
+  const entries = [];
+
+  for (let i = 0; i < numTables; i += 1) {
+    const flags = buffer[pos];
+    pos += 1;
+    const tagIndex = flags & 0x3f;
+    const transformVersion = flags >> 6;
+    let tag;
+    if (tagIndex === 0x3f) {
+      tag = buffer.subarray(pos, pos + 4).toString("latin1");
+      pos += 4;
+    } else {
+      tag = WOFF2_KNOWN_TAGS[tagIndex];
+    }
+    let origLength;
+    [origLength, pos] = readBase128(buffer, pos);
+    let length = origLength;
+    const isGlyfLoca = tag === "glyf" || tag === "loca";
+    if (isGlyfLoca) {
+      if (transformVersion !== 3) {
+        let transformLength;
+        [transformLength, pos] = readBase128(buffer, pos);
+        length = transformLength;
+      }
+    } else if (transformVersion !== 0) {
+      let transformLength;
+      [transformLength, pos] = readBase128(buffer, pos);
+      length = transformLength;
+    }
+    entries.push({ tag, length, offset: 0 });
+  }
+
+  const compressed = buffer.subarray(pos, pos + totalCompressedSize);
+  const decompressed = brotliDecompressSync(compressed);
+  let offset = 0;
+  for (const entry of entries) {
+    entry.offset = offset;
+    offset += entry.length;
+  }
+  assert(offset === decompressed.length, `${rel} decompressed length mismatch`);
+
+  const cmapEntry = entries.find((entry) => entry.tag === "cmap");
+  assert(cmapEntry, `${rel} has no cmap table`);
+  const cmap = decompressed.subarray(cmapEntry.offset, cmapEntry.offset + cmapEntry.length);
+  const subtableCount = cmap.readUInt16BE(2);
+  const codepoints = new Set();
+  const seenOffsets = new Set();
+
+  for (let i = 0; i < subtableCount; i += 1) {
+    const record = 4 + i * 8;
+    const subtableOffset = cmap.readUInt32BE(record + 4);
+    if (seenOffsets.has(subtableOffset)) continue;
+    seenOffsets.add(subtableOffset);
+    const format = cmap.readUInt16BE(subtableOffset);
+
+    if (format === 4) {
+      const segCount = cmap.readUInt16BE(subtableOffset + 6) / 2;
+      const endBase = subtableOffset + 14;
+      const startBase = endBase + segCount * 2 + 2;
+      const deltaBase = startBase + segCount * 2;
+      const rangeBase = deltaBase + segCount * 2;
+      for (let seg = 0; seg < segCount; seg += 1) {
+        const end = cmap.readUInt16BE(endBase + seg * 2);
+        const start = cmap.readUInt16BE(startBase + seg * 2);
+        const delta = cmap.readInt16BE(deltaBase + seg * 2);
+        const rangeOffset = cmap.readUInt16BE(rangeBase + seg * 2);
+        if (start > end) continue;
+        for (let cp = start; cp <= end && cp < 0xffff; cp += 1) {
+          let glyph;
+          if (rangeOffset === 0) {
+            glyph = (cp + delta) & 0xffff;
+          } else {
+            const address = rangeBase + seg * 2 + rangeOffset + (cp - start) * 2;
+            if (address + 2 > cmap.length) continue;
+            glyph = cmap.readUInt16BE(address);
+            if (glyph !== 0) glyph = (glyph + delta) & 0xffff;
+          }
+          if (glyph !== 0) codepoints.add(cp);
+        }
+      }
+    } else if (format === 12) {
+      const groupCount = cmap.readUInt32BE(subtableOffset + 12);
+      for (let group = 0; group < groupCount; group += 1) {
+        const base = subtableOffset + 16 + group * 12;
+        const start = cmap.readUInt32BE(base);
+        const end = cmap.readUInt32BE(base + 4);
+        const startGlyph = cmap.readUInt32BE(base + 8);
+        for (let cp = start; cp <= end && cp - startGlyph < 0x10000; cp += 1) {
+          if (startGlyph + (cp - start) !== 0) codepoints.add(cp);
+        }
+      }
+    }
+  }
+  return codepoints;
+}
+
+function decodeEntities(text) {
+  return text
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&nbsp;/g, " ");
+}
+
 const requiredFiles = [
   "index.html",
+  "sleep/index.html",
   "manifest.json",
   "sw.js",
   "styles/tokens.css",
   "styles/app.css",
+  "styles/sleep.css",
   "js/app.js",
+  "js/sleep.js",
+  "js/vendor/d3-sleep.min.js",
+  "js/vendor/LICENSE-d3.txt",
   "DESIGN.md",
   ".impeccable/design.json",
   "README.md",
@@ -212,23 +441,28 @@ check("DESIGN.md frontmatter parses", () => {
 
 const tokensCssRaw = read("styles/tokens.css");
 const tokensCss = stripCssComments(tokensCssRaw);
-const mediaMarker = "@media (min-width: 48rem)";
-const markerIndex = tokensCss.indexOf(mediaMarker);
+const mdMarker = "@media (min-width: 48rem)";
+const bentoMarker = "@media (min-width: 90rem) and (min-height: 66rem)";
+const mdIndex = tokensCss.indexOf(mdMarker);
+const bentoIndex = tokensCss.indexOf(bentoMarker);
 let baseVars = {};
 let mdVars = {};
+let bentoVars = {};
 let allTokenVars = {};
 
 check("tokens.css structure", () => {
-  assert(markerIndex > 0, `tokens.css needs ${mediaMarker}`);
-  baseVars = extractVars(tokensCss.slice(0, markerIndex));
-  mdVars = extractVars(tokensCss.slice(markerIndex));
+  assert(mdIndex > 0, `tokens.css needs ${mdMarker}`);
+  assert(bentoIndex > mdIndex, `tokens.css needs ${bentoMarker} after the md tier`);
+  baseVars = extractVars(tokensCss.slice(0, mdIndex));
+  mdVars = extractVars(tokensCss.slice(mdIndex, bentoIndex));
+  bentoVars = extractVars(tokensCss.slice(bentoIndex));
   allTokenVars = extractVars(tokensCss);
   assert(baseVars["--color-bg"], "--color-bg missing");
   assert(tokensCss.includes("color-scheme: light dark"), "color-scheme default missing");
   assert(tokensCss.includes(':root[data-theme="light"]'), "light override missing");
   assert(tokensCss.includes(':root[data-theme="dark"]'), "dark override missing");
   assert(baseVars["--color-bg"].includes("light-dark("), "--color-bg must use light-dark()");
-  assert(!baseVars["--font-mono"] && !tokensCss.includes("--font-mono"), "obsolete --font-mono present");
+  assert(!tokensCss.includes("--font-mono"), "obsolete --font-mono present");
   assert(!/Archivo|Plex\s*Mono|plexmono/i.test(tokensCss), "legacy font reference in tokens.css");
   assert(tokensCss.includes('url("../assets/fonts/newsreader-latin.woff2")'), "Newsreader roman @font-face missing");
   assert(tokensCss.includes('url("../assets/fonts/newsreader-italic-latin.woff2")'), "Newsreader italic @font-face missing");
@@ -237,7 +471,7 @@ check("tokens.css structure", () => {
 });
 
 check("colors match DESIGN.md frontmatter", () => {
-  equal(Object.keys(frontmatter.colors).length, 26, "color count");
+  equal(Object.keys(frontmatter.colors).length, 34, "color count");
   for (const [name, value] of Object.entries(frontmatter.colors)) {
     equal(
       String(baseVars[`--${name}`]).toLowerCase(),
@@ -245,7 +479,10 @@ check("colors match DESIGN.md frontmatter", () => {
       `--${name}`
     );
     const lower = String(value).toLowerCase();
-    assert(lower !== "#000000" && lower !== "#ffffff" && lower !== "#000" && lower !== "#fff", `${name} must not be pure black or white`);
+    assert(
+      lower !== "#000000" && lower !== "#ffffff" && lower !== "#000" && lower !== "#fff",
+      `${name} must not be pure black or white`
+    );
   }
 });
 
@@ -259,6 +496,10 @@ check("semantic tone tokens use light-dark()", () => {
     "--color-oxide-soft",
     "--color-indigo",
     "--color-indigo-soft",
+    "--color-card-signal",
+    "--color-card-ochre",
+    "--color-card-oxide",
+    "--color-card-indigo",
     "--color-selection-bg",
     "--color-selection-text"
   ];
@@ -291,31 +532,59 @@ check("typography matches DESIGN.md frontmatter", () => {
     lineHeight: "leading",
     letterSpacing: "tracking"
   };
+  const focusRoles = new Set(["lede", "card-note", "marker-desc"]);
 
-  const checkRole = (role, spec, vars, suffix = "") => {
+  const checkRole = (role, spec, vars, tier) => {
     const familyVar = familyVars[spec.fontFamily];
     assert(familyVar, `role ${role} uses an unknown font family`);
     equal(baseVars[familyVar], spec.fontFamily, `${role} fontFamily`);
     for (const [prop, prefix] of Object.entries(propVars)) {
-      if (spec[prop] === undefined) continue;
-      const cssVar = `--${prefix}-${role}${suffix}`;
-      equal(String(vars[cssVar]), String(spec[prop]), `${role} ${prop} (${cssVar})`);
+      assert(
+        spec[prop] !== undefined,
+        `${tier} typography role ${role} is missing ${prop}`
+      );
+      const cssVar = `--${prefix}-${role}`;
+      equal(String(vars[cssVar]), String(spec[prop]), `${tier} ${role} ${prop} (${cssVar})`);
     }
-    if (spec.fontSize) {
-      const rem = parseFloat(spec.fontSize);
-      assert(rem >= 0.75, `${role} font size ${spec.fontSize} is below the 0.75rem floor`);
-      if (role === "lede" || role === "pillar-focus") {
-        assert(rem >= 0.875, `${role} font size ${spec.fontSize} is below the 0.875rem floor`);
-      }
+    const rem = parseFloat(spec.fontSize);
+    assert(rem >= 0.75, `${tier} ${role} font size ${spec.fontSize} is below the 0.75rem floor`);
+    if (focusRoles.has(role)) {
+      assert(
+        rem >= 0.875,
+        `${tier} ${role} font size ${spec.fontSize} is below the 0.875rem focus floor`
+      );
     }
   };
 
+  const baseRoles = [];
   for (const [role, spec] of Object.entries(frontmatter.typography)) {
-    if (role === "md") continue;
-    checkRole(role, spec, baseVars);
+    if (role === "md" || role === "bento") continue;
+    baseRoles.push(role);
+    checkRole(role, spec, baseVars, "base");
   }
+  assert(frontmatter.typography.md && Object.keys(frontmatter.typography.md).length > 0, "typography.md overrides missing");
+  assert(frontmatter.typography.bento && Object.keys(frontmatter.typography.bento).length > 0, "typography.bento overrides missing");
   for (const [role, spec] of Object.entries(frontmatter.typography.md)) {
-    checkRole(role, spec, mdVars);
+    assert(baseRoles.includes(role), `md override ${role} has no base role`);
+    checkRole(role, spec, mdVars, "md");
+  }
+  for (const [role, spec] of Object.entries(frontmatter.typography.bento)) {
+    assert(baseRoles.includes(role), `bento override ${role} has no base role`);
+    checkRole(role, spec, bentoVars, "bento");
+  }
+  for (const role of baseRoles) {
+    for (const [tier, vars, specs] of [
+      ["md", mdVars, frontmatter.typography.md],
+      ["bento", bentoVars, frontmatter.typography.bento]
+    ]) {
+      const hasCssOverride = Boolean(vars[`--text-${role}`]);
+      const hasSpecOverride = Boolean(specs[role]);
+      equal(
+        hasCssOverride,
+        hasSpecOverride,
+        `${tier} override parity for ${role}`
+      );
+    }
   }
 });
 
@@ -328,6 +597,14 @@ check("radius and spacing match DESIGN.md frontmatter", () => {
   }
 });
 
+const appCssRaw = read("styles/app.css");
+const appCss = stripCssComments(appCssRaw);
+const sleepHtml = read("sleep/index.html");
+const sleepCssRaw = read("styles/sleep.css");
+const sleepCss = stripCssComments(sleepCssRaw);
+const sleepJs = read("js/sleep.js");
+const d3Vendor = read("js/vendor/d3-sleep.min.js");
+const d3License = read("js/vendor/LICENSE-d3.txt");
 const sidecar = JSON.parse(read(".impeccable/design.json"));
 const extensions = sidecar.extensions ?? {};
 
@@ -353,18 +630,32 @@ check("colorMeta aligns with frontmatter colors", () => {
     equal(String(meta.canonical).toLowerCase(), String(frontmatter.colors[name]).toLowerCase(), `${name} canonical`);
     assert(meta.role && meta.displayName, `${name} needs role and displayName`);
     assert(Array.isArray(meta.tonalRamp) && meta.tonalRamp.length === 8, `${name} needs an 8-step tonalRamp`);
+    const rampLuminance = [];
     for (const step of meta.tonalRamp) {
       assert(/^#[0-9A-Fa-f]{6}$/.test(step), `${name} ramp step ${step} is not a hex color`);
       const lower = step.toLowerCase();
-      assert(lower !== "#000000" && lower !== "#ffffff", `${name} ramp step must not be pure black or white`);
+      assert(
+        lower !== "#000000" && lower !== "#ffffff",
+        `${name} ramp step must not be pure black or white`
+      );
+      rampLuminance.push(luminance(step));
+    }
+    for (let index = 1; index < rampLuminance.length; index += 1) {
+      assert(
+        rampLuminance[index] > rampLuminance[index - 1],
+        `${name} tonalRamp must progress monotonically dark-to-light`
+      );
     }
   }
 });
 
 check("typographyMeta aligns with frontmatter roles", () => {
   const metaKeys = Object.keys(extensions.typographyMeta ?? {}).sort();
-  const roles = Object.keys(frontmatter.typography).filter((key) => key !== "md").sort();
+  const roles = Object.keys(frontmatter.typography)
+    .filter((key) => key !== "md" && key !== "bento")
+    .sort();
   equal(metaKeys.join(","), roles.join(","), "typographyMeta keys");
+  equal(roles.length, 15, "base typography role count");
   for (const [role, meta] of Object.entries(extensions.typographyMeta)) {
     assert(meta.displayName && meta.purpose, `${role} needs displayName and purpose`);
   }
@@ -374,13 +665,21 @@ check("motion and breakpoints align with CSS", () => {
   for (const item of extensions.motion) {
     equal(baseVars[`--${item.name}`], item.value, `motion token --${item.name}`);
   }
-  const appCss = stripCssComments(read("styles/app.css"));
-  const tokenCssForBreakpoint = stripCssComments(read("styles/tokens.css"));
   for (const breakpoint of extensions.breakpoints) {
-    const query = `@media (min-width: ${breakpoint.value})`;
-    assert(appCss.includes(query), `app.css is missing ${query}`);
-    if (breakpoint.name === "md") {
-      assert(tokenCssForBreakpoint.includes(query), `tokens.css is missing ${query}`);
+    assert(breakpoint.name && breakpoint.value, "breakpoint needs name and value");
+    assert(
+      typeof breakpoint.query === "string" && breakpoint.query.startsWith("@media "),
+      `breakpoint ${breakpoint.name} needs a @media query`
+    );
+    assert(
+      appCss.includes(breakpoint.query),
+      `app.css is missing ${breakpoint.query}`
+    );
+    if (breakpoint.name === "md" || breakpoint.name === "bento") {
+      assert(
+        tokensCss.includes(breakpoint.query),
+        `tokens.css is missing ${breakpoint.query}`
+      );
     }
   }
 });
@@ -404,10 +703,45 @@ check("design.json components are self-contained previews", () => {
     assert(component.html.includes("ds-"), `${component.name} HTML needs ds- classes`);
     assert(component.css.includes(".ds-"), `${component.name} CSS needs ds- classes`);
     assert(!/#[0-9a-f]{3,8}\b/i.test(component.css), `${component.name} CSS contains a raw hex color`);
+    assert(!/<svg\b/i.test(component.css), `${component.name} CSS must not contain SVG`);
+    if (component.name !== "Theme Toggle") {
+      assert(!/<svg\b/i.test(component.html), `${component.name} must not contain SVG`);
+    }
+    assert(
+      !/ds-icon|ds-group-dot|ds-group-desc|\.ds-panel-kicker::before/.test(component.html + component.css),
+      `${component.name} keeps removed preview parts`
+    );
     if (component.refersTo) {
       assert(componentKeys.has(component.refersTo), `${component.name} refersTo unknown ${component.refersTo}`);
     }
   }
+  const toggle = sidecar.components.find((component) => component.name === "Theme Toggle");
+  assert(toggle, "Theme Toggle preview missing");
+  assert(toggle.html.includes('<span class="ds-theme-label">Dark</span>'), "Theme Toggle preview must keep the Dark label span");
+  equal((toggle.html.match(/<svg\b/g) ?? []).length, 2, "Theme Toggle preview SVG count");
+  equal((toggle.html.match(/aria-hidden="true"/g) ?? []).length, 2, "Theme Toggle icons aria-hidden count");
+  equal((toggle.html.match(/focusable="false"/g) ?? []).length, 2, "Theme Toggle icons focusable count");
+  assert(!/<path\b/i.test(toggle.html), "Theme Toggle icons must use primitives, not paths");
+  assert(toggle.html.includes("ds-theme-icon-moon") && toggle.html.includes("ds-theme-icon-sun"), "Theme Toggle preview icon classes missing");
+  assert(
+    toggle.html.includes('id="ds-theme-moon-mask"') && toggle.html.includes('mask="url(#ds-theme-moon-mask)"'),
+    "Theme Toggle preview moon mask missing"
+  );
+  assertIconMarkup(toggle.html, "Theme Toggle preview");
+  for (const expected of ["min-width: 44px", "min-height: 44px", "gap: 0.375rem", ".ds-theme-icon {"]) {
+    assert(toggle.css.includes(expected), `Theme Toggle preview CSS missing ${expected}`);
+  }
+  assertIconSwapCss(toggle.css, "ds-theme-icon", "Theme Toggle preview");
+  const groupHeader = sidecar.components.find((component) => component.name === "Group Header");
+  assert(
+    groupHeader && /\.ds-group-title\s*\{[^}]*color:\s*var\(--color-accent\)/.test(groupHeader.css),
+    "Group Header preview must color the title with the accent tone"
+  );
+  const biomarkerPanel = sidecar.components.find((component) => component.name === "Biomarker Panel");
+  assert(
+    biomarkerPanel && /\.ds-panel-kicker\s*\{[^}]*color:\s*var\(--color-indigo\)/.test(biomarkerPanel.css),
+    "Biomarker Panel kicker preview must use indigo text"
+  );
 });
 
 check("design.json narrative is verbatim from DESIGN.md", () => {
@@ -429,8 +763,16 @@ check("design.json narrative is verbatim from DESIGN.md", () => {
 
 check("palette contrast pairs meet WCAG AA", () => {
   const colors = frontmatter.colors;
+  const lightChip = mixHex(colors["indigo-wash"], colors.paper, 0.62);
+  const darkChip = mixHex(colors["night-indigo-wash"], colors.night, 0.62);
+  const palette = {
+    ...colors,
+    "light-chip": lightChip,
+    "dark-chip": darkChip
+  };
   const pairs = [
     ["ink", "paper", 4.5],
+    ["ink", "hairline", 4.5],
     ["ink-muted", "paper", 4.5],
     ["ink", "paper-deep", 4.5],
     ["ink-muted", "paper-deep", 4.5],
@@ -450,7 +792,20 @@ check("palette contrast pairs meet WCAG AA", () => {
     ["indigo", "paper-deep", 4.5],
     ["indigo", "indigo-wash", 4.5],
     ["ink", "indigo-wash", 4.5],
+    ["ink", "card-signal", 4.5],
+    ["ink-muted", "card-signal", 4.5],
+    ["ink", "card-ochre", 4.5],
+    ["ink-muted", "card-ochre", 4.5],
+    ["ochre", "card-ochre", 4.5],
+    ["ink", "card-oxide", 4.5],
+    ["ink-muted", "card-oxide", 4.5],
+    ["oxide", "card-oxide", 4.5],
+    ["ink", "card-indigo", 4.5],
+    ["ink-muted", "card-indigo", 4.5],
+    ["indigo", "card-indigo", 4.5],
+    ["indigo", "light-chip", 4.5],
     ["night-ink", "night", 4.5],
+    ["night-ink", "night-hairline", 4.5],
     ["night-muted", "night", 4.5],
     ["night-ink", "night-raised", 4.5],
     ["night-muted", "night-raised", 4.5],
@@ -469,16 +824,26 @@ check("palette contrast pairs meet WCAG AA", () => {
     ["night-indigo", "night", 4.5],
     ["night-indigo", "night-raised", 4.5],
     ["night-indigo", "night-indigo-wash", 4.5],
-    ["night-ink", "night-indigo-wash", 4.5]
+    ["night-ink", "night-indigo-wash", 4.5],
+    ["night-ink", "night-card-signal", 4.5],
+    ["night-muted", "night-card-signal", 4.5],
+    ["night-ink", "night-card-ochre", 4.5],
+    ["night-muted", "night-card-ochre", 4.5],
+    ["night-ochre", "night-card-ochre", 4.5],
+    ["night-ink", "night-card-oxide", 4.5],
+    ["night-muted", "night-card-oxide", 4.5],
+    ["night-oxide", "night-card-oxide", 4.5],
+    ["night-ink", "night-card-indigo", 4.5],
+    ["night-muted", "night-card-indigo", 4.5],
+    ["night-indigo", "night-card-indigo", 4.5],
+    ["night-indigo", "dark-chip", 4.5]
   ];
   for (const [fg, bg, minimum] of pairs) {
-    const ratio = contrast(colors[fg], colors[bg]);
+    assert(palette[fg] && palette[bg], `unknown contrast pair ${fg} on ${bg}`);
+    const ratio = contrast(palette[fg], palette[bg]);
     assert(ratio >= minimum, `${fg} on ${bg} is ${ratio.toFixed(2)}:1, needs ${minimum}:1`);
   }
 });
-
-const appCssRaw = read("styles/app.css");
-const appCss = stripCssComments(appCssRaw);
 
 check("CSS keeps colors and fonts inside the token layer", () => {
   assert(!/#[0-9a-f]{3,8}\b/i.test(appCss), "app.css contains a raw hex color");
@@ -491,11 +856,18 @@ check("CSS keeps colors and fonts inside the token layer", () => {
       `app.css has a raw font-family: ${match[1].trim()}`
     );
   }
+  for (const match of appCss.matchAll(/var\((--[a-z0-9-]+)\)/g)) {
+    assert(
+      allTokenVars[match[1]],
+      `app.css references missing custom property ${match[1]}`
+    );
+  }
 });
 
 check("app.css respects type floors and bans decorative gradients", () => {
   assert(!/gradient\(/i.test(appCss), "app.css contains a gradient");
   assert(!/overflow-x\s*:\s*hidden/i.test(appCss), "do not mask overflow with overflow-x: hidden");
+  assert(!/box-shadow|text-shadow/i.test(appCss), "app.css contains a shadow");
   for (const match of appCss.matchAll(/font-size\s*:\s*([^;]+);/g)) {
     const value = match[1].trim();
     if (value.endsWith("rem")) {
@@ -514,12 +886,14 @@ check("app.css respects type floors and bans decorative gradients", () => {
 check("local CSS assets exist", () => {
   for (const [cssFile, cssText] of [
     ["styles/tokens.css", tokensCssRaw],
-    ["styles/app.css", appCssRaw]
+    ["styles/app.css", appCssRaw],
+    ["styles/sleep.css", sleepCssRaw]
   ]) {
     const base = dirname(resolve(root, cssFile));
     for (const match of stripCssComments(cssText).matchAll(/url\(["']?([^"')]+)["']?\)/g)) {
       const target = match[1];
       if (target.startsWith("data:")) continue;
+      if (target.startsWith("#")) continue;
       assert(!target.startsWith("/") && !/^https?:/i.test(target), `${cssFile} has non-relative URL ${target}`);
       const full = resolve(base, target);
       assert(!isAbsolute(target) || full.startsWith(root), `${cssFile} URL escapes root`);
@@ -531,13 +905,36 @@ check("local CSS assets exist", () => {
 const html = read("index.html");
 const footerMatch = html.match(/<footer\b[\s\S]*?<\/footer>/);
 const footerHtml = footerMatch ? footerMatch[0] : "";
+const bannedSelectors = [
+  "pillar-tags",
+  "pillar-index",
+  "reading-key",
+  "marker-track",
+  "stat-ribbon",
+  "pillar-row",
+  "pillar-viz",
+  "mini-visual",
+  "schematic",
+  "card-value-range",
+  "card-value--range",
+  "card-value--oxide",
+  "card-metric--compact",
+  "card-list-body",
+  "marker-label",
+  "marker-goal",
+  "bio-focus",
+  "bio-heading",
+  "footer-bar",
+  "horizon-desc",
+  "group-desc"
+];
 
 check("index.html semantic structure", () => {
   equal((html.match(/<main\b/g) ?? []).length, 1, "main count");
   equal((html.match(/<h1\b/g) ?? []).length, 1, "h1 count");
-  equal((html.match(/<h2\b/g) ?? []).length, 3, "horizon h2 count");
+  equal((html.match(/<h2\b/g) ?? []).length, 3, "group and panel h2 count");
   equal((html.match(/<article\b/g) ?? []).length, 7, "pillar article count");
-  equal((html.match(/<h3\b/g) ?? []).length, 7, "pillar h3 count");
+  equal((html.match(/<h3\b/g) ?? []).length, 6, "scorecard h3 count");
   assert(html.includes('<html lang="en-SG">'), "html lang");
   assert(html.includes('name="viewport"'), "viewport meta missing");
   assert(html.includes('rel="manifest"'), "manifest link missing");
@@ -549,8 +946,10 @@ check("index.html semantic structure", () => {
   assert(!/\sstyle="/i.test(html), "inline style attribute found");
   assert(html.indexOf("<h1") < html.indexOf("<h2"), "h2 appears before h1");
   assert(html.indexOf("<h2") < html.indexOf("<h3"), "h3 appears before h2");
-  assert(!html.includes("pillar-tags"), "keyword column markup must be removed");
-  assert(!appCss.includes("pillar-tags"), "keyword column styles must be removed");
+  for (const selector of bannedSelectors) {
+    assert(!html.includes(selector), `removed component selector still in HTML: ${selector}`);
+    assert(!appCss.includes(selector), `removed component selector still in app.css: ${selector}`);
+  }
 
   const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]);
   equal(new Set(ids).size, ids.length, "duplicate ids");
@@ -565,70 +964,247 @@ check("index.html semantic structure", () => {
   const order = [
     'class="horizon horizon-daily"',
     'class="horizon horizon-inputs"',
-    'class="horizon horizon-scoreboard"',
-    'class="reading-key"'
+    'class="horizon horizon-scoreboard bio"'
   ].map((marker) => html.indexOf(marker));
-  for (const at of order) assert(at >= 0, "horizon/aside marker missing");
-  assert(order.every((at, i) => i === 0 || at > order[i - 1]), "DOM order must be 01, 02, 03, Reading key");
-
-  const indices = [...html.matchAll(/<span class="pillar-index"[^>]*>(\d{2})<\/span>/g)].map((m) => m[1]);
-  equal(indices.join(","), "01,02,03,04,05,06,07", "pillar index order");
+  for (const at of order) assert(at >= 0, "horizon marker missing");
+  assert(order.every((at, i) => i === 0 || at > order[i - 1]), "DOM order must be Daily Rhythm, Inputs & Guardrails, Health Biomarkers");
 });
 
-check("index.html renders the icon-only theme toggle", () => {
+check("index.html renders the icon and label theme toggle", () => {
   const buttonMatch = html.match(/<button[^>]*data-theme-toggle[^>]*>([\s\S]*?)<\/button>/);
   assert(buttonMatch, "theme toggle button missing");
   const opening = buttonMatch[0].slice(0, buttonMatch[0].indexOf(">") + 1);
   assert(/\bhidden\b/.test(opening), "theme toggle must start hidden");
   assert(/aria-label="Switch to (dark|light) theme"/.test(opening), "theme toggle needs an action aria-label");
   const inner = buttonMatch[1];
-  equal((inner.match(/<svg\b/g) ?? []).length, 2, "theme toggle needs moon and sun SVGs");
-  equal((inner.match(/stroke="currentColor"/g) ?? []).length, 2, "theme icons must use currentColor");
+  equal((inner.match(/<svg\b/g) ?? []).length, 2, "theme toggle icon count");
+  equal((html.match(/<svg\b/g) ?? []).length, 2, "index.html must contain only the two theme icons");
+  assert(
+    inner.includes('class="theme-icon theme-icon-moon"') && inner.includes('class="theme-icon theme-icon-sun"'),
+    "moon and sun icons missing"
+  );
   equal((inner.match(/aria-hidden="true"/g) ?? []).length, 2, "theme icons must be aria-hidden");
-  const leftover = inner
-    .replace(/<!--[\s\S]*?-->/g, "")
-    .replace(/<svg[\s\S]*?<\/svg>/g, "")
-    .trim();
-  assert(leftover === "", `theme toggle must be icon-only, found: ${leftover.slice(0, 40)}`);
+  equal((inner.match(/focusable="false"/g) ?? []).length, 2, "theme icons must set focusable false");
+  assert(!/<path\b/i.test(inner), "theme icons must use simple primitives, not paths");
+  assert(
+    html.includes('<mask id="theme-moon-mask">') && inner.includes('mask="url(#theme-moon-mask)"'),
+    "moon mask missing"
+  );
+  assertIconMarkup(inner, "theme toggle");
+  assert(/<span class="theme-label">Dark<\/span>/.test(inner), "theme toggle must show the action word Dark initially");
+  const innerText = inner.replace(/<[^>]+>/g, "").trim();
+  equal(innerText, "Dark", "theme toggle rendered label");
   const jsSource = read("js/app.js");
-  assert(!jsSource.includes("textContent"), "js/app.js must not overwrite the theme button content");
-  assert(jsSource.includes('setAttribute("aria-label", "Switch to " + next + " theme")'), "JS must update aria-label without replacing icon content");
+  assert(
+    jsSource.includes('button.querySelector(".theme-label")'),
+    "JS must target the theme label span"
+  );
+  assert(
+    jsSource.includes('label.textContent = next === "dark" ? "Dark" : "Light";'),
+    "JS must update the visible theme label span"
+  );
+  assert(!jsSource.includes("button.textContent ="), "JS must not overwrite the button content and remove icons");
+  assert(
+    jsSource.includes('setAttribute("aria-label", "Switch to " + next + " theme")'),
+    "JS must update the theme button aria-label"
+  );
 });
 
-check("index.html carries the corrected evidence and schematic panel", () => {
+check("index.html carries the Scorecard Bento and biomarker panel", () => {
   const requiredStrings = [
     "7–8 h",
     "5–7k",
-    "≥25 g",
-    "RDA → UL",
-    "nightly reference¹",
-    "steps / day²",
-    "fibre daily³",
-    "Schematic bands · not to scale",
-    "not to scale",
-    "risk-stratified",
-    "ApoB",
-    "g/L",
-    "GLINR Studios",
-    "thesvg"
+    "2–3 L",
+    "25 g+",
+    "nightly reference",
+    "steps / day",
+    "fluids / day",
+    "fibre daily",
+    "Consistent wake anchor · cool, dark room · humidity",
+    "Daily walk · squats · push-ups · wall sits · planks",
+    "Heavy-sweat days: a sprinkle of iodised salt",
+    "Psyllium · chia · oats · milk for fibre and protein",
+    "Omega-3",
+    "Creatine",
+    "Magnesium glycinate",
+    "Vitamin D + K2",
+    "Smoking",
+    "Alcohol",
+    "Ultra-processed foods",
+    "Reheated oils",
+    "Trans fats",
+    "Health Biomarkers",
+    "Sources &amp; notes",
+    "&lt;120/80",
+    "&lt;5.7",
+    "&lt;1",
+    "&lt;0.8",
+    "&lt;2.6",
+    "&gt;1.0 men",
+    "&gt;1.3 women",
+    "Blood pressure",
+    "Long-term glucose",
+    "Inflammation",
+    "Atherogenic particles",
+    "LDL cholesterol",
+    "HDL cholesterol",
+    "General information — not medical advice. Targets are common reference goals; individual goals vary.",
+    "Singapore units: mmHg · mmol/L · g/L · % · mg/L"
   ];
   for (const text of requiredStrings) {
     assert(html.includes(text), `expected copy missing: ${text}`);
   }
-  for (const banned of ["10k", "7–9 h", "25–30 g", "draft figures", "data poster sample"]) {
-    assert(!html.toLowerCase().includes(banned.toLowerCase()), `stale draft copy found: ${banned}`);
+  assert(
+    /<h1 id="page-title">The <em>long-run<\/em> essentials\.<\/h1>/.test(html),
+    "h1 must keep its exact wording and trailing full stop"
+  );
+  assert(
+    html.includes(
+      "A calm, evidence-based reference for the habits and markers that shape healthspan in Singapore — with the guideline anchors visible up front."
+    ),
+    "hero lede sentence must keep its exact wording and full stop"
+  );
+  for (const removed of [
+    "RDA–UL",
+    "safe range",
+    "exposures to cut",
+    "Reference targets · individual goals vary.",
+    "Reference target",
+    "card-metric--compact",
+    "card-list-body",
+    "marker-label",
+    "marker-goal",
+    "bio-focus",
+    "GLINR",
+    "thesvg",
+    "creativecommons",
+    "CC BY",
+    'class="credit"',
+    "horizon-desc",
+    "What repeats every day.",
+    "What goes in — and what stays out."
+  ]) {
+    assert(!html.includes(removed), `removed copy or markup still present: ${removed}`);
   }
-  equal((html.match(/class="marker"/g) ?? []).length, 6, "marker count");
-  equal((html.match(/class="marker-track"/g) ?? []).length, 6, "marker track count");
-  equal((html.match(/<dt class="stat-label">/g) ?? []).length, 3, "stat ribbon entries");
-  equal((html.match(/class="stat-value"/g) ?? []).length, 3, "stat ribbon values");
+  for (const banned of [
+    "10k",
+    "7–9 h",
+    "25–30 g",
+    "draft figures",
+    "data poster sample",
+    "schematic",
+    "not to scale",
+    "risk-stratified",
+    "reading key",
+    "gold standard",
+    "gold-standard",
+    "signal report"
+  ]) {
+    assert(!html.toLowerCase().includes(banned.toLowerCase()), `removed copy found: ${banned}`);
+  }
+  equal((html.match(/class="scorecard\b/g) ?? []).length, 6, "scorecard count");
+  equal((html.match(/class="scorecard scorecard--daily(?: scorecard--live)?"/g) ?? []).length, 3, "daily scorecard count");
+  equal((html.match(/scorecard--list/g) ?? []).length, 2, "list scorecard count");
+  equal((html.match(/class="marker-card"/g) ?? []).length, 6, "marker card count");
+  equal((html.match(/class="marker-unit"/g) ?? []).length, 6, "marker unit count");
+  equal((html.match(/class="marker-desc"/g) ?? []).length, 6, "marker description count");
+  equal((html.match(/class="marker-target/g) ?? []).length, 6, "marker target count");
+  equal((html.match(/class="marker-label"/g) ?? []).length, 0, "marker label should be removed");
   for (const unit of ["mmHg", "%", "mg/L", "g/L", "mmol/L"]) {
     assert(html.includes(`>${unit}<`), `marker unit missing: ${unit}`);
   }
-  assert((html.match(/https:\/\//g) ?? []).length >= 5, "footer needs sources and icon credit links");
-  assert(footerHtml.includes('class="sources"') && footerHtml.includes("GeroScience 2025") && footerHtml.includes("2026 ACC Scientific Statement") && footerHtml.includes("WHO 2023 carbohydrate guideline"), "footer source citations incomplete");
-  assert(footerHtml.includes("https://creativecommons.org/licenses/by/4.0/"), "CC BY 4.0 credit link missing");
-  assert(footerHtml.includes("https://thesvg.org/"), "thesvg credit link missing");
+  const detailsMatch = footerHtml.match(/<details class="footer-disclosure">([\s\S]*?)<\/details>/);
+  assert(detailsMatch, "footer must use a native details disclosure");
+  const detailsHtml = detailsMatch[0];
+  assert(!/^<details[^>]*\sopen\b/.test(detailsHtml), "footer disclosure must be collapsed by default");
+  assert(
+    detailsHtml.includes('<summary class="footer-summary">Sources &amp; notes</summary>'),
+    "footer summary label missing"
+  );
+  assert(
+    !footerHtml.replace(detailsHtml, "").replace(/<\/?footer\b[^>]*>/g, "").trim(),
+    "all footer notes and citations must live inside the disclosure"
+  );
+  const sourcesMatch = footerHtml.match(/<ol class="sources"[\s\S]*?<\/ol>/);
+  assert(sourcesMatch, "footer sources list missing");
+  equal((sourcesMatch[0].match(/<li>/g) ?? []).length, 8, "source entry count");
+  const sourceEntries = [...sourcesMatch[0].matchAll(/<li>([\s\S]*?)<\/li>/g)].map((match) => match[1]);
+  for (const entry of sourceEntries) {
+    assert(entry.includes(" — "), `source entry must read "Label — Source": ${entry.slice(0, 40)}`);
+    assert(entry.includes("<a "), `source entry needs a citation link: ${entry.slice(0, 40)}`);
+    const entryText = decodeEntities(entry.replace(/<[^>]+>/g, "")).trim();
+    assert(!/\.$/.test(entryText), `source entry should not end with a period: ${entry.slice(0, 40)}`);
+  }
+  for (const inner of [
+    "General information — not medical advice.",
+    "Singapore units: mmHg · mmol/L · g/L · % · mg/L",
+    'class="sources"'
+  ]) {
+    assert(detailsHtml.includes(inner), `footer disclosure missing ${inner}`);
+  }
+  const requiredSources = [
+    "GeroScience 2025",
+    "2026 ACC Scientific Statement",
+    "EFSA 2010",
+    "HealthHub Singapore",
+    "WHO 2023 carbohydrate guideline",
+    "2025 AHA/ACC blood pressure guideline",
+    "ADA 2026 Standards of Care",
+    "AHA/CDC statement",
+    "MOH/ACE lipid guidance",
+    "NLA 2024 ApoB consensus",
+    "https://link.springer.com/article/10.1007/s11357-025-01592-y",
+    "https://www.acc.org/latest-in-cardiology/journal-scans/2026/10/14/09/58/acc-scientific-statement-calls-for-exercise-prescription",
+    "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2010.1459",
+    "https://www.healthhub.sg/health-conditions/dehydration-adults",
+    "https://www.ncbi.nlm.nih.gov/sites/books/NBK594788/",
+    "https://www.ahajournals.org/doi/full/10.1161/HYP.0000000000000249",
+    "https://diabetesjournals.org/care/article/49/Supplement_1/S27/163926/2-Diagnosis-and-Classification-of-Diabetes",
+    "https://www.ahajournals.org/doi/full/10.1161/01.cir.0000052939.59093.45",
+    "https://www.ace-hta.gov.sg/healthcare-professionals/acg/lipids-title-test/",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC11734832/"
+  ];
+  for (const source of requiredSources) {
+    assert(footerHtml.includes(source), `footer source missing: ${source}`);
+  }
+});
+
+check("bundled fonts cover every rendered glyph", () => {
+  const fontFiles = [
+    "assets/fonts/newsreader-latin.woff2",
+    "assets/fonts/newsreader-italic-latin.woff2",
+    "assets/fonts/publicsans-latin.woff2"
+  ];
+  const union = new Set();
+  for (const file of fontFiles) {
+    const cps = woff2Codepoints(file);
+    assert(cps.size >= 150, `${file} has an unexpectedly small cmap (${cps.size})`);
+    for (const cp of cps) union.add(cp);
+  }
+  for (const ch of ["<", ">", "–", "—", "·", "×", "+", "%"]) {
+    assert(union.has(ch.codePointAt(0)), `bundled fonts do not cover ${ch}`);
+  }
+  let text = html
+    .replace(/<script[\s\S]*?<\/script>/gi, "")
+    .replace(/<style[\s\S]*?<\/style>/gi, "");
+  text = decodeEntities(text.replace(/<[^>]+>/g, ""));
+  const missing = new Set();
+  for (const ch of text) {
+    const cp = ch.codePointAt(0);
+    if (cp > 32 && !union.has(cp)) {
+      missing.add(`${ch} (U+${cp.toString(16).toUpperCase().padStart(4, "0")})`);
+    }
+  }
+  assert(
+    missing.size === 0,
+    `rendered text uses glyphs missing from the bundled fonts: ${[...missing].join(", ")}`
+  );
+  for (const bannedGlyph of ["\u2265", "\u2192", "\u2082"]) {
+    assert(
+      !html.includes(bannedGlyph),
+      `unsupported glyph U+${bannedGlyph.codePointAt(0).toString(16).toUpperCase()} used in index.html`
+    );
+  }
 });
 
 check("index.html head metadata", () => {
@@ -661,20 +1237,22 @@ check("index.html uses only existing relative URLs (https allowed only in footer
     }
     if (ref.startsWith("#")) continue;
     assert(!ref.startsWith("/"), `root-relative URL not allowed: ${ref}`);
-    assert(!/^[a-z][a-z0-9+.-]*:/i.test(ref), `external URL only allowed for footer source/credit links: ${ref}`);
+    assert(!/^[a-z][a-z0-9+.-]*:/i.test(ref), `external URL only allowed for footer source citations: ${ref}`);
     const path = ref.split(/[?#]/)[0];
     if (path === "./" || path === "") {
       assert(exists("index.html"), "home link target missing");
+    } else if (path.endsWith("/")) {
+      assert(exists(`${path}index.html`), `missing local target: ${ref}`);
     } else {
       assert(exists(path), `missing local target: ${ref}`);
     }
   }
-  assert(footerExternal >= 5, `expected footer source and credit links, found ${footerExternal}`);
+  equal(footerExternal, 10, "footer source citation link count");
 });
 
 const manifest = JSON.parse(read("manifest.json"));
 
-check("manifest.json is valid and Phase 1 only", () => {
+check("manifest.json is valid and truthful", () => {
   equal(manifest.name, "Macro Longevity", "manifest name");
   equal(manifest.short_name, "Longevity", "manifest short_name");
   equal(manifest.lang, "en-SG", "manifest lang");
@@ -716,16 +1294,20 @@ check("icon PNG dimensions match their roles", () => {
 
 const sw = read("sw.js");
 
-check("service worker precaches exactly the Phase 1 shell", () => {
-  assert(sw.includes('const VERSION = "phase1-v2";'), "VERSION must be phase1-v2");
+check("service worker precaches exactly the Phase 2 shell", () => {
+  assert(sw.includes('const VERSION = "phase2-v10";'), "VERSION must be phase2-v10");
   const block = sw.match(/const PRECACHE = \[([\s\S]*?)\];/);
   assert(block, "PRECACHE array missing");
   const entries = [...block[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]);
   const expected = [
     "./index.html",
+    "./sleep/index.html",
     "./styles/tokens.css",
     "./styles/app.css",
+    "./styles/sleep.css",
     "./js/app.js",
+    "./js/sleep.js",
+    "./js/vendor/d3-sleep.min.js",
     "./manifest.json",
     "./assets/fonts/newsreader-latin.woff2",
     "./assets/fonts/newsreader-italic-latin.woff2",
@@ -745,6 +1327,11 @@ check("service worker precaches exactly the Phase 1 shell", () => {
     assert(exists(entry.slice(2)), `precache target missing: ${entry}`);
   }
   assert(sw.includes('const SHELL = "./index.html";'), "SHELL constant");
+  assert(sw.includes('const SLEEP_SHELL = "./sleep/index.html";'), "SLEEP_SHELL constant missing");
+  assert(sw.includes("function shellFor(url)"), "shellFor navigation helper missing");
+  assert(sw.includes("caches.match(shellFor(url))"), "navigation fallback must use shellFor");
+  assert(sw.includes('/(?:^|\\/)sleep$/'), "service worker must match /sleep without a trailing slash");
+  assert(sw.includes("Response.redirect("), "service worker must redirect /sleep to /sleep/");
   assert(sw.includes('request.mode === "navigate"'), "navigation handling missing");
   assert(!/^https?:/im.test(sw), "service worker references an external URL");
   assert(!/archivo|plexmono/i.test(sw), "legacy font in service worker precache");
@@ -753,19 +1340,1277 @@ check("service worker precaches exactly the Phase 1 shell", () => {
 check("responsive layout contract is present", () => {
   assert(appCss.includes("@media (min-width: 48rem)"), "48rem breakpoint missing");
   assert(appCss.includes("@media (min-width: 78rem)"), "78rem breakpoint missing");
+  assert(appCss.includes("@media (min-width: 90rem) and (min-height: 66rem)"), "bento breakpoint missing");
   assert(appCss.includes("@media (prefers-reduced-motion: reduce)"), "reduced-motion rule missing");
   assert(appCss.includes("min-height: 44px"), "44px touch target rule missing");
-  assert(appCss.includes("width: 44px") && appCss.includes("height: 44px"), "44px theme button rule missing");
+  const toggleStart = appCss.indexOf(".theme-toggle {");
+  assert(toggleStart !== -1, "theme toggle rule missing");
+  const toggleBlock = cssBlockAt(appCss, toggleStart);
+  assert(
+    toggleBlock.includes("min-width: 44px") && toggleBlock.includes("min-height: 44px"),
+    "text theme toggle must keep 44px minimum targets"
+  );
+  assert(
+    !/^\s*(width|height)\s*:/m.test(toggleBlock),
+    "text theme toggle must size from content, not a fixed width/height"
+  );
+  for (const expected of [
+    "display: inline-flex",
+    "align-items: center",
+    "justify-content: center",
+    "gap: 0.375rem",
+    "font-family: var(--font-sans)",
+    "font-size: var(--text-meta)",
+    "font-weight: var(--weight-meta)",
+    "line-height: var(--leading-meta)",
+    "letter-spacing: var(--tracking-meta)",
+    "border: 1px solid transparent",
+    "border-radius: var(--radius-xs)"
+  ]) {
+    assert(toggleBlock.includes(expected), `text theme toggle must set ${expected}`);
+  }
+  const toggleHoverStart = appCss.indexOf(".theme-toggle:hover {");
+  assert(toggleHoverStart !== -1, "theme toggle hover rule missing");
+  const toggleHoverBlock = cssBlockAt(appCss, toggleHoverStart);
+  assert(
+    toggleHoverBlock.includes("background-color: var(--color-surface)") &&
+      toggleHoverBlock.includes("border-color: var(--color-rule)"),
+    "theme toggle hover must raise the surface and reveal the hairline border"
+  );
+  const toggleActiveStart = appCss.indexOf(".theme-toggle:active {");
+  assert(toggleActiveStart !== -1, "theme toggle active rule missing");
+  const toggleActiveBlock = cssBlockAt(appCss, toggleActiveStart);
+  assert(
+    toggleActiveBlock.includes("background-color: var(--color-rule)"),
+    "theme toggle active must use the hairline tone"
+  );
   assert(appCss.includes("outline: 2px solid var(--color-accent)"), "visible focus ring missing");
-  assert(appCss.includes("min-height: 3rem"), "row rhythm rule missing");
-  assert(appCss.includes(":root[data-theme=\"dark\"] .theme-icon-sun"), "dark theme sun icon rule missing");
-  assert(appCss.includes("prefers-color-scheme: dark"), "OS dark icon rule missing");
-  assert(appCss.includes(":root:not([data-theme=\"light\"]) .theme-icon-sun"), "OS dark guarded icon rule missing");
-  for (const tone of ["--color-ochre", "--color-oxide", "--color-indigo", "--color-accent-soft"]) {
+  assert(appCss.includes(":where(a, button, summary):focus-visible"), "disclosure summary needs a focus ring");
+  assert(appCss.includes(".footer-disclosure"), "footer disclosure styles missing");
+  assert(
+    appCss.includes(".footer-disclosure[open] > .footer-summary::after"),
+    "footer disclosure open state missing"
+  );
+  const summaryStart = appCss.indexOf(".footer-summary {");
+  assert(summaryStart !== -1, ".footer-summary rule missing");
+  const summaryBlock = cssBlockAt(appCss, summaryStart);
+  assert(summaryBlock.includes("min-height: 44px"), "footer summary must keep a 44px target");
+  const sourcesStart = appCss.indexOf(".sources {");
+  assert(sourcesStart !== -1, ".sources rule missing");
+  const sourcesBlock = cssBlockAt(appCss, sourcesStart);
+  assert(
+    sourcesBlock.includes("display: grid") &&
+      sourcesBlock.includes("grid-template-columns: minmax(0, 1fr)") &&
+      sourcesBlock.includes("counter-reset: source"),
+    "source citations must stay a single-column numbered list"
+  );
+  const mdStart = appCss.indexOf("@media (min-width: 48rem)");
+  const mdBlock = cssBlockAt(appCss, mdStart);
+  assert(!mdBlock.includes(".sources"), "48rem must not override the single-column sources list");
+  const wideStart = appCss.indexOf("@media (min-width: 78rem)");
+  const wideBlock = cssBlockAt(appCss, wideStart);
+  assert(!wideBlock.includes(".sources"), "78rem must not override the single-column sources list");
+  const reducedStart = appCss.indexOf("@media (prefers-reduced-motion: reduce)");
+  assert(reducedStart !== -1, "reduced-motion rule missing");
+  const reducedBlock = cssBlockAt(appCss, reducedStart);
+  assert(
+    reducedBlock.includes(".theme-toggle") && reducedBlock.includes(".footer-summary::after"),
+    "reduced motion must cover the theme toggle and disclosure chevron"
+  );
+  assert(appCss.includes("min-height: 3rem"), "header rhythm rule missing");
+  for (const [selector, tone] of [
+    [".horizon-daily", "--color-accent"],
+    [".horizon-inputs", "--color-ochre"],
+    [".horizon-scoreboard", "--color-indigo"]
+  ]) {
+    const start = appCss.indexOf(`${selector} {`);
+    assert(start !== -1, `${selector} rule missing`);
+    const block = cssBlockAt(appCss, start);
+    assert(block.includes(`--group-tone: var(${tone})`), `${selector} must define its group tone`);
+  }
+  for (const selector of [".horizon-title", ".bio-kicker"]) {
+    const start = appCss.indexOf(`${selector} {`);
+    assert(start !== -1, `${selector} rule missing`);
+    const block = cssBlockAt(appCss, start);
+    assert(block.includes("var(--group-tone"), `${selector} must use the group tone`);
+    assert(!appCss.includes(`${selector}::before`), `${selector} must not draw a bullet dot`);
+  }
+  assert(!appCss.includes(".horizon-desc"), "group subtitle rule must be removed");
+  const ledeBlocks = [...appCss.matchAll(/\.lede\s*\{/g)].map((match) => cssBlockAt(appCss, match.index));
+  assert(ledeBlocks.length >= 1, ".lede rules missing");
+  for (const block of ledeBlocks) {
+    assert(!/max-width\s*:/.test(block), ".lede must not be width-capped");
+  }
+  const heroBlocks = [...appCss.matchAll(/\.hero\s*\{/g)].map((match) => cssBlockAt(appCss, match.index));
+  assert(heroBlocks.length >= 3, "hero padding rules missing");
+  for (const block of heroBlocks) {
+    assert(/padding-block:\s*var\(--space-\d+\);/.test(block), "hero padding must use a symmetric single value");
+    assert(!/padding-(top|bottom)\s*:/.test(block), "hero must not set asymmetric padding");
+  }
+  const pageBlocks = [...appCss.matchAll(/\.page\s*\{/g)].map((match) => cssBlockAt(appCss, match.index));
+  assert(pageBlocks.length >= 3, "page padding rules missing");
+  for (const block of pageBlocks) {
+    assert(/padding-block:\s*0(?:\s|;)/.test(block), "page padding-top must be zero so hero gaps stay symmetric");
+  }
+  for (const tone of [
+    "--color-ochre",
+    "--color-oxide",
+    "--color-indigo",
+    "--color-indigo-soft",
+    "--color-card-signal",
+    "--color-card-ochre",
+    "--color-card-oxide",
+    "--color-card-indigo"
+  ]) {
     assert(appCss.includes(`var(${tone})`), `app.css does not use ${tone}`);
   }
-  for (const marker of [".horizon-daily", ".horizon-inputs", ".horizon-scoreboard", ".reading-key", "grid-column", "grid-row"]) {
-    assert(appCss.includes(marker), `report grid placement missing ${marker}`);
+  for (const marker of [
+    ".scorecard",
+    ".card-list",
+    ".card-grid",
+    ".marker-grid",
+    ".marker-card",
+    ".bio",
+    ".report-grid",
+    ".pillars",
+    "grid-template-rows: minmax(min-content, 0.94fr) minmax(min-content, 1.06fr)",
+    "grid-template-columns: repeat(6, minmax(0, 1fr))",
+    "margin-top: auto"
+  ]) {
+    assert(appCss.includes(marker), `report layout rules missing ${marker}`);
+  }
+  const narrowStart = appCss.indexOf("@media (max-width: 24rem)");
+  assert(narrowStart !== -1, "narrow marker breakpoint missing");
+  const narrowBlock = cssBlockAt(appCss, narrowStart);
+  assert(narrowBlock.includes(".marker-grid"), "narrow breakpoint must target .marker-grid");
+  assert(
+    narrowBlock.includes("grid-template-columns: minmax(0, 1fr)"),
+    "narrow breakpoint must collapse marker cards to one column"
+  );
+  const bentoStart = appCss.indexOf("@media (min-width: 90rem) and (min-height: 66rem)");
+  const bentoBlock = appCss.slice(bentoStart);
+  assert(!bentoBlock.includes(".sources"), "bento tier must not override the single-column sources list");
+  assert(bentoBlock.includes("display: flex") && bentoBlock.includes("flex-direction: column"), "bento shell must be a flex column");
+  assert(bentoBlock.includes("grid-template-rows: minmax(min-content, 0.94fr) minmax(min-content, 1.06fr)"), "bento report rows missing");
+  const iconStart = appCss.indexOf(".theme-icon {");
+  assert(iconStart !== -1, "theme icon sizing rule missing");
+  const iconBlock = cssBlockAt(appCss, iconStart);
+  for (const expected of ["display: block", "flex: none", "width: 0.875rem", "height: 0.875rem"]) {
+    assert(iconBlock.includes(expected), `theme icon rule must set ${expected}`);
+  }
+  assertIconSwapCss(appCss, "theme-icon", "app.css");
+  assert(!bentoBlock.includes(".theme-icon"), "theme icon rules must live outside the bento tier");
+  assert(!appCss.includes(".credit"), "footer credit rules must be removed");
+});
+
+check("index.html adds the Sleep tab and one live Sleep card", () => {
+  const nav = html.match(/<nav class="pillar-tabs" aria-label="Pillars">([\s\S]*?)<\/nav>/);
+  assert(nav, "pillar tabs nav missing");
+  const tabs = [...nav[1].matchAll(/<a class="pillar-tab"[^>]*>([\s\S]*?)<\/a>/g)];
+  equal(tabs.length, 1, "only the Sleep tab exists");
+  assert(tabs[0][0].includes('href="sleep/"'), "Sleep tab must link to sleep/");
+  assert(!tabs[0][0].includes("aria-current"), "Sleep tab is not current on the home page");
+  equal(decodeEntities(tabs[0][1]).trim(), "Sleep", "tab label");
+  assert(!/>Scorecard</.test(html), "no Scorecard tab allowed");
+  equal((html.match(/scorecard--live/g) ?? []).length, 1, "exactly one live scorecard");
+  const live = html.match(/<article class="scorecard scorecard--daily scorecard--live"[\s\S]*?<\/article>/);
+  assert(live, "live Sleep scorecard missing");
+  assert(live[0].includes('<a class="card-link" href="sleep/">Sleep</a>'), "Sleep card needs a real link");
+  assert(live[0].includes('aria-labelledby="card-sleep"'), "Sleep card label missing");
+  const cards = [...html.matchAll(/<article class="scorecard[\s\S]*?<\/article>/g)].map((match) => match[0]);
+  equal(cards.length, 6, "scorecard article count");
+  for (const card of cards) {
+    if (card === live[0]) continue;
+    assert(!/<a\b/.test(card), "inert scorecards must not contain links");
+  }
+  assert(
+    /<a class="wordmark" href="\.\/"[^>]*>Macro Longevity<\/a>/.test(html),
+    "wordmark must return home"
+  );
+});
+
+check("Sleep page keeps semantic structure, shared shell and three visible sections", () => {
+  equal((sleepHtml.match(/<main\b/g) ?? []).length, 1, "main count");
+  equal((sleepHtml.match(/<h1\b/g) ?? []).length, 1, "h1 count");
+  equal((sleepHtml.match(/<h2\b/g) ?? []).length, 3, "section h2 count");
+  equal((sleepHtml.match(/<h3\b/g) ?? []).length, 4, "subheading h3 count");
+  equal((sleepHtml.match(/<h4\b/g) ?? []).length, 0, "supplement h4 count");
+  assert(
+    /<h1 class="sr-only" id="sleep-title" tabindex="-1">Sleep<\/h1>/.test(sleepHtml),
+    "Sleep h1 missing or not programmatically focusable"
+  );
+  assert(sleepHtml.includes('<html lang="en-SG">'), "html lang");
+  assert(sleepHtml.includes('name="viewport"'), "viewport meta missing");
+  assert(sleepHtml.includes('rel="manifest" href="../manifest.json"'), "manifest link missing");
+  assert(sleepHtml.includes('rel="icon"'), "favicon link missing");
+  assert(sleepHtml.includes('rel="apple-touch-icon"'), "apple touch icon missing");
+  assert(!/<style[\s>]/i.test(sleepHtml), "inline style block found");
+  assert(!/<script(?![^>]*\bsrc=)[^>]*>/i.test(sleepHtml), "inline script found");
+  assert(!/\sstyle="/i.test(sleepHtml), "inline style attribute found");
+  assert(sleepHtml.indexOf("<h1") < sleepHtml.indexOf("<h2"), "h2 appears before h1");
+  assert(sleepHtml.indexOf("<h2") < sleepHtml.indexOf("<h3"), "h3 appears before h2");
+  assert(sleepHtml.includes('class="skip-link" href="#sleep-main"'), "skip link must target #sleep-main");
+  assert(sleepHtml.includes('id="sleep-main"'), "#sleep-main target missing");
+  const ids = [...sleepHtml.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]);
+  equal(new Set(ids).size, ids.length, "duplicate ids");
+  for (const match of sleepHtml.matchAll(/\saria-labelledby="([^"]+)"/g)) {
+    for (const id of match[1].split(/\s+/)) {
+      assert(ids.includes(id), `aria-labelledby references missing id ${id}`);
+    }
+  }
+  const chapters = [...sleepHtml.matchAll(/<section class="chapter[^"]*"[^>]*\bdata-chapter="([a-z]+)"/g)].map((match) => match[1]);
+  equal(chapters.join(","), "night,room,helpers", "section order");
+  equal((sleepHtml.match(/<section class="chapter[\s"]/g) ?? []).length, 3, "section count");
+  assert(
+    !/<section class="chapter[^"]*"[^>]*\bhidden\b/.test(sleepHtml),
+    "every Sleep chapter must stay visible on the single page"
+  );
+  const headerMatch = sleepHtml.match(/<header class="site-header">([\s\S]*?)<\/header>/);
+  assert(headerMatch, "Sleep site header missing");
+  const headerMarkup = headerMatch[1];
+  equal((headerMarkup.match(/<a\b/g) ?? []).length, 1, "Sleep header link count");
+  equal((headerMarkup.match(/<button\b/g) ?? []).length, 1, "Sleep header button count");
+  assert(
+    headerMarkup.includes('<a class="wordmark" href="../" aria-label="Macro Longevity — home">Macro Longevity</a>') &&
+      headerMarkup.includes('class="theme-toggle"') && headerMarkup.includes("data-theme-toggle"),
+    "Sleep header must keep only the wordmark home link and theme toggle"
+  );
+  assert(
+    !/<nav\b|pillar-tab|chapter-nav|header-actions|menuToggle|header-util|data-motion-toggle|data-open-sources/.test(headerMarkup),
+    "Sleep header must not carry pillar tabs, chapter nav, utilities or pause controls"
+  );
+  const navMatches = [...sleepHtml.matchAll(/<nav\b[^>]*>([\s\S]*?)<\/nav>/g)];
+  equal(navMatches.length, 1, "Sleep page navigation count");
+  assert(
+    navMatches[0][0].startsWith('<nav class="sleep-nav" aria-label="Pillars">'),
+    "responsive Sleep navigation landmark missing"
+  );
+  const navLinks = [...navMatches[0][1].matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)];
+  equal(navLinks.length, 1, "Sleep navigation item count");
+  assert(
+    navLinks[0][1].includes('class="sleep-nav-item is-active"') &&
+      navLinks[0][1].includes('href="./"') &&
+      navLinks[0][1].includes('aria-current="page"'),
+    "single Sleep navigation link must be current"
+  );
+  equal(decodeEntities(navLinks[0][2].replace(/<[^>]+>/g, "")).trim(), "Sleep", "Sleep navigation label");
+  assert(
+    navMatches[0][1].includes('id="sleep-nav-moon-mask"') &&
+      navMatches[0][1].includes('fill="currentColor"') &&
+      navMatches[0][1].includes('mask="url(#sleep-nav-moon-mask)"'),
+    "Sleep navigation icon must use currentColor and a unique mask"
+  );
+  const shellIndex = sleepHtml.indexOf('<div class="sleep-shell">');
+  const sleepNavIndex = sleepHtml.indexOf('<nav class="sleep-nav"');
+  const contentIndex = sleepHtml.indexOf('<div class="sleep-content">');
+  assert(
+    shellIndex !== -1 && sleepNavIndex > shellIndex && sleepNavIndex < contentIndex,
+    "Sleep navigation must sit inside the shell before the content"
+  );
+  assert(
+    !sleepHtml.includes("data-chapter-link") && !sleepHtml.includes("data-menu-link") &&
+      !sleepHtml.includes("data-motion-toggle") && !sleepHtml.includes("data-open-sources") &&
+      !sleepHtml.includes("data-back-top") && !sleepHtml.includes("chapterMenu") && !sleepHtml.includes("menuToggle"),
+    "chapter links, contents menu and utility hooks must be removed"
+  );
+  assert(!/<p class="kicker"/.test(sleepHtml), "numbered chapter kickers must be removed");
+  const chapterNumberProbe = sleepHtml
+    .replace(/<footer[\s\S]*?<\/footer>/g, "")
+    .replace(/<svg\b[\s\S]*?<\/svg>/g, "");
+  assert(!/\b0[123]\b/.test(chapterNumberProbe), "01/02/03 chapter numbering must be removed outside footer citations and SVG markers");
+  assert(!sleepHtml.includes('class="chap"') && !sleepHtml.includes('class="chap '), "old chapter switching controls must be removed");
+  assert(!sleepHtml.includes("chapdock") && !sleepHtml.includes("chapnav"), "old chapter wrappers must be removed");
+  assert(!sleepHtml.includes("data-chap="), "old chapter switching attributes must be removed");
+  for (const banned of ["viewHome", "mockbar", "Phase 2 mockup", "homeBtn", 'id="approve"']) {
+    assert(!sleepHtml.includes(banned), `mock-only markup still present: ${banned}`);
+  }
+});
+
+check("sleep/index.html head metadata and theme toggle", () => {
+  const title = sleepHtml.match(/<title>([^<]+)<\/title>/)?.[1] ?? "";
+  const description = sleepHtml.match(/<meta name="description" content="([^"]+)"/)?.[1] ?? "";
+  assert(title.length >= 20 && title.length <= 65, `title length ${title.length}`);
+  assert(description.length >= 70 && description.length <= 160, `description length ${description.length}`);
+  assert(title.includes("Sleep") && title.includes("Macro Longevity"), "Sleep title missing");
+  assert(sleepHtml.includes('<meta name="theme-color" content="#F4F0E8">'), "initial theme-color");
+  assert(!/<link[^>]+rel="canonical"/.test(sleepHtml), "canonical URL waits for a known deployment origin");
+  for (const font of [
+    "../assets/fonts/newsreader-latin.woff2",
+    "../assets/fonts/newsreader-italic-latin.woff2",
+    "../assets/fonts/publicsans-latin.woff2"
+  ]) {
+    assert(sleepHtml.includes(`<link rel="preload" href="${font}"`), `preload missing for ${font}`);
+  }
+  for (const href of ["../styles/tokens.css", "../styles/app.css", "../styles/sleep.css"]) {
+    assert(sleepHtml.includes(`<link rel="stylesheet" href="${href}">`), `stylesheet missing: ${href}`);
+  }
+  assert(sleepHtml.includes('<script src="../js/app.js"></script>'), "shared app.js missing");
+  assert(
+    sleepHtml.indexOf('<script src="../js/vendor/d3-sleep.min.js" defer></script>') !== -1,
+    "local D3 script missing"
+  );
+  assert(sleepHtml.indexOf('<script src="../js/sleep.js" defer></script>') !== -1, "sleep.js missing");
+  assert(
+    sleepHtml.indexOf("../js/vendor/d3-sleep.min.js") < sleepHtml.indexOf("../js/sleep.js"),
+    "D3 must load before sleep.js"
+  );
+  const buttonMatch = sleepHtml.match(/<button[^>]*data-theme-toggle[^>]*>([\s\S]*?)<\/button>/);
+  assert(buttonMatch, "theme toggle button missing");
+  const opening = buttonMatch[0].slice(0, buttonMatch[0].indexOf(">") + 1);
+  assert(/\bhidden\b/.test(opening), "theme toggle must start hidden");
+  assert(/aria-label="Switch to (dark|light) theme"/.test(opening), "theme toggle needs an action aria-label");
+  equal((sleepHtml.match(/<button[^>]*data-theme-toggle/g) ?? []).length, 1, "theme toggle count");
+  const inner = buttonMatch[1];
+  equal((inner.match(/<svg\b/g) ?? []).length, 2, "theme toggle icon count");
+  equal((inner.match(/aria-hidden="true"/g) ?? []).length, 2, "theme icons must be aria-hidden");
+  equal((inner.match(/focusable="false"/g) ?? []).length, 2, "theme icons must set focusable false");
+  assert(!/<path\b/i.test(inner), "theme icons must use simple primitives, not paths");
+  assert(inner.includes('class="theme-icon theme-icon-moon"') && inner.includes('class="theme-icon theme-icon-sun"'), "moon and sun icons missing");
+  assert(inner.includes('<mask id="theme-moon-mask">') && inner.includes('mask="url(#theme-moon-mask)"'), "moon mask missing");
+  assert(/<span class="theme-label">Dark<\/span>/.test(inner), "theme toggle must show the action word Dark initially");
+});
+
+check("sleep/index.html uses only existing relative URLs (https only in source citations)", () => {
+  const footerStart = sleepHtml.indexOf("<footer");
+  assert(footerStart !== -1, "footer missing");
+  let external = 0;
+  for (const match of sleepHtml.matchAll(/\s(href|src)="([^"]+)"/g)) {
+    const attr = match[1];
+    const ref = match[2];
+    const inFooter = match.index > footerStart;
+    if (attr === "href" && ref.startsWith("https://")) {
+      assert(inFooter, `external URL outside footer: ${ref}`);
+      external += 1;
+      continue;
+    }
+    if (ref.startsWith("#")) continue;
+    assert(!ref.startsWith("/"), `root-relative URL not allowed: ${ref}`);
+    assert(!/^[a-z][a-z0-9+.-]*:/i.test(ref), `external URL only allowed for footer sources: ${ref}`);
+    const path = ref.split(/[?#]/)[0];
+    if (path === "") continue;
+    let target;
+    if (path === "../") target = "index.html";
+    else if (path === "./") target = "sleep/index.html";
+    else if (path.startsWith("../")) target = path.slice(3);
+    else target = `sleep/${path}`;
+    if (target.endsWith("/")) target += "index.html";
+    assert(exists(target), `missing local target: ${ref} -> ${target}`);
+  }
+  equal(external, 40, "sleep footer source link count");
+});
+
+check("Sleep inline SVG colours stay on tokens and classes", () => {
+  const svgs = sleepHtml.match(/<svg\b[\s\S]*?<\/svg>/g) ?? [];
+  assert(svgs.length >= 3, "expected inline SVGs on the Sleep page");
+  for (const svg of svgs) {
+    const withoutMasks = svg.replace(/<mask\b[\s\S]*?<\/mask>/g, "");
+    assert(!/#[0-9a-f]{3,8}\b/i.test(withoutMasks), "inline SVG uses a raw hex colour outside a mask");
+    assert(!/\brgba?\(|\bhsla?\(/i.test(withoutMasks), "inline SVG uses a raw rgb/hsl colour outside a mask");
+    for (const match of withoutMasks.matchAll(/\b(fill|stroke)="([^"]*)"/g)) {
+      const value = match[2];
+      if (value === "none" || value === "currentColor" || value.startsWith("url(#")) continue;
+      assert(false, `inline SVG ${match[1]} must use a token class or currentColor: ${value}`);
+    }
+  }
+});
+
+check("Sleep footer keeps notes and citations inside a collapsed disclosure", () => {
+  const footerMatch = sleepHtml.match(/<footer\b[\s\S]*?<\/footer>/);
+  assert(footerMatch, "footer missing");
+  const footer = footerMatch[0];
+  const details = footer.match(/<details class="footer-disclosure"\s+id="sourcesDisclosure">([\s\S]*?)<\/details>/);
+  assert(details, "footer must use a native details disclosure");
+  assert(!/^<details[^>]*\sopen\b/.test(details[0]), "footer disclosure must be collapsed by default");
+  assert(details[0].includes('<summary class="footer-summary">Sources &amp; notes</summary>'), "footer summary label missing");
+  assert(
+    !footer.replace(details[0], "").replace(/<\/?footer\b[^>]*>/g, "").trim(),
+    "all footer notes and citations must live inside the disclosure"
+  );
+  const ol = details[0].match(/<ol class="sources"[\s\S]*?<\/ol>/);
+  assert(ol, "sources list missing");
+  const entries = [...ol[0].matchAll(/<li>([\s\S]*?)<\/li>/g)].map((match) => match[1]);
+  equal(entries.length, 17, "source entry count");
+  for (const entry of entries) {
+    assert(entry.includes(" — "), `source entry must read "Label — Source": ${entry.slice(0, 40)}`);
+    assert(entry.includes('<a href="https://'), `source entry needs a citation link: ${entry.slice(0, 40)}`);
+    const entryText = decodeEntities(entry.replace(/<[^>]+>/g, "")).trim();
+    assert(!/\.$/.test(entryText), `source entry should not end with a period: ${entry.slice(0, 40)}`);
+  }
+  for (const copy of [
+    "General information — not medical advice.",
+    "Singapore units: °C · % RH · ppm · dB · mg · h",
+    "Supplements are not US FDA-approved for sleep.",
+    "US openFDA/DailyMed records were checked",
+    "EU, UK, AU and CA regulators were not",
+    "FAERS/CAERS reports are voluntary"
+  ]) {
+    assert(details[0].includes(copy), `footer caveat missing: ${copy}`);
+  }
+  assert(details[0].includes("H-1079-2026"), "Adndale recall citation H-1079-2026 missing");
+  assert(details[0].includes("H-0218-2027"), "Ashwagandha recall citation H-0218-2027 missing");
+});
+
+check("Sleep page carries the approved copy, helpers and caveats", () => {
+  const requiredHtml = [
+    "7–8 h",
+    "nightly reference",
+    "One night, three moves.",
+    "Fix the room first.",
+    "Tap a number in the room — four settings do most of the work.",
+    "Helpers, ranked by evidence.",
+    "Rule out clinical causes first; for chronic insomnia, CBT-I is first-line. Then start with the free levers, and supplements and melatonin sized by the evidence.",
+    "Everyday levers and supplements",
+    "ACP 2016: cognitive behavioural therapy for insomnia is initial treatment — by self-help, web, phone or clinician.",
+    "Low mood, anxiety or chronic insomnia — ask a clinician to check underlying causes.",
+    "24–26 °C",
+    "RH under 60%",
+    "CO<sub>2</sub>",
+    "Levers &amp; supplements",
+    "Caffeine",
+    "Alcohol",
+    "Exercise",
+    "Warm shower",
+    "Supplements",
+    "Rule out first",
+    "Some sleep problems need a clinician, not a supplement.",
+    "CBT-I",
+    "Cool room · fixed wake ·",
+    "0% baseline",
+    "A marker, not a verdict.",
+    "All-cause mortality vs the 7–8 h baseline · 79 observational cohorts",
+    "Linked — not proven cause.",
+    "People sleeping 9+ h had 34% higher all-cause mortality",
+    "Example window: 23:00–07:00 sleep block (7–8 h). Dark, quiet, 24–26 °C and RH under 60%.",
+    "21:00",
+    "23:00–07:00",
+    "07:00",
+    "Practical example windows",
+    "guidance, not a proven target",
+    "General information — not medical advice."
+  ];
+  for (const text of requiredHtml) {
+    assert(sleepHtml.includes(text), `expected Sleep copy missing: ${text}`);
+  }
+  for (const removed of [
+    "only approved use in NZ",
+    "age 55+",
+    "self-help, web, phone, app",
+    "CO₂",
+    "Tap the room",
+    "Tap anything",
+    "Tap a group",
+    "Supplements people ask about",
+    "Also asked about",
+    "Melatonin is a clock tool, not a sleeping pill.",
+    "<dd>reference</dd>",
+    "A marker, not a goal.",
+    "Shift work",
+    "Four settings do most of the work.",
+    "Check first — levers &amp; supplements",
+    "Start with the free levers, then supplements and melatonin sized by the evidence. Rule out clinical causes first; for chronic insomnia, CBT-I is first-line.",
+    "room-chips",
+    "rchip",
+    "supp-bar",
+    "supp-face",
+    "AASM 2026",
+    "If sleep breaks, fix the cause first.",
+    "Sleep length is a signal, not a score. Regular nights are about timing.",
+    "CBT-I helps; the cause matters too.",
+    "All-cause mortality vs the 7–8 h goal · 79 observational cohorts",
+    "<dd>Goal</dd>",
+    "Regular night",
+    "Time the light.",
+    "Dim lights &amp; screens down",
+    "id=\"longCard\"",
+    "long-card",
+    "care-long",
+    "care-stack",
+    "night-dial",
+    "night-list",
+    "data-chap=\"care\"",
+    "data-chapter=\"care\"",
+    "04 · Care"
+  ]) {
+    assert(!sleepHtml.includes(removed), `removed or wrong Sleep copy still present: ${removed}`);
+  }
+  assert(!/\bshift\b/i.test(sleepHtml + sleepJs + sleepCss), "shift-work wording must be removed from Sleep");
+  const requiredJs = [
+    "Magnesium glycinate",
+    "Chamomile",
+    "Kiwifruit",
+    "Tart cherry",
+    "L-theanine",
+    "Weighted blanket",
+    "Glycine",
+    "Valerian",
+    "Taurine",
+    "Ashwagandha",
+    "CBD",
+    "Melatonin",
+    "No human sleep trial of taurine alone.",
+    "CO<sub>2</sub> under 800 ppm",
+    "Dark · under 35 dB",
+    "Steady sound can mask intermittent noise, but loud continuous noise still disrupts sleep.",
+    "I² 88% and 9/10 studies at high bias risk.",
+    "No — Singapore legal stop",
+    "SG prohibited",
+    "No clear benefit",
+    "Safety flag",
+    "A clock tool, not a sleeping pill.",
+    "Circadin 2 mg prolonged-release",
+    "Clock tool",
+    "Cut-off ~9 h before bed",
+    "No nightcap",
+    "Aerobic first",
+    "10 min, 1–2 h before bed",
+    "Example window: 21:00 dim lights and screens (2 h before sleep)",
+    "21:30 start wind-down (90 min before)",
+    "Example window: 23:00–07:00 sleep block (7–8 h)",
+    "Example window: 07:00 wake + bright light (within 30 min)",
+    "keep the same wake time on weekends"
+  ];
+  for (const text of requiredJs) {
+    assert(sleepJs.includes(text), `expected Sleep script copy missing: ${text}`);
+  }
+});
+
+check("D3 vendor file is local, attributed, and loaded before sleep.js", () => {
+  assert(d3Vendor.startsWith("/*! d3-sleep.min.js — local D3 v7.9.0 subset"), "D3 vendor banner missing");
+  assert(d3Vendor.includes("d3-selection, d3-scale, d3-shape, d3-array, d3-ease"), "D3 module list missing from banner");
+  assert(d3Vendor.includes("ISC license"), "D3 license note missing from banner");
+  assert(d3Vendor.includes("var d3=(()=>") || d3Vendor.includes("var d3=(()"), "D3 global bundle missing");
+  assert(d3Vendor.length > 40000, "D3 subset is unexpectedly small");
+  assert(d3License.includes("Copyright 2010-2023 Mike Bostock"), "D3 license copyright missing");
+  assert(d3License.includes("Permission to use, copy, modify"), "D3 license text missing");
+  assert(sleepHtml.indexOf("../js/vendor/d3-sleep.min.js") < sleepHtml.indexOf("../js/sleep.js"), "D3 must precede sleep.js");
+  assert(!/<script[^>]+src="https?:/i.test(sleepHtml), "sleep page must not load a remote script");
+  assert(!/d3@|unpkg|jsdelivr|cdnjs/i.test(sleepHtml + sleepJs), "sleep page references a D3 CDN");
+});
+
+check("Sleep stylesheet and script stay on tokens and meet target and type floors", () => {
+  assert(!/#[0-9a-f]{3,8}\b/i.test(sleepCss), "sleep.css contains a raw hex color");
+  assert(!/\brgba?\(|\bhsla?\(/i.test(sleepCss), "sleep.css contains a raw rgb/hsl color");
+  assert(!/gradient\(/i.test(sleepCss), "sleep.css contains a CSS gradient");
+  assert(!/box-shadow|text-shadow/i.test(sleepCss), "sleep.css contains a shadow");
+  assert(!/overflow-x\s*:\s*hidden/i.test(sleepCss), "sleep.css must not hide overflow");
+  assert(!/#[0-9a-f]{3,8}\b/i.test(sleepJs), "sleep.js contains a raw hex color");
+  assert(!/\brgba?\(|\bhsla?\(/i.test(sleepJs), "sleep.js contains a raw rgb/hsl color");
+  for (const match of sleepCss.matchAll(/font-family\s*:\s*([^;]+);/g)) {
+    assert(/^var\(--font-(serif|sans)\)$/.test(match[1].trim()), `sleep.css has a raw font-family: ${match[1].trim()}`);
+  }
+  const jsLocalVars = {};
+  for (const match of sleepJs.matchAll(/setProperty\(\s*["'](--[a-z0-9-]+)["']/g)) {
+    jsLocalVars[match[1]] = "runtime";
+  }
+  const sleepVars = { ...allTokenVars, ...extractVars(sleepCss), ...jsLocalVars };
+  for (const match of sleepCss.matchAll(/var\(\s*(--[a-z0-9-]+)\b/g)) {
+    assert(sleepVars[match[1]], `sleep.css references missing custom property ${match[1]}`);
+  }
+  for (const match of sleepJs.matchAll(/var\(\s*(--[a-z0-9-]+)\b/g)) {
+    assert(sleepVars[match[1]], `sleep.js references missing custom property ${match[1]}`);
+  }
+  for (const match of sleepCss.matchAll(/font-size\s*:\s*([^;]+);/g)) {
+    const value = match[1].trim();
+    if (value.startsWith("clamp(")) {
+      const min = value.match(/^clamp\(([\d.]+)rem/);
+      assert(min && parseFloat(min[1]) >= 0.75, `sleep.css clamp font-size drops below 0.75rem: ${value}`);
+    } else if (value.endsWith("rem")) {
+      assert(parseFloat(value) >= 0.75, `sleep.css font-size below 0.75rem: ${value}`);
+    } else if (value.endsWith("px")) {
+      assert(parseFloat(value) >= 12, `sleep.css font-size below 12px: ${value}`);
+    } else if (value.startsWith("var(--")) {
+      assert(allTokenVars[value.slice(4, -1).trim()], `sleep.css font-size references missing token ${value}`);
+    } else if (!value.endsWith("em")) {
+      assert(false, `sleep.css uses an unapproved font-size value: ${value}`);
+    }
+  }
+  const rule = (selector) => {
+    const start = sleepCss.indexOf(`${selector} {`);
+    assert(start !== -1, `sleep.css missing ${selector} rule`);
+    return cssBlockAt(sleepCss, start);
+  };
+  assert(rule(".station").includes("min-height: 46px"), ".station must keep a 44px+ target");
+  assert(rule(".duration-summary").includes("min-height: 44px"), "duration caveat summary must keep a 44px target");
+  assert(rule(".node-text").includes("opacity: 1"), ".node-text must stay fully opaque for AA contrast");
+  assert(rule(".node-back").includes("fill: var(--night)"), ".node-back must be an opaque night disc");
+  assert(rule(".node-core").includes("opacity: 0.45"), ".node-core inactive opacity must stay 0.45");
+  assert(
+    /\.arc-node\.is-active \.node-core\s*\{[^}]*opacity:\s*1/.test(sleepCss),
+    "active node core must be opaque"
+  );
+  const backIndex = sleepJs.indexOf('"node-back"');
+  const coreIndex = sleepJs.indexOf('"node-core"');
+  assert(backIndex !== -1 && coreIndex !== -1 && backIndex < coreIndex, "night node backing disc must precede the core");
+  assert(
+    /nodes\.append\("circle"\)\.attr\("r", 10\.5\)\.attr\("class", "node-back"\)/.test(sleepJs),
+    "night node backing disc missing"
+  );
+  const colors = frontmatter.colors;
+  for (const tone of ["night-signal", "night-indigo", "night-ochre"]) {
+    const core = mixHex(colors[tone], colors.night, 0.45);
+    const inactive = contrast(colors["night-ink"], core);
+    assert(inactive >= 4.5, `inactive night node label on ${tone} is ${inactive.toFixed(2)}:1`);
+    const active = contrast(colors.night, colors[tone]);
+    assert(active >= 4.5, `active night node label on ${tone} is ${active.toFixed(2)}:1`);
+  }
+  for (const selector of [".cfchip"]) {
+    assert(rule(selector).includes("min-height: 44px"), `${selector} must keep a 44px target`);
+  }
+  assert(!sleepCss.includes(".rchip") && !sleepCss.includes(".room-chips"), "removed Room chip styles still present");
+  assert(rule(".supp-row").includes("min-height: 44px"), ".supp-row must keep a 44px+ target");
+  assert(rule(".supp-close").includes("width: 44px") && rule(".supp-close").includes("height: 44px"), ".supp-close must keep a 44px target");
+  assert(rule(".to-top").includes("min-width: 44px") && rule(".to-top").includes("min-height: 44px"), ".to-top must keep a 44px+ target");
+  assert(rule(".rp-close").includes("width: 44px") && rule(".rp-close").includes("height: 44px"), ".rp-close must keep a 44px target");
+  assert(rule(".hot").includes("width: 44px") && rule(".hot").includes("height: 44px"), ".hot must keep a 44px target");
+  const reducedStart = sleepCss.indexOf("@media (prefers-reduced-motion: reduce)");
+  assert(reducedStart !== -1, "sleep.css reduced-motion rule missing");
+  const reducedBlock = cssBlockAt(sleepCss, reducedStart);
+  for (const selector of [".star", ".fan", ".air path", ".hot-dot::before", ".cbt-path", ".room-pop", ".room-pop.is-open", ".scene", ".supp-row", ".supp-detail", ".to-top", ".duration-summary::after", ".sleep-nav-item"]) {
+    assert(reducedBlock.includes(selector), `reduced motion must cover ${selector}`);
+  }
+  assert(
+    sleepCss.includes(".sleep-body .sleep-main") && sleepCss.includes(".sleep-body .site-footer") &&
+      sleepCss.includes("--sleep-header-h: 3rem") && sleepCss.includes("--sleep-rail-w: 11rem") &&
+      sleepCss.includes("--sleep-bottom-nav-h: 3.5rem") && !sleepCss.includes("--sleep-max") &&
+      sleepCss.includes("@media (min-width: 64rem)"),
+    "Sleep must keep its full-width dossier shell, responsive navigation vars, focal staging and footer"
+  );
+  assert(
+    rule(".sleep-shell").includes("width: 100%") && rule("html").includes("scrollbar-gutter: auto") &&
+      /\.sleep-body\s+\.site-header\s*\{[^}]*width:\s*100%[^}]*max-width:\s*none/.test(sleepCss) &&
+      rule(".chapter").includes("padding-inline: max(var(--gutter), env(safe-area-inset-left, 0px))") &&
+      !/--sleep-max\b/.test(sleepCss),
+    "Sleep page and top bar must span the full viewport width with safe gutters"
+  );
+  assert(
+    !/\.chap(?![a-z-])/.test(sleepCss) && !sleepCss.includes("chapdock") && !sleepCss.includes("chapnav") &&
+      !sleepCss.includes("chapter-nav") && !sleepCss.includes("chapter-menu") && !sleepCss.includes("chapter-link") &&
+      !sleepCss.includes("menu-toggle") && !sleepCss.includes("header-actions") && !sleepCss.includes("header-util") &&
+      !sleepCss.includes("is-motion-paused") && !sleepCss.includes("has-menu-open") && !/\.kicker\s*\{/.test(sleepCss),
+    "old chapter navigation, contents menu, header utilities, kickers and pause styles must be removed"
+  );
+  assert(!sleepCss.includes("scroll-padding-top"), "chapter scroll padding must be removed");
+  assert(!sleepCss.includes("@media (min-width: 62rem)") && !sleepCss.includes("60rem"), "old rail widening breakpoints must be removed");
+  assert(!/@media \(min-width: 80rem\)/.test(sleepCss) && !/@media \(max-width: 26rem\)/.test(sleepCss), "obsolete header utility breakpoints must be removed");
+  const desktopFullStart = sleepCss.indexOf("@media (min-width: 64rem)");
+  const desktopFullBlock = desktopFullStart === -1 ? "" : cssBlockAt(sleepCss, desktopFullStart);
+  assert(
+    rule(".chapter").includes("padding-inline: max(var(--gutter), env(safe-area-inset-left, 0px))") &&
+      rule(".chapter--night").includes("background-color: var(--night)") &&
+      /\.chapter--room,\s*\.chapter--helpers\s*\{[^}]*min-height:\s*calc\(100svh - var\(--sleep-header-h\)\)/.test(desktopFullBlock) &&
+      /\.night-focal\s*\{[^}]*min-height:\s*calc\(100svh - var\(--sleep-header-h\)\)/.test(desktopFullBlock),
+    "full-height chapter acts must be scoped inside the desktop breakpoint"
+  );
+  const durationStart = sleepCss.indexOf(".duration-band {");
+  assert(durationStart !== -1, "duration band rule missing");
+  assert(
+    cssBlockAt(sleepCss, durationStart).includes("border-top: 1px solid var(--night-hairline)"),
+    "duration band must be separated inside the night card by a hairline"
+  );
+  const durationCompareRule = sleepCss.match(/^\.duration-compare \{[\s\S]*?^\}/m);
+  assert(
+    durationCompareRule && durationCompareRule[0].includes("grid-template-columns: repeat(3, minmax(0, 1fr))") &&
+      rule(".duration-compare > .is-baseline").includes("var(--night-signal)") &&
+      rule(".duration-compare .is-baseline dd").includes("color: var(--night-signal)"),
+    "duration band must show a three-stop scale with a distinguished baseline"
+  );
+  assert(
+    rule(".duration-summary:focus-visible").includes("outline: 2px solid var(--night-signal)") &&
+      rule(".duration-caveat[open] .duration-summary::after").includes("rotate(-135deg)"),
+    "duration caveat needs a visible focus ring and open state"
+  );
+  assert(rule(".arc-band").includes("stroke-opacity: 0.24"), "active station segment band must stay subtle");
+  assert(
+    sleepJs.includes("var bandPaths = SEGMENTS.map") &&
+      sleepJs.includes("function morphBand(index)") &&
+      sleepJs.includes('arc.band.attr("d", arc.bandPaths[index])') &&
+      sleepJs.includes('arc.band.attr("d", arc.pathAt(arc.bandT0, arc.bandT1, 208, 32))') &&
+      sleepJs.includes("morphBand(index)"),
+    "station changes must morph and recolour the active arc segment along the curve"
+  );
+  assert(
+    sleepJs.includes("function buildNight()") && sleepJs.includes("function buildRoom()") &&
+      sleepJs.includes("function buildHelpers()"),
+    "single-page boot must initialise night, room and helpers visuals"
+  );
+  for (const dead of [
+    ".care-stack", ".night-card", ".night-dial", ".night-list", ".long-card", ".long-inner", ".long-face", ".long-toggle",
+    ".room-chips", ".rchip", ".supp-bar", ".supp-bar-fill", ".supp-row-inner", ".supp-face", ".supp-name-wrap",
+    ".supp-back-left", ".supp-back-right", ".supp-action", "perspective:", "rotateY"
+  ]) {
+    assert(!sleepCss.includes(dead), `old or removed Sleep style still present: ${dead}`);
+  }
+  assert(!sleepJs.includes("supp-bar") && !sleepJs.includes("supp-face") && !sleepJs.includes("supp-action") && !sleepJs.includes("rchip"), "removed supplement/Room script hooks still present");
+  assert(
+    /\.sleep-header-wrap\s*\{[^}]*position:\s*sticky[^}]*width:\s*100%/.test(sleepCss) &&
+      /\.supp-detail\s*\{[^}]*position:\s*sticky/.test(sleepCss),
+    "Sleep must anchor its full-width sticky header and wide supplement pane"
+  );
+  const sleepHeaderRule = rule(".sleep-body .site-header");
+  assert(
+    sleepHeaderRule.includes("display: flex") && sleepHeaderRule.includes("justify-content: space-between") &&
+      sleepHeaderRule.includes("min-height: var(--sleep-header-h)"),
+    "Sleep top bar must be a flexible 48px wordmark-plus-toggle bar"
+  );
+  const navRule = rule(".sleep-nav");
+  const navItemRule = rule(".sleep-nav-item");
+  assert(
+    navRule.includes("position: fixed") && navRule.includes("left: 0") && navRule.includes("right: 0") &&
+      navRule.includes("bottom: 0") && navRule.includes("z-index: 25") &&
+      navRule.includes("justify-content: center") &&
+      navRule.includes("min-height: calc(var(--sleep-bottom-nav-h) + env(safe-area-inset-bottom, 0px))") &&
+      navRule.includes("border-top: 1px solid var(--color-rule)") &&
+      navRule.includes("background-color: var(--color-bg)"),
+    "mobile Sleep navigation must be a fixed app-style bottom bar with safe-area height"
+  );
+  assert(
+    navItemRule.includes("min-height: calc(var(--sleep-bottom-nav-h) - 1px)") && navItemRule.includes("min-width: 64px") &&
+      rule('.sleep-nav-item[aria-current="page"]').includes("color: var(--color-accent)") &&
+      rule('.sleep-nav-item[aria-current="page"]::before').includes("background-color: var(--color-accent)") &&
+      rule(".sleep-nav-item:focus-visible").includes("outline: 2px solid var(--color-accent)") &&
+      rule(".sleep-nav-item:focus-visible").includes("outline-offset: -2px") &&
+      rule(".sleep-nav-label").includes("font-size: 0.75rem"),
+    "mobile Sleep nav item must keep a 44px+ target, accent indicator and focus ring"
+  );
+  assert(
+    rule(".sleep-nav-item::before").includes("height: 2px") &&
+      rule(".sleep-nav-icon").includes("width: 1rem") && rule(".sleep-nav-icon").includes("height: 1rem"),
+    "mobile Sleep nav needs its top indicator and 16px icon"
+  );
+  assert(
+    rule(".sleep-body .site-footer").includes("calc(var(--sleep-bottom-nav-h) + 4rem + env(safe-area-inset-bottom, 0px))") &&
+      /\.night-focal\s*\{[^}]*min-height:\s*calc\(100svh - var\(--sleep-header-h\) - var\(--sleep-bottom-nav-h\) - env\(safe-area-inset-bottom, 0px\)\)/.test(sleepCss) &&
+      /@media \(width < 64rem\)\s*\{[\s\S]*?\.to-top\s*\{[^}]*bottom:\s*calc\(var\(--sleep-bottom-nav-h\) \+ var\(--space-3\) \+ env\(safe-area-inset-bottom, 0px\)\)/.test(sleepCss),
+    "mobile bottom nav must clear the Night focal view, footer and Top shortcut"
+  );
+  const desktopBreakStart = sleepCss.indexOf("@media (min-width: 64rem)");
+  const desktopBreak = desktopBreakStart === -1 ? "" : cssBlockAt(sleepCss, desktopBreakStart);
+  assert(
+    /\.sleep-shell\s*\{[^}]*display:\s*grid[^}]*grid-template-columns:\s*var\(--sleep-rail-w\)\s+minmax\(0,\s*1fr\)/.test(desktopBreak) &&
+      /\.sleep-nav\s*\{[^}]*position:\s*sticky[^}]*top:\s*var\(--sleep-header-h\)[^}]*height:\s*calc\(100svh - var\(--sleep-header-h\)\)/.test(desktopBreak) &&
+      /\.sleep-nav\s*\{[^}]*border-right:\s*1px solid var\(--color-rule\)/.test(desktopBreak) &&
+      /\.sleep-nav-item\[aria-current="page"\]\s*\{[^}]*border-color:\s*color-mix\(in srgb,\s*var\(--color-accent\) 42%,\s*var\(--color-rule\)\)[^}]*background-color:\s*var\(--color-accent-soft\)/.test(desktopBreak) &&
+      /\.sleep-nav-item::before\s*\{[^}]*width:\s*3px/.test(desktopBreak) &&
+      /\.sleep-nav-item:focus-visible\s*\{[^}]*outline-offset:\s*2px/.test(desktopBreak),
+    "desktop Sleep navigation must become a sticky 11rem left rail with active background and left bar"
+  );
+  assert(
+    /\.sleep-nav-item\s*\{[^}]*min-height:\s*44px/.test(desktopBreak) &&
+      /\.sleep-body\s+\.site-footer\s*\{[^}]*padding-bottom:\s*max\(5rem,\s*calc\(4\.5rem \+ env\(safe-area-inset-bottom,\s*0px\)\)\)/.test(desktopBreak),
+    "desktop Sleep rail item must keep a 44px target and restore footer bottom padding"
+  );
+  assert(
+    /\.night-focal,\s*\.room-focal\s*\{[^}]*position:\s*sticky[^}]*top:\s*var\(--sleep-header-h\)/.test(desktopBreak),
+    "desktop Night and Room focal stages must be sticky below the header"
+  );
+  assert(
+    /\.night-focal\s*\{[^}]*z-index:\s*0/.test(desktopBreak) &&
+      rule(".duration-band").includes("background-color: var(--night)") &&
+      rule(".duration-band").includes("z-index: 1"),
+    "duration sheet must paint opaquely above the sticky Night focal stage"
+  );
+  assert(
+    !/\.nightcard\s*\{[^}]*overflow:\s*hidden/.test(sleepCss) &&
+      /\.sky\s*\{[^}]*overflow:\s*clip/.test(sleepCss),
+    "sticky focal ancestors must not clip with overflow hidden; sky uses clip"
+  );
+  assert(
+    !/scroll-snap/.test(sleepCss) && !/(^|[;{\s])scroll-behavior\s*:/m.test(sleepCss),
+    "Sleep must not use scroll-snap or CSS scroll-jacking"
+  );
+  const narrowStart = sleepCss.indexOf("@media (max-width: 35rem)");
+  assert(narrowStart !== -1, "narrow phone breakpoint missing");
+  const narrowBlock = cssBlockAt(sleepCss, narrowStart);
+  assert(
+    narrowBlock.includes(".room-pop {") && !narrowBlock.includes(".rchip"),
+    "narrow phone styles must fit the Room popup without chip rules"
+  );
+  const wideStart = sleepCss.indexOf("@media (min-width: 48rem)");
+  assert(
+    wideStart !== -1 &&
+      cssBlockAt(sleepCss, wideStart).includes("grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr)") &&
+      cssBlockAt(sleepCss, wideStart).includes(".supp-close {"),
+    "wide view must split the supplement list and evidence pane in two columns"
+  );
+  for (const side of ["below", "above", "left", "right"]) {
+    assert(
+      rule(`.room-pop[data-side="${side}"]`).includes("--pop-x") && rule(`.room-pop[data-side="${side}"]`).includes("--pop-y"),
+      `directional popup offset missing for ${side}`
+    );
+  }
+  assert(sleepCss.includes(".to-top.is-visible") && sleepCss.includes("env(safe-area-inset-bottom"), "Top button visibility and safe-area rules missing");
+  assert(sleepCss.includes("@media (width < 64rem)") && !sleepCss.includes("63.99rem") && sleepCss.includes(".to-top span"), "Top button must collapse to its 44px icon below 64rem");
+  assert(rule(".takeaway").includes("background-color: var(--night-raised)") && rule(".takeaway").includes("border: 1px solid var(--night-hairline)"), "takeaway strip must keep a visible boundary in both themes");
+  assert(sleepJs.includes("setSupp(state.supp, true);") && sleepJs.includes("if (id === \"supplements\")"), "Supplements chip must render the pane once with the panel reveal");
+  assert(sleepCss.includes(".duration-caveat[open] .duration-caveat-body") && sleepCss.includes(".footer-disclosure[open] .footer-panel"), "Caveat and footer disclosure reveals missing");
+  assert(sleepCss.includes("@keyframes panelReveal") && sleepCss.includes("@keyframes riseIn"), "Sleep micro-interaction keyframes missing");
+  const sourcesStart = sleepCss.indexOf(".sleep-body .sources li {");
+  assert(
+    sourcesStart !== -1 && cssBlockAt(sleepCss, sourcesStart).includes("padding-left: 1.75rem"),
+    "two-digit footer citation markers need extra clearance"
+  );
+  assert(sleepCss.includes(".hot[data-room=\"temp\"]"), "hotspot positions must be CSS-driven");
+});
+
+check("Sleep dossier shell, reduced motion and charts stay wired", () => {
+  assert(sleepHtml.includes('<div class="sleep-header-wrap">'), "sticky header wrapper missing");
+  assert(sleepHtml.includes('<div class="sleep-shell">'), "dossier shell missing");
+  const headerMatch = sleepHtml.match(/<header class="site-header">([\s\S]*?)<\/header>/);
+  assert(headerMatch, "Sleep site header missing");
+  const headerMarkup = headerMatch[1];
+  equal((headerMarkup.match(/<a\b/g) ?? []).length, 1, "Sleep header link count");
+  equal((headerMarkup.match(/<button\b/g) ?? []).length, 1, "Sleep header button count");
+  assert(
+    /<a class="wordmark" href="\.\.\/" aria-label="Macro Longevity — home">Macro Longevity<\/a>/.test(headerMarkup) &&
+      /<button class="theme-toggle"[^>]*data-theme-toggle[^>]*hidden/.test(headerMarkup),
+    "Sleep header must contain only the wordmark home link and hidden theme toggle"
+  );
+  assert(
+    !/<nav\b|pillar-tab|chapter-nav|header-actions|menuToggle|header-util|data-motion-toggle|data-open-sources/.test(headerMarkup),
+    "Sleep header must not carry pillar tabs, chapter nav, utilities or pause controls"
+  );
+  const navMatch = sleepHtml.match(/<nav class="sleep-nav" aria-label="Pillars">([\s\S]*?)<\/nav>/);
+  assert(navMatch, "responsive Sleep navigation missing");
+  const navItems = [...navMatch[1].matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)];
+  equal(navItems.length, 1, "Sleep navigation item count");
+  assert(
+    navItems[0][1].includes('class="sleep-nav-item is-active"') &&
+      navItems[0][1].includes('href="./"') &&
+      navItems[0][1].includes('aria-current="page"'),
+    "single Sleep navigation item must link to the pillar and be current"
+  );
+  equal(decodeEntities(navItems[0][2].replace(/<[^>]+>/g, "")).trim(), "Sleep", "Sleep navigation label");
+  assert(
+    navMatch[1].includes('id="sleep-nav-moon-mask"') &&
+      navMatch[1].includes('fill="currentColor"') &&
+      navMatch[1].includes('mask="url(#sleep-nav-moon-mask)"'),
+    "Sleep navigation icon must use currentColor and a unique mask"
+  );
+  equal((sleepHtml.match(/<nav\b/g) ?? []).length, 1, "Sleep page navigation count");
+  const shellStart = sleepHtml.indexOf('<div class="sleep-shell">');
+  const navStart = sleepHtml.indexOf('<nav class="sleep-nav"');
+  const contentStart = sleepHtml.indexOf('<div class="sleep-content">');
+  assert(
+    shellStart !== -1 && navStart > shellStart && navStart < contentStart,
+    "Sleep navigation must sit inside the shell before the content"
+  );
+  assert(
+    !sleepHtml.includes("data-chapter-link") && !sleepHtml.includes("data-menu-link") &&
+      !sleepHtml.includes("data-motion-toggle") && !sleepHtml.includes("data-open-sources") &&
+      !sleepHtml.includes("data-back-top") && !sleepHtml.includes("chapterMenu") && !sleepHtml.includes("menuToggle"),
+    "chapter navigation, contents menu and utility hooks must be removed"
+  );
+  assert(!/<p class="kicker"/.test(sleepHtml) && !/\.kicker\s*\{/.test(sleepCss), "chapter kickers must be removed");
+  const numberedProbe = sleepHtml
+    .replace(/<footer[\s\S]*?<\/footer>/g, "")
+    .replace(/<svg\b[\s\S]*?<\/svg>/g, "");
+  assert(!/\b0[123]\b/.test(numberedProbe), "01/02/03 chapter numbering must be removed outside footer citations and SVG markers");
+  assert(sleepHtml.includes('id="durationBand"') && sleepHtml.includes('id="durationChart"') === false, "duration chart host must be script-built beside the semantic list");
+  assert(sleepHtml.includes('<dl class="duration-compare">'), "semantic duration list must remain in markup as the chart text equivalent");
+  assert(sleepHtml.includes("data-reveal"), "progressive reveal hooks missing");
+
+  for (const fn of [
+    "function systemReduced()", "function bindReducedMotion()", "function snapStaticMotion()",
+    "function finishActiveAnims()", "function buildDurationChart()", "function drawDurationChart(",
+    "function drawCbtPath(", "function buildReveals()", "function buildTopButton()",
+    "function scrollTopAndFocus()", "function buildHelpers()", "function buildNight()", "function buildRoom()"
+  ]) {
+    assert(sleepJs.includes(fn), `Sleep script missing ${fn}`);
+  }
+  for (const removed of [
+    "motionPaused", "state.motionPaused", "is-motion-paused", "data-motion-toggle", "syncMotionUI",
+    "setMotionPaused", "buildMotionToggle", "buildChapterNav", "buildChapterMenu", "openChapterMenu",
+    "closeChapterMenu", "menuFocusables", "navQuery", "state.menuOpen", "has-menu-open",
+    "data-chapter-link", "data-menu-link", "data-open-sources", "data-back-top", "Pause motion"
+  ]) {
+    assert(!sleepJs.includes(removed), `removed navigation or manual pause token still present: ${removed}`);
+  }
+  assert(
+    sleepJs.includes("DURATION_DATA") && sleepJs.includes("d3.scaleLinear().domain([0, 40])") &&
+      sleepJs.includes('label: "Under 7 h"') && sleepJs.includes('label: "7–8 h"') && sleepJs.includes('label: "9+ h"') &&
+      sleepJs.includes('text: "0% baseline"') && sleepJs.includes('rows.className = "dc-rows"') &&
+      sleepJs.includes('compare.insertAdjacentElement("afterend", chart)') &&
+      sleepJs.includes('band.classList.add("has-chart")') && sleepJs.includes('chart.setAttribute("aria-hidden", "true")'),
+    "D3 sleep-duration bar chart must keep the semantic list as its accessible equivalent"
+  );
+  assert(
+    sleepJs.includes('document.documentElement.classList.add("has-sleep-motion")') &&
+      sleepJs.includes("new IntersectionObserver") && sleepJs.includes("is-revealed") &&
+      sleepJs.includes("finishActiveAnims()") && sleepJs.includes("snapStaticMotion()") &&
+      sleepJs.includes("motionQuery.addEventListener") && sleepJs.includes("motionQuery.addListener"),
+    "reveal staging and reduced-motion change handling missing"
+  );
+  assert(
+    sleepJs.includes('window.scrollTo({ top: 0, left: 0, behavior: systemReduced() ? "auto" : "smooth" })') &&
+      sleepJs.includes("title.focus({ preventScroll: true })") &&
+      sleepJs.includes("if (systemReduced() || !ms)") && sleepJs.includes("if (systemReduced() || !el.animate)") &&
+      sleepJs.includes('if (!("IntersectionObserver" in window) || systemReduced())'),
+    "reduced-motion gating and Top focus behavior missing"
+  );
+  assert(
+    sleepCss.includes(".sleep-header-wrap {") && sleepCss.includes("height: calc(100svh - var(--sleep-header-h))") &&
+      sleepCss.includes(".sleep-nav {") && sleepCss.includes(".sleep-nav-item {") &&
+      sleepCss.includes(":root.has-sleep-motion [data-reveal]") &&
+      !sleepCss.includes(":root.is-motion-paused") && !sleepCss.includes(":root.has-sleep-motion:not(.is-motion-paused)") &&
+      !sleepCss.includes(".chapter-menu {") && !sleepCss.includes("html.has-menu-open") &&
+      sleepCss.includes(".duration-chart {") && sleepCss.includes(".dc-bar {") && sleepCss.includes(".dc-rows::before {"),
+    "sticky shell, responsive Sleep navigation, chart and reduced-motion reveal styles missing"
+  );
+  assert(
+    sleepCss.includes("@media (prefers-reduced-motion: reduce)") &&
+      cssBlockAt(sleepCss, sleepCss.indexOf("@media (prefers-reduced-motion: reduce)")).includes(".sleep-nav-item") &&
+      !/\.to-top\s*\{[^}]*display:\s*none/.test(sleepCss),
+    "reduced motion must cover the Sleep nav item and the Top shortcut must stay available"
+  );
+});
+
+check("shared shell, room popup, sorted supplement rows and long-sleep card stay consistent", () => {
+  assert(
+    /\.sleep-body\s+\.site-header\s*\{[^}]*width:\s*100%[^}]*max-width:\s*none[^}]*padding-inline:/.test(sleepCss),
+    "Sleep top bar must override the shared header width to full viewport width"
+  );
+  assert(!appCss.includes("min-height: 3.625rem"), "bento tier must not change the shared header height");
+  const header = cssBlockAt(appCss, appCss.indexOf(".site-header {"));
+  assert(header.includes("min-height: 3rem"), "shared header must stay a 48px bar");
+  assert(header.includes("grid-template-columns: auto auto 1fr"), "header must group wordmark and pillar tab left with the theme toggle right");
+  assert(!header.includes("minmax(0, 1fr) auto auto"), "old header grid must be gone");
+  const scene = sleepHtml.indexOf('id="scene"');
+  const hot = sleepHtml.indexOf('class="hot"');
+  const roomPop = sleepHtml.indexOf('id="roomPop"');
+  assert(scene !== -1 && scene < hot && hot < roomPop, "room scene, hotspots and popup order");
+  assert(
+    !sleepHtml.includes("room-chips") && !sleepHtml.includes("rchip") &&
+      !sleepCss.includes(".room-chips") && !sleepCss.includes(".rchip") && !sleepJs.includes("rchip"),
+    "Room chip row must be removed in favour of numbered hotspots"
+  );
+  assert(sleepHtml.includes('aria-label="Temperature"') && sleepHtml.includes('aria-label="Humidity"') && sleepHtml.includes('aria-label="Fresh air"') && sleepHtml.includes('aria-label="Dark and quiet"'), "four numbered Room hotspots missing");
+  assert(!sleepHtml.includes("roomDetail") && !sleepCss.includes("room-detail") && !sleepJs.includes("roomDetail"), "old room detail panel must be removed");
+  assert(!sleepHtml.includes("room-stage") && !sleepCss.includes("room-stage"), "side-by-side room stage must be removed");
+  assert(!sleepCss.includes(".pop-below") && !sleepCss.includes(".pop-left"), "old static popup placement classes must be gone");
+  for (const side of ["below", "above", "left", "right"]) {
+    assert(sleepCss.includes(`.room-pop[data-side="${side}"]::after`), `room popup arrow rule missing for ${side}`);
+  }
+  assert(sleepJs.includes("function placeRoom") && sleepJs.includes('setAttribute("data-side"'), "anchored room popup placement missing");
+  assert(sleepJs.includes('addEventListener("resize"'), "room popup must re-place on resize");
+  assert(
+    sleepJs.includes("function renderRoom") && sleepJs.includes("function toggleRoom") &&
+      sleepJs.includes("pop.inert = true") && sleepJs.includes("pop.inert = false") &&
+      sleepJs.includes('scene.classList.toggle("has-pop", !!id)'),
+    "room popup controls, inert closing state or scene expansion missing"
+  );
+  const sceneRuleStart = sleepCss.indexOf(".scene {");
+  assert(
+    sleepCss.includes(".scene.has-pop") && sceneRuleStart !== -1 && cssBlockAt(sleepCss, sceneRuleStart).includes("min-height: 0"),
+    "Room scene must collapse when no popup is open"
+  );
+  assert(
+    sleepJs.includes('event.target.closest("[data-room]")') && sleepJs.includes('event.target.closest("#roomPop")'),
+    "outside-click close logic missing"
+  );
+  assert(sleepJs.includes('event.key !== "Escape"'), "room Escape close missing");
+  assert(sleepHtml.includes('id="roomPop" role="region" aria-label="Room setting detail" aria-hidden="true" inert'), "Room popup must start inert and hidden");
+  assert(sleepHtml.includes('id="roomLive" aria-live="polite"') && !/id="roomPop"[^>]*aria-live/.test(sleepHtml), "Room live region must exclude the interactive close button");
+  assert(sleepJs.includes("pop.inert = true") && sleepJs.includes("pop.inert = false") && sleepJs.includes('scene.classList.toggle("has-pop", !!id)'), "Room popup inert state or scene expansion missing");
+  assert(sleepJs.includes('if (state.room === id)') && /renderRoom\(null\);\s*if \(trigger && document\.body\.contains\(trigger\)\) trigger\.focus\(\);/.test(sleepJs), "active hotspot toggle must restore focus explicitly");
+  const sleepRule = (selector) => {
+    const start = sleepCss.indexOf(selector + " {");
+    assert(start !== -1, `sleep.css missing ${selector} rule`);
+    return cssBlockAt(sleepCss, start);
+  };
+  assert(sleepRule(".cf-chips").includes("margin-bottom: var(--space-3)"), ".cf-chips must keep 12px above the panel");
+  assert(!sleepCss.includes(".mchips"), "removed .mchips rule still present");
+  assert(sleepHtml.includes('data-first="supplements"'), "Supplements chip missing");
+  assert(sleepHtml.includes('id="suppPanel" hidden'), "supplement panel must start hidden");
+  assert(sleepJs.includes("panel.hidden = false") && sleepJs.includes("spot.hidden = true"), "Supplements chip must toggle panels");
+  assert(sleepHtml.includes('class="supp-list"') && !sleepHtml.includes("hchart-head"), "merged supplement list missing");
+  assert(!sleepHtml.includes("helperSpot") && !sleepHtml.includes("moreSpot"), "removed helper detail panels still present");
+  for (const gone of ["Supplements people ask about", "Also asked about", 'class="melo"', "mchip", "more-title"]) {
+    assert(!sleepHtml.includes(gone), `removed helper section still present: ${gone}`);
+  }
+  assert(!sleepCss.includes(".melo") && !sleepCss.includes(".hrow"), "removed helper styles still present");
+  const suppStart = sleepJs.indexOf("var SUPPLEMENTS = [");
+  const suppEnd = sleepJs.indexOf("function selectFirst", suppStart);
+  assert(suppStart !== -1 && suppEnd > suppStart, "SUPPLEMENTS array missing");
+  const suppBlock = sleepJs.slice(suppStart, suppEnd);
+  equal((suppBlock.match(/\bid: "/g) ?? []).length, 12, "supplement row count");
+  const suppOrder = [...suppBlock.matchAll(/\bid: "([^"]+)"/g)].map((match) => match[1]);
+  equal(
+    suppOrder.join(","),
+    "mg,cham,kiwi,tartcherry,ltheanine,weighted,gly,valerian,taur,ashwagandha,cbd,mela",
+    "supplement sort order"
+  );
+  assert(sleepJs.includes('supp: "mg"'), "supplements must default to Magnesium glycinate");
+  assert(sleepJs.includes("state.supp === item.id") && sleepJs.includes("if (!isWide()) setSupp(null);"), "supplement rows must toggle closed on narrow screens and keep one selection on wide screens");
+  assert(
+    sleepJs.includes('classList.toggle("is-active", on)') &&
+      sleepJs.includes('setAttribute("aria-expanded", on ? "true" : "false")'),
+    "supplement active/expanded state missing"
+  );
+  assert(!sleepJs.includes('classList.toggle("is-open", on)') && !sleepJs.includes("rotateY"), "old supplement flip logic must be removed");
+  assert(
+    sleepHtml.includes('class="supp-split" id="suppGrid"') &&
+      sleepHtml.includes('class="supp-list" id="suppList"') &&
+      sleepHtml.includes('class="supp-detail" id="suppDetail" role="region" aria-label="Selected supplement evidence" aria-live="polite" hidden'),
+    "supplement split-view markup missing"
+  );
+  assert(
+    sleepJs.includes("function placeSuppDetail()") &&
+      sleepJs.includes('insertAdjacentElement("afterend", detail)') &&
+      sleepJs.includes('matchMedia("(min-width: 48rem)")') &&
+      sleepJs.includes('split.appendChild(detail)'),
+    "responsive split-view / inline-expand placement missing"
+  );
+  assert(
+    sleepJs.includes("data-supp-close") && sleepJs.includes("function revealInline(el)") && sleepJs.includes("function reveal(el, opts)"),
+    "supplement close control and reveal motion missing"
+  );
+  assert(
+    sleepHtml.includes('data-supp-close') === false && sleepJs.includes('class="supp-close"') && sleepJs.includes('data-supp-close'),
+    "supplement close button must be generated with the evidence pane"
+  );
+  assert(!/\bbar\s*:/.test(suppBlock) && !sleepHtml.includes("supp-bar") && !sleepCss.includes("supp-bar"), "inconsistent supplement bars must be removed");
+  assert(!sleepJs.includes('row.setAttribute("aria-label"'), "supplement aria-label must not override evidence copy");
+  const nightStart = sleepHtml.indexOf('data-chapter="night"');
+  const roomStart = sleepHtml.indexOf('data-chapter="room"');
+  const helpersStart = sleepHtml.indexOf('data-chapter="helpers"');
+  const nightcardStart = sleepHtml.indexOf('<div class="nightcard">');
+  const skyStart = sleepHtml.indexOf('<div class="sky">', nightcardStart);
+  const stationsStart = sleepHtml.indexOf('<div class="stations"', skyStart);
+  const momentStart = sleepHtml.indexOf('<p class="moment">', stationsStart);
+  const arcNoteStart = sleepHtml.indexOf('<p class="arc-note">', momentStart);
+  const durationStart = sleepHtml.indexOf('<section class="duration-band"', arcNoteStart);
+  assert(
+    nightStart !== -1 && nightStart < nightcardStart && nightcardStart < skyStart && skyStart < stationsStart &&
+      stationsStart < momentStart && momentStart < arcNoteStart && arcNoteStart < durationStart && durationStart < roomStart,
+    "night arc, stations, caption and duration band must share the one Night arc card"
+  );
+  const nightBlock = sleepHtml.slice(nightcardStart, roomStart);
+  assert(nightBlock.includes('<details class="duration-caveat">'), "duration caveat must sit inside the Night arc card");
+  assert(!sleepCss.includes(".care-stack"), "separate night care stack must be removed");
+  assert(!sleepHtml.includes('id="longCard"') && !sleepHtml.includes("Regular night") && !sleepHtml.includes("Time the light."), "separate Regular night and long-sleep cards must be removed");
+  assert(sleepHtml.includes('<details class="duration-caveat">'), "sleep-duration caveat must use a native details disclosure");
+  assert(!/<details class="duration-caveat"[^>]*\sopen\b/.test(sleepHtml), "duration caveat must start collapsed");
+  assert(sleepHtml.includes('<summary class="duration-summary">Caveat</summary>'), "duration caveat summary missing");
+  assert(sleepHtml.includes('<div class="duration-caveat-body">'), "duration caveat body missing");
+  assert(sleepHtml.includes("34% higher all-cause mortality") && sleepHtml.includes("not proof that extra sleep causes harm"), "duration association caveat missing");
+  assert(sleepHtml.includes("If your sleep time is rising, or you still feel tired after 7–8 h, ask a clinician."), "duration caveat clinician line missing");
+  assert(!sleepHtml.includes("longCard") && !sleepHtml.includes("long-toggle") && !sleepJs.includes("longCard"), "long-sleep flip controls must be removed");
+  assert(sleepHtml.includes('<dl class="duration-compare">'), "duration comparison list missing");
+  assert(sleepHtml.includes('<div class="is-baseline"><dt>7–8 h</dt><dd>0% baseline</dd></div>'), "7–8 h must be labelled 0% baseline");
+  assert(
+    sleepHtml.includes('<div><dt>Under 7 h</dt><dd>+14%</dd></div>') &&
+      sleepHtml.includes('<div><dt>9+ h</dt><dd>+34%</dd></div>'),
+    "duration comparison figures missing"
+  );
+  assert(sleepHtml.includes("All-cause mortality vs the 7–8 h baseline · 79 observational cohorts"), "duration baseline label missing");
+  assert(!sleepHtml.includes("is-goal") && !sleepHtml.includes("<dd>Goal</dd>"), "duration baseline must not say Goal");
+  assert(!sleepHtml.includes("<dd>reference</dd>"), "7–8 h must not be labelled reference");
+  const cbtStart = sleepHtml.indexOf('<section class="care-card care-cbt"');
+  const ruleoutStart = sleepHtml.indexOf('<aside class="ruleout"');
+  const toolsStart = sleepHtml.indexOf('<section class="checkfirst"');
+  const takeawayStart = sleepHtml.indexOf('<p class="takeaway"');
+  const firstChipsStart = sleepHtml.indexOf('id="firstChips"');
+  const firstSpotStart = sleepHtml.indexOf('id="firstSpot"');
+  const suppPanelStart = sleepHtml.indexOf('id="suppPanel"');
+  assert(
+    helpersStart < ruleoutStart && ruleoutStart < cbtStart && cbtStart < toolsStart &&
+      toolsStart < firstChipsStart && firstChipsStart < firstSpotStart && firstSpotStart < suppPanelStart &&
+      suppPanelStart < takeawayStart,
+    "Helpers must put Rule out first and CBT-I above the Levers & supplements panel and finish with the takeaway"
+  );
+  assert(
+    sleepHtml.includes('<h3 class="subhead cf-title" id="checkfirst-title">Levers &amp; supplements</h3>'),
+    "Helpers tool heading must read Levers & supplements"
+  );
+  assert(
+    sleepHtml.includes('<h3 id="cbt-title">CBT-I, <em>not</em> a sleeping pill.</h3>'),
+    "CBT-I heading needs the cbt-title label target"
+  );
+  assert(
+    sleepHtml.includes('ACP 2016: cognitive behavioural therapy for insomnia is initial treatment — by self-help, web, phone or clinician.'),
+    "CBT-I ACP 2016 copy missing"
+  );
+  assert(
+    sleepHtml.includes('<svg id="cbtPath" viewBox="0 0 300 34" preserveAspectRatio="none" aria-hidden="true"></svg>') &&
+      sleepHtml.includes('<div class="cbt-labels" aria-hidden="true">'),
+    "CBT-I decorative path and labels must stay aria-hidden"
+  );
+  assert(
+    toolsStart < sleepHtml.indexOf('id="firstSpot"') && sleepHtml.indexOf('id="firstSpot"') < suppPanelStart,
+    "lever detail and supplement panel must sit inside the Levers & supplements block"
+  );
+  equal((sleepHtml.slice(helpersStart).match(/aria-live="polite"/g) ?? []).length, 2, "only #firstSpot and #suppDetail may be live inside Helpers");
+  assert(
+    sleepHtml.includes('<div class="cf-detail" id="firstSpot" aria-live="polite"></div>') &&
+      sleepHtml.includes('id="suppDetail" role="region" aria-label="Selected supplement evidence" aria-live="polite"'),
+    "live regions inside Helpers must stay limited to #firstSpot and #suppDetail"
+  );
+  const helpersFnStart = sleepJs.indexOf("function buildHelpers()");
+  const setSuppStart = sleepJs.indexOf("function setSupp", helpersFnStart);
+  const helpersFn = sleepJs.slice(helpersFnStart, setSuppStart);
+  assert(
+    helpersFnStart !== -1 && helpersFn.includes("if (built.helpers) return;") &&
+      helpersFn.includes('var cbt = d3.select("#cbtPath")') &&
+      helpersFn.includes("if (!cbt.empty())") &&
+      helpersFn.includes("cbt-path") && helpersFn.includes("d3.curveBasis"),
+    "CBT-I path must render once inside buildHelpers()"
+  );
+  assert(!sleepJs.includes("buildCare") && !sleepJs.includes('"care"'), "04 Care chapter logic must be removed");
+  assert(
+    !sleepHtml.includes("04 Care") && !sleepCssRaw.includes("04 Care") && !sleepJs.includes("04 Care") &&
+      !sleepHtml.includes("04 · Care") && !sleepCssRaw.includes("04 · Care") && !sleepJs.includes("04 · Care"),
+    "04 Care wording/comments must be removed from Sleep sources"
+  );
+  assert(
+    !sleepJs.includes("showChapter") && !sleepJs.includes('$$(".chap")') &&
+      !sleepJs.includes("chapdock") && !sleepCss.includes("chapdock") && !sleepCss.includes("chapnav") &&
+      !sleepCss.includes("scroll-padding-top"),
+    "chapter switching and chapter scroll padding must be removed"
+  );
+  const topButtonStart = sleepHtml.indexOf('<button class="to-top" id="toTop"');
+  const mainEnd = sleepHtml.indexOf("</main>");
+  const footerStartHtml = sleepHtml.indexOf("<footer");
+  assert(
+    topButtonStart !== -1 && topButtonStart < mainEnd && mainEnd < footerStartHtml,
+    "Top button must sit inside main before the footer"
+  );
+  assert(
+    sleepHtml.includes('aria-label="Back to top"') &&
+      sleepHtml.includes('aria-hidden="true"') && sleepHtml.includes('tabindex="-1"') &&
+      sleepHtml.includes('stroke="currentColor"') && sleepHtml.includes("<span>Top</span>"),
+    "Top button markup, icon or label missing"
+  );
+  assert(
+    sleepJs.includes("function buildTopButton()") &&
+      sleepJs.includes("window.scrollY > window.innerHeight") &&
+      sleepJs.includes("var show = window.scrollY > window.innerHeight;") &&
+      !sleepJs.includes("railQuery") &&
+      sleepJs.includes('behavior: systemReduced() ? "auto" : "smooth"') &&
+      sleepJs.includes('title.focus({ preventScroll: true })') &&
+      sleepJs.includes("buildTopButton();"),
+    "Top button scroll threshold, reduced-motion and focus behavior missing"
+  );
+  assert(
+    sleepJs.includes("/* ---------- boot ---------- */") &&
+      sleepJs.includes("bindReducedMotion();") && sleepJs.includes("buildDurationChart();") &&
+      sleepJs.includes("buildNight();") && sleepJs.includes("setStation(state.station, true);") &&
+      sleepJs.includes("buildRoom();") && sleepJs.includes("renderRoom(state.room);") &&
+      sleepJs.includes("buildHelpers();") && sleepJs.includes("selectFirst(state.first, true);") &&
+      sleepJs.includes("setSupp(state.supp, true);") && sleepJs.includes("buildReveals();") &&
+      sleepJs.includes("buildTopButton();"),
+    "single-page boot must initialise every interactive section on load"
+  );
+  assert(
+    sleepHtml.indexOf('<nav class="sleep-nav"') > sleepHtml.indexOf('<div class="sleep-shell">') &&
+      sleepHtml.indexOf('<nav class="sleep-nav"') < sleepHtml.indexOf('<div class="sleep-content">') &&
+      !sleepJs.includes("data-chapter-link") && !sleepJs.includes("data-menu-link") &&
+      !sleepJs.includes("data-open-sources") && !sleepJs.includes("data-back-top"),
+    "single static Sleep navigation must replace chapter-link and menu scripting"
+  );
+  assert(!sleepJs.includes("longToggle") && !sleepJs.includes("is-flipped"), "long-sleep flip logic must be removed");
+  assert(sleepHtml.includes("Practical example windows"), "example-window guidance missing");
+  for (const time of ["21:00", "21:30", "23:00–07:00", "07:00"]) {
+    assert(sleepJs.includes(time), `example-window time missing from Night arc captions: ${time}`);
+  }
+  assert(
+    !sleepHtml.includes("care-shift") && !sleepCss.includes(".care-shift") && !sleepCss.includes("#shiftDial") && !sleepJs.includes("#shiftDial"),
+    "removed shift card still present"
+  );
+  for (const dead of ["longChart", "long-chart", "lrow", "lfill", "ltrack"]) {
+    assert(!sleepHtml.includes(dead) && !sleepCss.includes(dead) && !sleepJs.includes(dead), `removed long-sleep chart token still present: ${dead}`);
+  }
+});
+
+check("bundled fonts cover every rendered glyph in Sleep", () => {
+  const fontFiles = [
+    "assets/fonts/newsreader-latin.woff2",
+    "assets/fonts/newsreader-italic-latin.woff2",
+    "assets/fonts/publicsans-latin.woff2"
+  ];
+  const union = new Set();
+  for (const file of fontFiles) {
+    for (const cp of woff2Codepoints(file)) union.add(cp);
+  }
+  let text = sleepHtml
+    .replace(/<script[\s\S]*?<\/script>/gi, "")
+    .replace(/<style[\s\S]*?<\/style>/gi, "");
+  text = decodeEntities(text.replace(/<[^>]+>/g, ""));
+  const missing = new Set();
+  for (const ch of text) {
+    const cp = ch.codePointAt(0);
+    if (cp > 32 && !union.has(cp)) missing.add(`${ch} (U+${cp.toString(16).toUpperCase().padStart(4, "0")})`);
+  }
+  for (const ch of sleepJs) {
+    const cp = ch.codePointAt(0);
+    if (cp > 127 && !union.has(cp)) missing.add(`${ch} (U+${cp.toString(16).toUpperCase().padStart(4, "0")})`);
+  }
+  assert(missing.size === 0, `Sleep uses glyphs missing from the bundled fonts: ${[...missing].join(", ")}`);
+  for (const bannedGlyph of ["\u2265", "\u2192", "\u2082"]) {
+    assert(!sleepHtml.includes(bannedGlyph) && !sleepJs.includes(bannedGlyph), `unsupported glyph U+${bannedGlyph.codePointAt(0).toString(16).toUpperCase()} used in Sleep`);
+  }
+});
+
+check("js/app.js registers the root service worker from any depth", () => {
+  const js = read("js/app.js");
+  assert(js.includes("document.currentScript"), "app.js must capture its own script URL");
+  assert(js.includes('new URL("../sw.js", scriptSrc)'), "app.js must resolve sw.js from the script location");
+  assert(js.includes("navigator.serviceWorker.register(serviceWorkerUrl())"), "app.js must register the root service worker");
+  assert(js.includes('button.querySelector(".theme-label")'), "theme label logic must stay in app.js");
+});
+
+check("Sleep script parses cleanly", () => {
+  new Function(sleepJs);
+});
+
+check("removed wording and unsupported glyphs are absent from sources", () => {
+  const sourceFiles = [
+    "index.html",
+    "sleep/index.html",
+    "manifest.json",
+    "sw.js",
+    "styles/tokens.css",
+    "styles/app.css",
+    "styles/sleep.css",
+    "js/app.js",
+    "js/sleep.js",
+    "DESIGN.md",
+    ".impeccable/design.json",
+    "README.md",
+    "AGENTS.md"
+  ];
+  const bannedWording = [
+    /gold[- ]?standard/i,
+    /reading[- ]?key/i,
+    /signal report/i,
+    /RDA–UL/i,
+    /safe range/i,
+    /exposures to cut/i,
+    /Reference targets · individual goals vary/i,
+    /card-value-range/i,
+    /thesvg/i,
+    /glinr/i,
+    /creativecommons\.org/i,
+    /\bCC BY\b/i,
+    /What repeats every day\./i,
+    /What goes in — and what stays out\./i,
+    /group-desc/i,
+    /horizon-desc/i,
+    /icon-only/i,
+    /icon credit/i,
+    /\.credit\b/i
+  ];
+  for (const file of sourceFiles) {
+    const text = read(file);
+    for (const pattern of bannedWording) {
+      assert(!pattern.test(text), `${file} contains removed wording matching ${pattern}`);
+    }
+    if (file === "AGENTS.md") continue;
+    for (const glyph of ["\u2265", "\u2192", "\u2082"]) {
+      assert(
+        !text.includes(glyph),
+        `${file} contains unsupported glyph U+${glyph.codePointAt(0).toString(16).toUpperCase()}`
+      );
+    }
   }
 });
 

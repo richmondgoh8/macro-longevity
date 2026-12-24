@@ -1,6 +1,6 @@
 # Macro Longevity
 
-A calm, dependency-free Singapore reference for the daily habits and health markers that shape healthspan. Phase 1 ships only the landing page — the two-column "Signal Report" data poster — and its minimal PWA and token foundation.
+A calm, dependency-free Singapore reference for the daily habits and health markers that shape healthspan. Phase 1 ships the landing page — the "Scorecard Bento": six tinted scorecards in two trios above a full-width indigo Health Biomarkers panel — plus its minimal PWA and token foundation. Phase 2 adds the Sleep pillar as a full-width single-page editorial dossier with three always-visible, unnumbered full-height chapters (Night arc, The room, Helpers), a full-width sticky header carrying only the wordmark and theme toggle, one responsive Sleep navigation item (a sticky left rail on desktop and a fixed app-style bottom bar on mobile), a merged dark night-arc act, a sleep-duration bar chart with caveat, a split-view supplement reference and a locally vendored D3 subset.
 
 ## Run
 
@@ -18,25 +18,33 @@ node scripts/check.mjs
 
 The zero-dependency gate verifies:
 
-- token parity across `DESIGN.md`, `.impeccable/design.json` and `styles/tokens.css`
-- WCAG AA contrast for every text/surface and semantic-tone pair, plus 12px/14px type floors
-- single `main`/`h1`, three horizon `h2`s, seven pillar `article`/`h3`s, and DOM order 01 → 02 → 03 → Reading key
-- relative local URLs and targets, with external `https://` citations and icon credit allowed only in the footer
-- icon-only theme control, sourced evidence copy, six-marker schematic panel and footer citations
+- token parity across `DESIGN.md`, `.impeccable/design.json` and `styles/tokens.css`, including base, `48rem` and bento tier typography and all 34 color primitives
+- WCAG AA contrast for every text/surface, card-tint and marker-chip pair, plus 12px label and 14px focus type floors
+- single `main`/`h1`, three group `h2`s, six scorecard `h3`s and seven pillar `article`s on the landing page, plus six scorecards and six biomarker marker cards; the Sleep page keeps one `main`, one `h1`, three always-visible unnumbered full-width chapters, a wordmark-and-theme-toggle-only sticky header and one responsive Sleep navigation item (sticky left rail from `64rem`, fixed bottom bar below)
+- static presence of the `@media (max-width: 24rem)`, `48rem`, `78rem` and `90rem × 66rem` breakpoint rules in CSS (runtime reflow is checked in a browser)
+- relative local URLs and targets, with external `https://` source citations allowed only inside the collapsed footer disclosure
+- moon/sun icon + Dark/Light theme control on both pages, sourced reference copy, and the collapsed “Sources & notes” disclosure holding the disclaimer, units and single-column citations
+- Sleep page full-width dossier layout and merged Night arc act (wordmark-and-theme-toggle sticky header, one responsive Sleep navigation item as a sticky left rail on desktop and fixed app-style bottom bar on mobile, unnumbered chapters, stations, live example-window caption, morphing arc band and 0% baseline sleep-duration bar chart with caveat), numbered hotspots with directional room popup, clinical-first Helpers order (Rule out first, CBT-I, Levers & supplements), 12-row split-view supplement reference with sticky wide pane and inline phone pane (no trial bars, one selection, accessible close), progressive reveals, prefers-reduced-motion handling, fixed Top shortcut lifted above the mobile bottom bar after one viewport at every width, footer clearance for the bottom bar, 17 footer citations with caveats, 44px targets, token-only styles and reduced-motion coverage
+- the local D3 v7.9 subset banner and ISC licence beside it, loaded before `js/sleep.js`
+- WOFF2 glyph coverage for every character rendered in `index.html`, `sleep/index.html` and `js/sleep.js`, rejecting unsupported symbols
 - manifest fields, icon dimensions and PNG files
-- the exact service-worker precache list (`phase1-v2`) and its files
-- breakpoint, reduced-motion, 44px target, focus-ring and tone-usage rules in CSS
+- the exact service-worker precache list (`phase2-v10`), 17 files and the Sleep navigation fallback
+- breakpoint, reduced-motion, 44px target, focus-ring, disclosure and card-tone rules in CSS
 
 ## Structure
 
 ```text
 Makefile                make run / make serve (default 8081)
-index.html              Landing page (Phase 1 only)
+index.html              Landing page (Phase 1) with Sleep tab and live Sleep card
+sleep/index.html        Sleep pillar page (Phase 2)
 manifest.json           Minimal install manifest
-sw.js                   Versioned Phase 1 shell precache (phase1-v2)
+sw.js                   Versioned Phase 2 shell precache (phase2-v10) + Sleep fallback
 styles/tokens.css       CSS custom properties + @font-face
-styles/app.css          Layout and components only; no raw colors
-js/app.js               Theme init/toggle + service-worker registration
+styles/app.css          Landing layout and shared components; no raw colors
+styles/sleep.css        Sleep pillar layout and illustrations; no raw colors
+js/app.js               Theme init/toggle + root service-worker registration
+js/sleep.js             Sleep dossier visuals & interactions: reveal staging, reduced-motion handling, night arc stations, duration bar chart, directional room popups, split-view supplement reference, micro-interactions and back-to-top
+js/vendor/              Local tree-shaken D3 v7.9 subset + ISC licence
 assets/fonts/           Self-hosted Newsreader + Public Sans + OFL texts
 assets/icons/           Generated monogram PWA icons
 scripts/check.mjs       Zero-dependency static gate
@@ -44,22 +52,24 @@ DESIGN.md               Normative design tokens (YAML frontmatter) + rules
 .impeccable/design.json Impeccable schemaVersion 2 sidecar (metadata only)
 ```
 
-There is no build step and no runtime or committed npm dependency. Future pillar pages live in sibling directories such as `sleep/index.html` and link back with relative URLs.
+There is no build step and no runtime or committed npm dependency. Pillar pages live in sibling directories such as `sleep/index.html` and link back with relative URLs; landing cards stay inert until their pillar page exists, and only the Sleep card links today.
 
 ## Design tokens
 
 `DESIGN.md` frontmatter is the normative token layer in Impeccable/Stitch format. `.impeccable/design.json` is the schemaVersion 2 sidecar for color metadata, motion, breakpoints, component previews and narrative. `styles/tokens.css` mirrors the tokens as CSS custom properties; colors use `light-dark()` so both themes share one declaration.
 
-The type pairing is Newsreader (roman + italic variable) for display, pillar titles and values, and Public Sans for body, labels, units and metadata. Four semantic tones carry the report: evergreen for daily rhythm and focus, ochre for inputs and ranges, oxide for stop markers and avoidants, and indigo for the scoreboard. Each tone is paired with a label or shape; schematic bands are labelled not to scale.
+The type pairing is Newsreader (roman + italic variable) for display, card titles, values and biomarker targets, and Public Sans for body, labels, units and metadata. Four semantic tones carry the scorecard: evergreen for daily rhythm and focus, ochre for inputs and fibre, oxide for avoidants, and indigo for the biomarker panel. Each tone tints its card surface and is paired with a label or shape; the bundled fonts cover Latin text and punctuation but not comparison or arrow symbols or subscript digits.
 
-The landing page's three evidence anchors are sourced from a 2025 GeroScience sleep meta-analysis (79 cohorts), the 2026 ACC Scientific Statement on exercise, and the WHO 2023 carbohydrate guideline. Biomarker thresholds stay off the landing page until the biomarker pillar can show the risk-stratified Singapore and international positions. External links are limited to those cited sources and the thesvg UI icon credit in the footer.
+The landing page's daily pillars cite a 2025 GeroScience sleep meta-analysis (79 cohorts), the 2026 ACC Scientific Statement on exercise, EFSA 2010 with HealthHub Singapore for fluids, and the WHO 2023 carbohydrate guideline for fibre. Biomarker cards show common reference targets with units and plain-language purposes, sourced from the 2025 AHA/ACC blood pressure guideline, ADA 2026 Standards of Care, the AHA/CDC hs-CRP statement, and MOH/ACE with the NLA 2024 ApoB consensus; the individual-goals disclaimer lives in the collapsed “Sources & notes” footer disclosure alongside the citations. External links are limited to those cited sources.
+
+The Sleep pillar reuses the same 34 colour primitives and semantic tokens, with no new primitives. Its three chapters cite the GeroScience sleep-duration meta-analysis, the 2026 Singapore bedroom field study, the 2025 Singapore ventilation pilot, ASHRAE, NEA, Caddick, ACP, AASM Sleep Education, CDC Yellow Book, bpac NZ, HealthHub and PubMed entries for caffeine, alcohol, exercise, warm bathing, all 12 supplement and melatonin rows (including Ashwagandha and CBD), plus the US openFDA recall and CNB CBD FAQ. All 17 numbered citations and the US-only/voluntary-reporting caveats live in the collapsed footer disclosure, never on the open page.
 
 When a token changes, update all three design files and run `node scripts/check.mjs`. The sidecar was written to the published schema by hand because the Impeccable CLI is not installed in this workspace; refresh it with `impeccable document` when that tool is available.
 
 ## Theme and PWA
 
 - The page follows `prefers-color-scheme` until the reader uses the header toggle. An explicit choice is stored in `localStorage` under `ml-theme`.
-- The header control is a 44×44 icon-only button: moon in light theme, sun in dark theme (thesvg UI outline icons by GLINR Studios, CC BY 4.0). CSS swaps the icon, and `js/app.js` updates `aria-label` to “Switch to dark theme” or “Switch to light theme”.
-- `js/app.js` is loaded in `<head>` so an explicit theme applies before first paint, and `meta[name="theme-color"]` is read from the computed canvas token.
-- `sw.js` precaches only the Phase 1 files, serves navigations network-first with the cached index as fallback, and serves precached assets cache-first.
+- The header control is a 44px-minimum button pairing a moon icon in light theme or sun icon in dark theme with the visible “Dark”/“Light” label (on the Sleep page below `24rem` it collapses to a 44px icon button with its label hidden and `aria-label` intact). The icons are original inline SVG circle/line/mask primitives in `currentColor` with no third-party attribution. `js/app.js` updates both the `.theme-label` text and `aria-label` (“Switch to dark theme” or “Switch to light theme”) on load, click, system theme change and storage sync.
+- `js/app.js` is loaded in `<head>` so an explicit theme applies before first paint, and `meta[name="theme-color"]` is read from the computed canvas token. The same script registers `sw.js` at the site root from any page depth.
+- `sw.js` precaches only the 17 Phase 2 files, serves navigations network-first with the matching shell — `sleep/index.html` for Sleep routes, otherwise `index.html` — as fallback, and serves precached assets cache-first.
 - **Bump `VERSION` in `sw.js` whenever any precached file changes.** `scripts/check.mjs` fails if the precache list drifts from the files that exist.
