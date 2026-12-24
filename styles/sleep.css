@@ -1,7 +1,8 @@
 /*
  * Macro Longevity — Sleep pillar.
  * Colors, type and spacing come from styles/tokens.css; no raw colors here.
- * Shared pillar shell and navigation live in styles/pillar.css.
+ * Shared sticky header and navigation live in styles/app.css; pillar content
+ * and footer shell live in styles/pillar.css.
  * Numbers are only for chart geometry and layout.
  */
 
