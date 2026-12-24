@@ -367,6 +367,7 @@ const requiredFiles = [
   "index.html",
   "sleep/index.html",
   "movement/index.html",
+  "hydration/index.html",
   "manifest.json",
   "sw.js",
   "styles/tokens.css",
@@ -374,6 +375,7 @@ const requiredFiles = [
   "styles/pillar.css",
   "styles/sleep.css",
   "styles/movement.css",
+  "styles/hydration.css",
   "js/app.js",
   "js/sleep.js",
   "js/vendor/d3-sleep.min.js",
@@ -607,6 +609,9 @@ const pillarCss = stripCssComments(pillarCssRaw);
 const movementHtml = read("movement/index.html");
 const movementCssRaw = read("styles/movement.css");
 const movementCss = stripCssComments(movementCssRaw);
+const hydrationHtml = read("hydration/index.html");
+const hydrationCssRaw = read("styles/hydration.css");
+const hydrationCss = stripCssComments(hydrationCssRaw);
 const sleepHtml = read("sleep/index.html");
 const sleepCssRaw = read("styles/sleep.css");
 const sleepCss = stripCssComments(sleepCssRaw);
@@ -899,7 +904,8 @@ check("local CSS assets exist", () => {
     ["styles/app.css", appCssRaw],
     ["styles/pillar.css", pillarCssRaw],
     ["styles/sleep.css", sleepCssRaw],
-    ["styles/movement.css", movementCssRaw]
+    ["styles/movement.css", movementCssRaw],
+    ["styles/hydration.css", hydrationCssRaw]
   ]) {
     const base = dirname(resolve(root, cssFile));
     for (const match of stripCssComments(cssText).matchAll(/url\(["']?([^"')]+)["']?\)/g)) {
@@ -990,7 +996,11 @@ check("index.html renders the icon and label theme toggle", () => {
   assert(/aria-label="Switch to (dark|light) theme"/.test(opening), "theme toggle needs an action aria-label");
   const inner = buttonMatch[1];
   equal((inner.match(/<svg\b/g) ?? []).length, 2, "theme toggle icon count");
-  equal((html.match(/<svg\b/g) ?? []).length, 2, "index.html must contain only the two theme icons");
+  equal((html.match(/<svg\b/g) ?? []).length, 5, "index.html must contain only the two theme icons and three landing tab icons");
+  assert(
+    (html.match(/<nav class="pillar-tabs"[\s\S]*?<\/nav>/)?.[0].match(/<svg\b/g) ?? []).length === 3,
+    "landing tabs must each carry one inline icon"
+  );
   assert(
     inner.includes('class="theme-icon theme-icon-moon"') && inner.includes('class="theme-icon theme-icon-sun"'),
     "moon and sun icons missing"
@@ -1030,11 +1040,11 @@ check("index.html carries the Scorecard Bento and biomarker panel", () => {
     "25 g+",
     "nightly reference",
     "steps / day",
-    "fluids / day",
+    "total water / day",
     "fibre daily",
     "Consistent wake anchor · cool, dark room · humidity",
     "Daily walk · squats · push-ups · wall sits · planks",
-    "Heavy-sweat days: a sprinkle of iodised salt",
+    "Long, hot sessions: sip to thirst; add salt",
     "Psyllium · chia · oats · milk for fibre and protein",
     "Omega-3",
     "Creatine",
@@ -1259,7 +1269,7 @@ check("index.html uses only existing relative URLs (https allowed only in footer
       assert(exists(path), `missing local target: ${ref}`);
     }
   }
-  equal(footerExternal, 10, "footer source citation link count");
+  equal(footerExternal, 11, "footer source citation link count");
 });
 
 const manifest = JSON.parse(read("manifest.json"));
@@ -1306,8 +1316,8 @@ check("icon PNG dimensions match their roles", () => {
 
 const sw = read("sw.js");
 
-check("service worker precaches exactly the Phase 3 shell", () => {
-  assert(sw.includes('const VERSION = "phase3-v1";'), "VERSION must be phase3-v1");
+check("service worker precaches exactly the Phase 4 shell", () => {
+  assert(sw.includes('const VERSION = "phase4-v1";'), "VERSION must be phase4-v1");
   const block = sw.match(/const PRECACHE = \[([\s\S]*?)\];/);
   assert(block, "PRECACHE array missing");
   const entries = [...block[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]);
@@ -1315,11 +1325,13 @@ check("service worker precaches exactly the Phase 3 shell", () => {
     "./index.html",
     "./sleep/index.html",
     "./movement/index.html",
+    "./hydration/index.html",
     "./styles/tokens.css",
     "./styles/app.css",
     "./styles/pillar.css",
     "./styles/sleep.css",
     "./styles/movement.css",
+    "./styles/hydration.css",
     "./js/app.js",
     "./js/sleep.js",
     "./js/vendor/d3-sleep.min.js",
@@ -1344,11 +1356,11 @@ check("service worker precaches exactly the Phase 3 shell", () => {
   assert(sw.includes('const SHELL = "./index.html";'), "SHELL constant");
   assert(sw.includes('const SLEEP_SHELL = "./sleep/index.html";'), "SLEEP_SHELL constant missing");
   assert(sw.includes('const MOVEMENT_SHELL = "./movement/index.html";'), "MOVEMENT_SHELL constant missing");
+  assert(sw.includes('const HYDRATION_SHELL = "./hydration/index.html";'), "HYDRATION_SHELL constant missing");
   assert(sw.includes("function shellFor(url)"), "shellFor navigation helper missing");
   assert(sw.includes("caches.match(shellFor(url))"), "navigation fallback must use shellFor");
-  assert(sw.includes('/(?:^|\\/)sleep$/'), "service worker must match /sleep without a trailing slash");
-  assert(sw.includes('/(?:^|\\/)movement$/'), "service worker must match /movement without a trailing slash");
-  assert(sw.includes("Response.redirect("), "service worker must redirect /sleep and /movement to trailing slash");
+  assert(sw.includes("/(?:^|\\/)(sleep|movement|hydration)$/"), "service worker must match /sleep, /movement and /hydration without a trailing slash");
+  assert(sw.includes("Response.redirect("), "service worker must redirect /sleep, /movement and /hydration to trailing slash");
   assert(sw.includes('request.mode === "navigate"'), "navigation handling missing");
   assert(!/^https?:/im.test(sw), "service worker references an external URL");
   assert(!/archivo|plexmono/i.test(sw), "legacy font in service worker precache");
@@ -1522,10 +1534,19 @@ check("responsive layout contract is present", () => {
   const narrowTightBlock = cssBlockAt(appCss, narrowTightStart);
   assert(
     narrowTightBlock.includes(".site-header") && narrowTightBlock.includes(".wordmark") &&
-      narrowTightBlock.includes("font-size: 0.9rem") && narrowTightBlock.includes(".pillar-tab") &&
-      narrowTightBlock.includes("padding-inline: var(--space-1)"),
-    "tight narrow header must reduce gap, wordmark size and tab padding"
+      narrowTightBlock.includes("font-size: 0.9rem") && !narrowTightBlock.includes(".pillar-tab"),
+    "tight narrow header must reduce gap and wordmark size without overriding icon tab sizing"
   );
+  const compactTabsStart = appCss.indexOf("@media (max-width: 47.99rem)");
+  assert(compactTabsStart !== -1, "compact landing tab breakpoint missing");
+  const compactTabsBlock = cssBlockAt(appCss, compactTabsStart);
+  assert(
+    compactTabsBlock.includes(".pillar-tab") && compactTabsBlock.includes("width: 44px") &&
+      compactTabsBlock.includes("padding-inline: 0") && compactTabsBlock.includes(".pillar-tab-label") &&
+      compactTabsBlock.includes("display: none"),
+    "compact landing tabs must shrink to 44px icon-only tabs below 48rem"
+  );
+  assert(appCss.includes(".pillar-tab-icon") && appCss.includes("display: block"), "landing tab icon rule missing");
   const bentoStart = appCss.indexOf("@media (min-width: 90rem) and (min-height: 66rem)");
   const bentoBlock = appCss.slice(bentoStart);
   assert(!bentoBlock.includes(".sources"), "bento tier must not override the single-column sources list");
@@ -1542,18 +1563,25 @@ check("responsive layout contract is present", () => {
   assert(!appCss.includes(".credit"), "footer credit rules must be removed");
 });
 
-check("index.html adds the Sleep and Movement tabs and two live cards", () => {
+check("index.html adds the Sleep, Movement and Hydration tabs and three live cards", () => {
   const nav = html.match(/<nav class="pillar-tabs" aria-label="Pillars">([\s\S]*?)<\/nav>/);
   assert(nav, "pillar tabs nav missing");
   const tabs = [...nav[1].matchAll(/<a class="pillar-tab"[^>]*>([\s\S]*?)<\/a>/g)];
-  equal(tabs.length, 2, "two pillar tabs exist");
-  assert(tabs[0][0].includes('href="sleep/"'), "Sleep tab must link to sleep/");
-  assert(tabs[1][0].includes('href="movement/"'), "Movement tab must link to movement/");
-  assert(!tabs[0][0].includes("aria-current") && !tabs[1][0].includes("aria-current"), "home tabs are not current on the home page");
-  equal(decodeEntities(tabs[0][1]).trim(), "Sleep", "Sleep tab label");
-  equal(decodeEntities(tabs[1][1]).trim(), "Movement", "Movement tab label");
+  equal(tabs.length, 3, "three pillar tabs exist");
+  assert(tabs[0][0].includes('href="sleep/"') && tabs[1][0].includes('href="movement/"') && tabs[2][0].includes('href="hydration/"'), "tab hrefs must cover Sleep, Movement and Hydration");
+  assert(tabs.every((tab) => !tab[0].includes("aria-current")), "home tabs are not current on the home page");
+  assert(tabs.every((tab) => tab[1].includes('class="pillar-tab-icon"') && tab[1].includes('class="pillar-tab-label"')), "landing tabs need icons and labels");
+  assert(
+    tabs[0][0].includes('aria-label="Sleep"') &&
+      tabs[1][0].includes('aria-label="Movement"') &&
+      tabs[2][0].includes('aria-label="Hydration &amp; Electrolytes"'),
+    "landing tabs need exact accessible names"
+  );
+  equal(decodeEntities(tabs[0][1].replace(/<[^>]+>/g, "")).trim(), "Sleep", "Sleep tab label");
+  equal(decodeEntities(tabs[1][1].replace(/<[^>]+>/g, "")).trim(), "Movement", "Movement tab label");
+  equal(decodeEntities(tabs[2][1].replace(/<[^>]+>/g, "")).trim(), "Hydration", "Hydration tab label");
   assert(!/>Scorecard</.test(html), "no Scorecard tab allowed");
-  equal((html.match(/scorecard--live/g) ?? []).length, 2, "exactly two live scorecards");
+  equal((html.match(/scorecard--live/g) ?? []).length, 3, "exactly three live scorecards");
   const liveSleep = html.match(/<article class="scorecard scorecard--daily scorecard--live" aria-labelledby="card-sleep"[\s\S]*?<\/article>/);
   assert(liveSleep, "live Sleep scorecard missing");
   assert(liveSleep[0].includes('<a class="card-link" href="sleep/">Sleep</a>'), "Sleep card needs a real link");
@@ -1562,10 +1590,14 @@ check("index.html adds the Sleep and Movement tabs and two live cards", () => {
   assert(liveMovement, "live Movement scorecard missing");
   assert(liveMovement[0].includes('<a class="card-link" href="movement/">Movement</a>'), "Movement card needs a real link");
   assert(liveMovement[0].includes('aria-labelledby="card-movement"'), "Movement card label missing");
+  const liveHydration = html.match(/<article class="scorecard scorecard--daily scorecard--live" aria-labelledby="card-hydration"[\s\S]*?<\/article>/);
+  assert(liveHydration, "live Hydration scorecard missing");
+  assert(liveHydration[0].includes('<a class="card-link" href="hydration/">Hydration &amp; Electrolytes</a>'), "Hydration card needs a real link");
+  assert(liveHydration[0].includes('aria-labelledby="card-hydration"'), "Hydration card label missing");
   const cards = [...html.matchAll(/<article class="scorecard[\s\S]*?<\/article>/g)].map((match) => match[0]);
   equal(cards.length, 6, "scorecard article count");
   for (const card of cards) {
-    if (card === liveSleep[0] || card === liveMovement[0]) continue;
+    if (card === liveSleep[0] || card === liveMovement[0] || card === liveHydration[0]) continue;
     assert(!/<a\b/.test(card), "inert scorecards must not contain links");
   }
   assert(
@@ -1631,7 +1663,7 @@ check("Sleep page keeps semantic structure, shared shell and three visible secti
     "responsive shared pillar navigation landmark missing"
   );
   const navLinks = [...navMatches[0][1].matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)];
-  equal(navLinks.length, 2, "shared pillar navigation item count");
+  equal(navLinks.length, 3, "shared pillar navigation item count");
   assert(
     navLinks[0][1].includes('class="pillar-nav-item is-active"') &&
       navLinks[0][1].includes('href="./"') &&
@@ -1646,6 +1678,14 @@ check("Sleep page keeps semantic structure, shared shell and three visible secti
     "Movement navigation link must be present and non-current on Sleep"
   );
   equal(decodeEntities(navLinks[1][2].replace(/<[^>]+>/g, "")).trim(), "Movement", "Movement navigation label");
+  assert(
+    navLinks[2][1].includes('class="pillar-nav-item"') &&
+      !navLinks[2][1].includes("aria-current") &&
+      navLinks[2][1].includes('href="../hydration/"') &&
+      navLinks[2][1].includes('aria-label="Hydration &amp; Electrolytes"'),
+    "Hydration navigation link must be present and non-current on Sleep with its full accessible name"
+  );
+  equal(decodeEntities(navLinks[2][2].replace(/<[^>]+>/g, "")).trim(), "Hydration", "Hydration navigation label");
   assert(
     navMatches[0][1].includes('id="pillar-nav-moon-mask"') &&
       navMatches[0][1].includes('fill="currentColor"') &&
@@ -2132,13 +2172,14 @@ check("Sleep stylesheet and script stay on tokens and meet target and type floor
     "mobile pillar navigation must be a fixed app-style bottom bar with safe-area height"
   );
   assert(
-    navItemRule.includes("min-height: calc(var(--pillar-bottom-nav-h) - 1px)") && navItemRule.includes("min-width: 64px") &&
+    navItemRule.includes("min-height: calc(var(--pillar-bottom-nav-h) - 1px)") &&
+      navItemRule.includes("flex: 1 1 0") &&
       pillarRule('.pillar-nav-item[aria-current="page"]').includes("color: var(--color-accent)") &&
       pillarRule('.pillar-nav-item[aria-current="page"]::before').includes("background-color: var(--color-accent)") &&
       pillarRule(".pillar-nav-item:focus-visible").includes("outline: 2px solid var(--color-accent)") &&
       pillarRule(".pillar-nav-item:focus-visible").includes("outline-offset: -2px") &&
       pillarRule(".pillar-nav-label").includes("font-size: 0.75rem"),
-    "mobile pillar nav item must keep a 44px+ target, accent indicator and focus ring"
+    "mobile pillar nav item must keep a 44px+ target, flex evenly, and keep the accent indicator and focus ring"
   );
   assert(
     pillarRule(".pillar-nav-item::before").includes("height: 2px") &&
@@ -2243,7 +2284,7 @@ check("Sleep dossier shell, reduced motion and charts stay wired", () => {
   const navMatch = sleepHtml.match(/<nav class="pillar-nav" aria-label="Pillars">([\s\S]*?)<\/nav>/);
   assert(navMatch, "responsive shared pillar navigation missing");
   const navItems = [...navMatch[1].matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)];
-  equal(navItems.length, 2, "shared pillar navigation item count");
+  equal(navItems.length, 3, "shared pillar navigation item count");
   assert(
     navItems[0][1].includes('class="pillar-nav-item is-active"') &&
       navItems[0][1].includes('href="./"') &&
@@ -2257,6 +2298,14 @@ check("Sleep dossier shell, reduced motion and charts stay wired", () => {
       navItems[1][1].includes('href="../movement/"'),
     "Movement navigation item must be present and non-current on Sleep"
   );
+  assert(
+    navItems[2][1].includes('class="pillar-nav-item"') &&
+      !navItems[2][1].includes("aria-current") &&
+      navItems[2][1].includes('href="../hydration/"') &&
+      navItems[2][1].includes('aria-label="Hydration &amp; Electrolytes"'),
+    "Hydration navigation item must be present and non-current on Sleep with its full accessible name"
+  );
+  equal(decodeEntities(navItems[2][2].replace(/<[^>]+>/g, "")).trim(), "Hydration", "Hydration navigation label");
   assert(
     navMatch[1].includes('id="pillar-nav-moon-mask"') &&
       navMatch[1].includes('fill="currentColor"') &&
@@ -2640,7 +2689,7 @@ check("Sleep script parses cleanly", () => {
 });
 
 check("shared pillar shell stays responsive, token-only and accessible", () => {
-  for (const [label, css] of [["pillar.css", pillarCss], ["movement.css", movementCss]]) {
+  for (const [label, css] of [["pillar.css", pillarCss], ["movement.css", movementCss], ["hydration.css", hydrationCss]]) {
     assert(!/#[0-9a-f]{3,8}\b/i.test(css), `${label} contains a raw hex color`);
     assert(!/\brgba?\(|\bhsla?\(/i.test(css), `${label} contains a raw rgb/hsl color`);
     assert(!/gradient\(/i.test(css), `${label} contains a CSS gradient`);
@@ -2674,6 +2723,17 @@ check("shared pillar shell stays responsive, token-only and accessible", () => {
   for (const match of movementCss.matchAll(/var\(\s*(--[a-z0-9-]+)\b/g)) {
     assert(movementVars[match[1]], `movement.css references missing custom property ${match[1]}`);
   }
+  const hydrationVars = { ...pillarVars, ...extractVars(hydrationCss) };
+  for (const match of hydrationCss.matchAll(/var\(\s*(--[a-z0-9-]+)\b/g)) {
+    assert(hydrationVars[match[1]], `hydration.css references missing custom property ${match[1]}`);
+  }
+  const navItemStart = pillarCss.indexOf(".pillar-nav-item {");
+  assert(navItemStart !== -1, "pillar.css mobile nav item rule missing");
+  const navItemBlock = cssBlockAt(pillarCss, navItemStart);
+  assert(
+    navItemBlock.includes("flex: 1 1 0") && navItemBlock.includes("min-width: 0"),
+    "pillar.css mobile nav items must flex evenly for three pillars"
+  );
   assert(
     /\.pillar-body\s*\{[^}]*--pillar-header-h:\s*3rem[^}]*--pillar-rail-w:\s*11rem[^}]*--pillar-bottom-nav-h:\s*3\.5rem/.test(pillarCss),
     "pillar.css must define the shared header, rail and bottom-bar variables"
@@ -2694,6 +2754,7 @@ check("shared pillar shell stays responsive, token-only and accessible", () => {
     "height: calc(100svh - var(--pillar-header-h))",
     "padding: 1.5rem 0.75rem 1.25rem 1rem",
     "min-height: 44px",
+    "flex: none",
     "background-color: var(--color-accent-soft)",
     "width: 3px",
     "outline-offset: 2px"
@@ -2754,7 +2815,7 @@ check("movement/index.html keeps semantic structure, shared shell and reference-
   const navMatch = movementHtml.match(/<nav class="pillar-nav" aria-label="Pillars">([\s\S]*?)<\/nav>/);
   assert(navMatch, "responsive shared pillar navigation missing");
   const navItems = [...navMatch[1].matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)];
-  equal(navItems.length, 2, "shared pillar navigation item count");
+  equal(navItems.length, 3, "shared pillar navigation item count");
   assert(
     navItems[0][1].includes('class="pillar-nav-item"') &&
       !navItems[0][1].includes("aria-current") &&
@@ -2769,6 +2830,14 @@ check("movement/index.html keeps semantic structure, shared shell and reference-
     "Movement navigation item must link to the pillar and be current"
   );
   equal(decodeEntities(navItems[1][2].replace(/<[^>]+>/g, "")).trim(), "Movement", "Movement navigation label");
+  assert(
+    navItems[2][1].includes('class="pillar-nav-item"') &&
+      !navItems[2][1].includes("aria-current") &&
+      navItems[2][1].includes('href="../hydration/"') &&
+      navItems[2][1].includes('aria-label="Hydration &amp; Electrolytes"'),
+    "Hydration navigation item must be present and non-current on Movement with its full accessible name"
+  );
+  equal(decodeEntities(navItems[2][2].replace(/<[^>]+>/g, "")).trim(), "Hydration", "Hydration navigation label");
   assert(
     navMatch[1].includes('id="pillar-nav-moon-mask"') &&
       navMatch[1].includes('mask="url(#pillar-nav-moon-mask)"') &&
@@ -3029,11 +3098,336 @@ check("bundled fonts cover every rendered glyph in Movement", () => {
   }
 });
 
+check("hydration/index.html keeps semantic structure, shared shell and reference-first content", () => {
+  equal((hydrationHtml.match(/<main\b/g) ?? []).length, 1, "main count");
+  equal((hydrationHtml.match(/<h1\b/g) ?? []).length, 1, "h1 count");
+  equal((hydrationHtml.match(/<h2\b/g) ?? []).length, 2, "section h2 count");
+  equal((hydrationHtml.match(/<h3\b/g) ?? []).length, 4, "lookup h3 count");
+  equal((hydrationHtml.match(/<h4\b/g) ?? []).length, 0, "h4 count");
+  assert(hydrationHtml.includes('<html lang="en-SG">'), "html lang");
+  assert(hydrationHtml.includes('name="viewport"'), "viewport meta missing");
+  assert(hydrationHtml.includes('rel="manifest" href="../manifest.json"'), "manifest link missing");
+  assert(hydrationHtml.includes('rel="icon"'), "favicon link missing");
+  assert(hydrationHtml.includes('rel="apple-touch-icon"'), "apple touch icon missing");
+  assert(!/<style[\s>]/i.test(hydrationHtml), "inline style block found");
+  assert(!/<script(?![^>]*\bsrc=)[^>]*>/i.test(hydrationHtml), "inline script found");
+  assert(!/\sstyle="/i.test(hydrationHtml), "inline style attribute found");
+  assert(hydrationHtml.indexOf("<h1") < hydrationHtml.indexOf("<h2"), "h2 appears before h1");
+  assert(hydrationHtml.indexOf("<h2") < hydrationHtml.indexOf("<h3"), "h3 appears before h2");
+  assert(hydrationHtml.includes('class="skip-link" href="#hydration-main"'), "skip link must target #hydration-main");
+  assert(hydrationHtml.includes('id="hydration-main"'), "#hydration-main target missing");
+  assert(hydrationHtml.includes('<body class="pillar-body hydration-body">'), "Hydration body needs the shared pillar shell class");
+  const ids = [...hydrationHtml.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]);
+  equal(new Set(ids).size, ids.length, "duplicate ids");
+  for (const match of hydrationHtml.matchAll(/\saria-labelledby="([^"]+)"/g)) {
+    for (const id of match[1].split(/\s+/)) {
+      assert(ids.includes(id), `aria-labelledby references missing id ${id}`);
+    }
+  }
+  const h1 = hydrationHtml.match(/<h1[^>]*>([\s\S]*?)<\/h1>/);
+  assert(h1, "Hydration h1 missing");
+  assert(/^Water first\. <em>Salt when you sweat\.<\/em>$/.test(h1[1].trim()), "Hydration h1 must read Water first. Salt when you sweat. with italic emphasis");
+  assert(hydrationHtml.includes("Daily Rhythm · Hydration &amp; Electrolytes"), "Hydration eyebrow missing");
+
+  const headerMatch = hydrationHtml.match(/<header class="site-header">([\s\S]*?)<\/header>/);
+  assert(headerMatch, "Hydration site header missing");
+  const headerMarkup = headerMatch[1];
+  equal((headerMarkup.match(/<a\b/g) ?? []).length, 1, "Hydration header link count");
+  equal((headerMarkup.match(/<button\b/g) ?? []).length, 1, "Hydration header button count");
+  assert(
+    /<a class="wordmark" href="\.\.\/" aria-label="Macro Longevity — home">Macro Longevity<\/a>/.test(headerMarkup) &&
+      /<button class="theme-toggle"[^>]*data-theme-toggle[^>]*hidden/.test(headerMarkup),
+    "Hydration header must contain only the wordmark home link and hidden theme toggle"
+  );
+  assert(
+    !/<nav\b|pillar-tab|chapter-nav|header-actions|menuToggle|header-util|data-motion-toggle|data-open-sources/.test(headerMarkup),
+    "Hydration header must not carry pillar tabs or extra navigation"
+  );
+  assert(hydrationHtml.includes('<div class="pillar-header-wrap">'), "sticky header wrapper missing");
+  assert(hydrationHtml.includes('<div class="pillar-shell">'), "pillar shell missing");
+  assert(hydrationHtml.includes('<div class="pillar-content">'), "pillar content wrapper missing");
+
+  const navMatch = hydrationHtml.match(/<nav class="pillar-nav" aria-label="Pillars">([\s\S]*?)<\/nav>/);
+  assert(navMatch, "responsive shared pillar navigation missing");
+  const navItems = [...navMatch[1].matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)];
+  equal(navItems.length, 3, "shared pillar navigation item count");
+  assert(
+    navItems[0][1].includes('class="pillar-nav-item"') &&
+      !navItems[0][1].includes("aria-current") &&
+      navItems[0][1].includes('href="../sleep/"'),
+    "Sleep navigation item must be present and non-current on Hydration"
+  );
+  equal(decodeEntities(navItems[0][2].replace(/<[^>]+>/g, "")).trim(), "Sleep", "Sleep navigation label");
+  assert(
+    navItems[1][1].includes('class="pillar-nav-item"') &&
+      !navItems[1][1].includes("aria-current") &&
+      navItems[1][1].includes('href="../movement/"'),
+    "Movement navigation item must be present and non-current on Hydration"
+  );
+  equal(decodeEntities(navItems[1][2].replace(/<[^>]+>/g, "")).trim(), "Movement", "Movement navigation label");
+  assert(
+    navItems[2][1].includes('class="pillar-nav-item is-active"') &&
+      navItems[2][1].includes('href="./"') &&
+      navItems[2][1].includes('aria-current="page"') &&
+      navItems[2][1].includes('aria-label="Hydration &amp; Electrolytes"'),
+    "Hydration navigation item must link to the pillar, be current and carry its full accessible name"
+  );
+  equal(decodeEntities(navItems[2][2].replace(/<[^>]+>/g, "")).trim(), "Hydration", "Hydration navigation label");
+  assert(
+    navMatch[1].includes('id="pillar-nav-moon-mask"') &&
+      navMatch[1].includes('mask="url(#pillar-nav-moon-mask)"') &&
+      navMatch[1].includes("M3 13h4l3-7 4 12 3-5h4") &&
+      navMatch[1].includes("M12 3.2c3.2 4 5.8 7.2 5.8 10.6"),
+    "Hydration navigation icons must cover Sleep, Movement and the droplet"
+  );
+  equal((hydrationHtml.match(/<nav\b/g) ?? []).length, 1, "Hydration page navigation count");
+  const shellStart = hydrationHtml.indexOf('<div class="pillar-shell">');
+  const navStart = hydrationHtml.indexOf('<nav class="pillar-nav"');
+  const contentStart = hydrationHtml.indexOf('<div class="pillar-content">');
+  assert(shellStart !== -1 && navStart > shellStart && navStart < contentStart, "Hydration navigation must sit inside the shell before the content");
+
+  const lookupMatch = hydrationHtml.match(/<section class="hy-lookup"[\s\S]*?<\/section>/);
+  assert(lookupMatch, "Hydration lookup section missing");
+  assert(lookupMatch[0].includes('<div class="hy-lookup-panel">'), "lookup panel wrapper missing");
+  equal((lookupMatch[0].match(/<article class="hy-cell">/g) ?? []).length, 4, "lookup cell count");
+  const cellTitles = [...lookupMatch[0].matchAll(/<h3 class="hy-cell-title">([^<]+)<\/h3>/g)].map((match) => match[1]);
+  equal(cellTitles.join(","), "Fluids,Sodium,Sweat days,Sick days", "lookup cell order");
+  for (const text of ["2–3 L", "total water / day", "&lt;2,000 mg", "sodium / day", "Sip + salt", "long, hot sessions", "ORS", "diarrhoea or vomiting", "Upper limit, not a target", "Oral rehydration salts"]) {
+    assert(lookupMatch[0].includes(text), `Hydration lookup copy missing: ${text}`);
+  }
+
+  const detailsMatches = [...hydrationHtml.matchAll(/<details class="hy-expander">/g)];
+  equal(detailsMatches.length, 4, "Hydration expander count");
+  assert(!/<details class="hy-expander"[^>]*\sopen\b/.test(hydrationHtml), "Hydration expanders must start collapsed");
+  const summaries = [...hydrationHtml.matchAll(/<summary>([^<]+)<\/summary>/g)].map((match) => match[1]);
+  equal(
+    summaries.join("|"),
+    "How much fluid do you really need?|What counts as fluid?|Electrolytes: sodium first.|Heat, exercise and sick days.",
+    "Hydration expander summaries"
+  );
+  equal((hydrationHtml.match(/<div class="hy-expander-body">/g) ?? []).length, 4, "Hydration expander body count");
+  for (const text of [
+    "2.0 L a day for women",
+    "2.5 L a day for men",
+    "6–8 glasses, about 2 L of fluids a day",
+    "pale, odourless urine",
+    "Older adults may not feel thirsty",
+    "fluid restriction",
+    "less than 2,000 mg of sodium a day",
+    "less than 5 g of salt",
+    "95% of Singapore residents exceed 2,000 mg",
+    "4,000 mg a day",
+    "iodised salt",
+    "drink according to thirst",
+    "fluids (including sports drinks)",
+    "sustained overdrinking",
+    "modest sodium with fluids or food may help",
+    "will not prevent hyponatraemia if you overdrink",
+    "glucose 75 mmol/L, sodium 75 mmol/L and 245 mOsm/L",
+    "Oral rehydration salts",
+    "Seek medical care for confusion, fainting, very little or no urine"
+  ]) {
+    assert(hydrationHtml.includes(text), `Hydration evidence copy missing: ${text}`);
+  }
+  assert(!/dehydration is caused by|coffee.*dehydrat/i.test(hydrationHtml), "Hydration must not repeat the coffee diuretic myth");
+  assert(
+    hydrationHtml.includes('<aside class="hy-safety" aria-label="Safety check">') &&
+      hydrationHtml.includes('<p class="hy-safety-kicker">Safety check</p>'),
+    "visible Hydration safety check missing"
+  );
+  assert(hydrationHtml.includes("do not force fluids past thirst") && hydrationHtml.includes("dilute blood sodium"), "Hydration safety card must include overdrinking guidance");
+  assert(hydrationHtml.indexOf('class="hy-hero"') < hydrationHtml.indexOf('class="hy-lookup"') &&
+    hydrationHtml.indexOf('class="hy-lookup"') < hydrationHtml.indexOf('class="hy-details"') &&
+    hydrationHtml.indexOf('class="hy-details"') < hydrationHtml.indexOf('class="hy-safety"') &&
+    hydrationHtml.indexOf('class="hy-safety"') < hydrationHtml.indexOf("<footer"), "Hydration section order");
+  assert(!/hydration\.js|d3-sleep|data-reveal|id="toTop"|to-top/i.test(hydrationHtml), "Hydration must not load page-specific JS, charts or a Top shortcut");
+});
+
+check("hydration/index.html head metadata and single shared script", () => {
+  const title = hydrationHtml.match(/<title>([^<]+)<\/title>/)?.[1] ?? "";
+  const description = hydrationHtml.match(/<meta name="description" content="([^"]+)"/)?.[1] ?? "";
+  assert(title.length >= 20 && title.length <= 65, `title length ${title.length}`);
+  assert(description.length >= 70 && description.length <= 160, `description length ${description.length}`);
+  assert(title.includes("Hydration &amp; Electrolytes") && title.includes("Macro Longevity"), "Hydration title missing");
+  assert(hydrationHtml.includes('<meta name="theme-color" content="#F4F0E8">'), "initial theme-color");
+  assert(!/<link[^>]+rel="canonical"/.test(hydrationHtml), "canonical URL waits for a known deployment origin");
+  for (const font of [
+    "../assets/fonts/newsreader-latin.woff2",
+    "../assets/fonts/newsreader-italic-latin.woff2",
+    "../assets/fonts/publicsans-latin.woff2"
+  ]) {
+    assert(hydrationHtml.includes(`<link rel="preload" href="${font}"`), `preload missing for ${font}`);
+  }
+  const order = ["../styles/tokens.css", "../styles/app.css", "../styles/pillar.css", "../styles/hydration.css"];
+  for (const href of order) {
+    assert(hydrationHtml.includes(`<link rel="stylesheet" href="${href}">`), `stylesheet missing: ${href}`);
+  }
+  for (let i = 1; i < order.length; i += 1) {
+    assert(hydrationHtml.indexOf(order[i - 1]) < hydrationHtml.indexOf(order[i]), "Hydration stylesheet order must be tokens, app, pillar, hydration");
+  }
+  assert(hydrationHtml.includes('<script src="../js/app.js"></script>'), "shared app.js missing");
+  equal((hydrationHtml.match(/<script\b/g) ?? []).length, 1, "Hydration script count");
+  assert(!/<script[^>]+src="https?:/i.test(hydrationHtml), "Hydration must not load a remote script");
+  const buttonMatch = hydrationHtml.match(/<button[^>]*data-theme-toggle[^>]*>([\s\S]*?)<\/button>/);
+  assert(buttonMatch, "theme toggle button missing");
+  const opening = buttonMatch[0].slice(0, buttonMatch[0].indexOf(">") + 1);
+  assert(/\bhidden\b/.test(opening), "theme toggle must start hidden");
+  assert(/aria-label="Switch to (dark|light) theme"/.test(opening), "theme toggle needs an action aria-label");
+  equal((hydrationHtml.match(/<button[^>]*data-theme-toggle/g) ?? []).length, 1, "theme toggle count");
+  const inner = buttonMatch[1];
+  equal((inner.match(/<svg\b/g) ?? []).length, 2, "theme toggle icon count");
+  equal((inner.match(/aria-hidden="true"/g) ?? []).length, 2, "theme icons must be aria-hidden");
+  equal((inner.match(/focusable="false"/g) ?? []).length, 2, "theme icons must set focusable false");
+  assert(!/<path\b/i.test(inner), "theme icons must use simple primitives, not paths");
+  assert(inner.includes('class="theme-icon theme-icon-moon"') && inner.includes('class="theme-icon theme-icon-sun"'), "moon and sun icons missing");
+  assert(inner.includes('<mask id="theme-moon-mask">') && inner.includes('mask="url(#theme-moon-mask)"'), "moon mask missing");
+  assert(/<span class="theme-label">Dark<\/span>/.test(inner), "theme toggle must show the action word Dark initially");
+});
+
+check("hydration/index.html uses only existing relative URLs (https only in source citations)", () => {
+  const footerStart = hydrationHtml.indexOf("<footer");
+  assert(footerStart !== -1, "footer missing");
+  let external = 0;
+  for (const match of hydrationHtml.matchAll(/\s(href|src)="([^"]+)"/g)) {
+    const attr = match[1];
+    const ref = match[2];
+    const inFooter = match.index > footerStart;
+    if (attr === "href" && ref.startsWith("https://")) {
+      assert(inFooter, `external URL outside footer: ${ref}`);
+      external += 1;
+      continue;
+    }
+    if (ref.startsWith("#")) continue;
+    assert(!ref.startsWith("/"), `root-relative URL not allowed: ${ref}`);
+    assert(!/^[a-z][a-z0-9+.-]*:/i.test(ref), `external URL only allowed for footer sources: ${ref}`);
+    const path = ref.split(/[?#]/)[0];
+    if (path === "") continue;
+    let target;
+    if (path === "../") target = "index.html";
+    else if (path === "./") target = "hydration/index.html";
+    else if (path.startsWith("../")) target = path.slice(3);
+    else target = `hydration/${path}`;
+    if (target.endsWith("/")) target += "index.html";
+    assert(exists(target), `missing local target: ${ref} -> ${target}`);
+  }
+  equal(external, 6, "hydration footer source link count");
+});
+
+check("Hydration footer keeps notes and citations inside a collapsed disclosure", () => {
+  const footerMatch = hydrationHtml.match(/<footer\b[\s\S]*?<\/footer>/);
+  assert(footerMatch, "footer missing");
+  const footer = footerMatch[0];
+  const details = footer.match(/<details class="footer-disclosure"\s+id="sourcesDisclosure">([\s\S]*?)<\/details>/);
+  assert(details, "footer must use a native details disclosure");
+  assert(!/^<details[^>]*\sopen\b/.test(details[0]), "footer disclosure must be collapsed by default");
+  assert(details[0].includes('<summary class="footer-summary">Sources &amp; notes</summary>'), "footer summary label missing");
+  assert(
+    !footer.replace(details[0], "").replace(/<\/?footer\b[^>]*>/g, "").trim(),
+    "all footer notes and citations must live inside the disclosure"
+  );
+  const ol = details[0].match(/<ol class="sources"[\s\S]*?<\/ol>/);
+  assert(ol, "sources list missing");
+  const entries = [...ol[0].matchAll(/<li>([\s\S]*?)<\/li>/g)].map((match) => match[1]);
+  equal(entries.length, 5, "source entry count");
+  assert(
+    entries[2].includes("who.int") && entries[2].includes("sodium-reduction") && entries[2].includes("eat-less"),
+    "Sodium citation must carry WHO and HealthHub Eat Less"
+  );
+  for (const entry of entries) {
+    assert(entry.includes(" — "), `source entry must read "Label — Source": ${entry.slice(0, 40)}`);
+    assert(entry.includes('<a href="https://'), `source entry needs a citation link: ${entry.slice(0, 40)}`);
+    const entryText = decodeEntities(entry.replace(/<[^>]+>/g, "")).trim();
+    assert(!/\.$/.test(entryText), `source entry should not end with a period: ${entry.slice(0, 40)}`);
+  }
+  for (const url of [
+    "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2010.1459",
+    "https://www.healthhub.sg/health-conditions/dehydration-adults",
+    "https://www.who.int/news-room/fact-sheets/detail/sodium-reduction",
+    "https://www.healthhub.sg/programmes/nutrition-hub/eat-less",
+    "https://bjsm.bmj.com/content/49/22/1432",
+    "https://www.who.int/publications/i/item/WHO-FCH-CAH-06.1"
+  ]) {
+    assert(details[0].includes(url), `Hydration citation missing: ${url}`);
+  }
+  assert(
+    details[0].includes("modest sodium cannot offset overdrinking"),
+    "Hydration citation 4 must qualify sodium against overdrinking"
+  );
+  for (const copy of [
+    "General information — not medical advice.",
+    "Singapore units: L/day · mg/day · mmol/L · mOsm/L",
+    "Guidance attribution: EFSA adequate intakes apply to moderate temperatures and activity",
+    "5 g of salt supplies 2,000 mg of sodium",
+    "HealthHub Singapore advises 6–8 glasses"
+  ]) {
+    assert(details[0].includes(copy), `Hydration footer caveat missing: ${copy}`);
+  }
+});
+
+check("Hydration stylesheet stays token-only, responsive and reduced-motion safe", () => {
+  assert(!/#[0-9a-f]{3,8}\b/i.test(hydrationCss), "hydration.css contains a raw hex color");
+  assert(!/\brgba?\(|\bhsla?\(/i.test(hydrationCss), "hydration.css contains a raw rgb/hsl color");
+  assert(!/gradient\(/i.test(hydrationCss), "hydration.css contains a CSS gradient");
+  assert(!/box-shadow|text-shadow/i.test(hydrationCss), "hydration.css contains a shadow");
+  assert(!/overflow-x\s*:\s*hidden/i.test(hydrationCss), "hydration.css must not hide overflow");
+  for (const match of hydrationCss.matchAll(/font-family\s*:\s*([^;]+);/g)) {
+    assert(/^var\(--font-(serif|sans)\)$/.test(match[1].trim()), `hydration.css has a raw font-family: ${match[1].trim()}`);
+  }
+  const rule = (selector) => {
+    const start = hydrationCss.indexOf(`${selector} {`);
+    assert(start !== -1, `hydration.css missing ${selector} rule`);
+    return cssBlockAt(hydrationCss, start);
+  };
+  assert(rule(".hy-lookup-panel").includes("background-color: var(--color-card-signal)"), "lookup panel must use the signal card tint");
+  assert(rule(".hy-safety-kicker").includes("color: var(--color-oxide)"), "safety kicker must use the oxide tone");
+  assert(rule(".hy-expander summary").includes("min-height: 56px"), "expander summary must keep a 44px+ target");
+  assert(rule(".hy-expander summary:focus-visible").includes("outline: 2px solid var(--color-accent)"), "expander summary needs a visible focus ring");
+  assert(rule(".hy-expander summary::after").includes("border-right: 1.5px solid currentColor"), "expander chevron missing");
+  assert(rule(".hydration-body .pillar-content").includes("display: flex") && rule(".hydration-body .site-footer").includes("margin-top: auto"), "Hydration footer must dock with a flex column");
+  assert(rule(".hy-grid").includes("grid-template-columns: minmax(0, 1fr)"), "lookup grid must start single-column");
+  const mdStart = hydrationCss.indexOf("@media (min-width: 36rem)");
+  assert(mdStart !== -1 && cssBlockAt(hydrationCss, mdStart).includes("repeat(2, minmax(0, 1fr))"), "lookup grid must use two columns from 36rem");
+  const wideStart = hydrationCss.indexOf("@media (min-width: 64rem)");
+  assert(wideStart !== -1 && cssBlockAt(hydrationCss, wideStart).includes("repeat(4, minmax(0, 1fr))"), "lookup grid must use four columns from 64rem");
+  assert(/\.hy-expander\[open\] \.hy-expander-body\s*\{[^}]*animation:\s*panelReveal/.test(hydrationCss), "expander reveal animation missing");
+  const reducedStart = hydrationCss.indexOf("@media (prefers-reduced-motion: reduce)");
+  assert(reducedStart !== -1, "hydration.css reduced-motion rule missing");
+  const reduced = cssBlockAt(hydrationCss, reducedStart);
+  assert(reduced.includes(".hy-expander summary::after") && reduced.includes("transition: none"), "reduced motion must stop the expander chevron transition");
+  assert(reduced.includes(".hy-expander[open] .hy-expander-body") && reduced.includes("animation: none"), "reduced motion must stop the expander reveal animation");
+});
+
+check("bundled fonts cover every rendered glyph in Hydration", () => {
+  const fontFiles = [
+    "assets/fonts/newsreader-latin.woff2",
+    "assets/fonts/newsreader-italic-latin.woff2",
+    "assets/fonts/publicsans-latin.woff2"
+  ];
+  const union = new Set();
+  for (const file of fontFiles) {
+    for (const cp of woff2Codepoints(file)) union.add(cp);
+  }
+  let text = hydrationHtml
+    .replace(/<script[\s\S]*?<\/script>/gi, "")
+    .replace(/<style[\s\S]*?<\/style>/gi, "");
+  text = decodeEntities(text.replace(/<[^>]+>/g, ""));
+  const missing = new Set();
+  for (const ch of text) {
+    const cp = ch.codePointAt(0);
+    if (cp > 32 && !union.has(cp)) missing.add(`${ch} (U+${cp.toString(16).toUpperCase().padStart(4, "0")})`);
+  }
+  assert(missing.size === 0, `Hydration uses glyphs missing from the bundled fonts: ${[...missing].join(", ")}`);
+  for (const bannedGlyph of ["\u2265", "\u2192", "\u2082"]) {
+    assert(!hydrationHtml.includes(bannedGlyph), `unsupported glyph U+${bannedGlyph.codePointAt(0).toString(16).toUpperCase()} used in Hydration`);
+  }
+});
+
 check("removed wording and unsupported glyphs are absent from sources", () => {
   const sourceFiles = [
     "index.html",
     "sleep/index.html",
     "movement/index.html",
+    "hydration/index.html",
     "manifest.json",
     "sw.js",
     "styles/tokens.css",
@@ -3041,6 +3435,7 @@ check("removed wording and unsupported glyphs are absent from sources", () => {
     "styles/pillar.css",
     "styles/sleep.css",
     "styles/movement.css",
+    "styles/hydration.css",
     "js/app.js",
     "js/sleep.js",
     "DESIGN.md",
@@ -3065,7 +3460,6 @@ check("removed wording and unsupported glyphs are absent from sources", () => {
     /What goes in — and what stays out\./i,
     /group-desc/i,
     /horizon-desc/i,
-    /icon-only/i,
     /icon credit/i,
     /\.credit\b/i
   ];

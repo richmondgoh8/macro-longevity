@@ -22,8 +22,9 @@
     <header class="site-header">
       <a class="wordmark" href="./" aria-label="Macro Longevity — home">Macro Longevity</a>
       <nav class="pillar-tabs" aria-label="Pillars">
-        <a class="pillar-tab" href="sleep/">Sleep</a>
-        <a class="pillar-tab" href="movement/">Movement</a>
+        <a class="pillar-tab" href="sleep/" aria-label="Sleep"><svg class="pillar-tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><mask id="tab-moon-mask"><circle cx="12" cy="12" r="12" fill="white"></circle><circle cx="15" cy="9" r="6.5" fill="black"></circle></mask><circle cx="12" cy="12" r="7.5" fill="currentColor" mask="url(#tab-moon-mask)"></circle></svg><span class="pillar-tab-label">Sleep</span></a>
+        <a class="pillar-tab" href="movement/" aria-label="Movement"><svg class="pillar-tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3 13h4l3-7 4 12 3-5h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><span class="pillar-tab-label">Movement</span></a>
+        <a class="pillar-tab" href="hydration/" aria-label="Hydration &amp; Electrolytes"><svg class="pillar-tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M12 3.2c3.2 4 5.8 7.2 5.8 10.6a5.8 5.8 0 0 1-11.6 0C6.2 10.4 8.8 7.2 12 3.2Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path></svg><span class="pillar-tab-label">Hydration</span></a>
       </nav>
       <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" hidden><svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><mask id="theme-moon-mask"><circle cx="12" cy="12" r="12" fill="white"></circle><circle cx="15" cy="9" r="6.5" fill="black"></circle></mask><circle cx="12" cy="12" r="7.5" fill="currentColor" mask="url(#theme-moon-mask)"></circle></svg><svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4" fill="currentColor"></circle><line x1="12" y1="2.25" x2="12" y2="4.75" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line><line x1="12" y1="19.25" x2="12" y2="21.75" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line><line x1="2.25" y1="12" x2="4.75" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line><line x1="19.25" y1="12" x2="21.75" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line><line x1="5.11" y1="5.11" x2="6.87" y2="6.87" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line><line x1="17.13" y1="17.13" x2="18.89" y2="18.89" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line><line x1="5.11" y1="18.89" x2="6.87" y2="17.13" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line><line x1="17.13" y1="6.87" x2="18.89" y2="5.11" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line></svg><span class="theme-label">Dark</span></button>
     </header>
@@ -62,13 +63,13 @@
                 <p class="card-note">Daily walk · squats · push-ups · wall sits · planks</p>
               </article>
 
-              <article class="scorecard scorecard--daily" aria-labelledby="card-hydration">
-                <h3 class="card-title" id="card-hydration">Hydration &amp; Electrolytes</h3>
+              <article class="scorecard scorecard--daily scorecard--live" aria-labelledby="card-hydration">
+                <h3 class="card-title" id="card-hydration"><a class="card-link" href="hydration/">Hydration &amp; Electrolytes</a></h3>
                 <div class="card-metric">
                   <span class="card-value">2–3 L</span>
-                  <span class="card-label">fluids / day</span>
+                  <span class="card-label">total water / day</span>
                 </div>
-                <p class="card-note">Heavy-sweat days: a sprinkle of iodised salt</p>
+                <p class="card-note">Long, hot sessions: sip to thirst; add salt</p>
               </article>
             </div>
           </section>
@@ -163,7 +164,7 @@
           <ol class="sources" aria-label="Sources">
             <li>Sleep — <a href="https://link.springer.com/article/10.1007/s11357-025-01592-y" target="_blank" rel="noopener noreferrer">GeroScience 2025</a></li>
             <li>Movement — <a href="https://www.acc.org/latest-in-cardiology/journal-scans/2026/10/14/09/58/acc-scientific-statement-calls-for-exercise-prescription" target="_blank" rel="noopener noreferrer">2026 ACC Scientific Statement</a></li>
-            <li>Fluids — <a href="https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2010.1459" target="_blank" rel="noopener noreferrer">EFSA 2010</a> · <a href="https://www.healthhub.sg/health-conditions/dehydration-adults" target="_blank" rel="noopener noreferrer">HealthHub Singapore</a></li>
+            <li>Fluids — <a href="https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2010.1459" target="_blank" rel="noopener noreferrer">EFSA 2010</a> · <a href="https://www.healthhub.sg/health-conditions/dehydration-adults" target="_blank" rel="noopener noreferrer">HealthHub Singapore</a> · <a href="https://www.who.int/news-room/fact-sheets/detail/sodium-reduction" target="_blank" rel="noopener noreferrer">WHO sodium</a></li>
             <li>Fibre — <a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK594788/" target="_blank" rel="noopener noreferrer">WHO 2023 carbohydrate guideline</a></li>
             <li>BP — <a href="https://www.ahajournals.org/doi/full/10.1161/HYP.0000000000000249" target="_blank" rel="noopener noreferrer">2025 AHA/ACC blood pressure guideline</a></li>
             <li>HbA1c — <a href="https://diabetesjournals.org/care/article/49/Supplement_1/S27/163926/2-Diagnosis-and-Classification-of-Diabetes" target="_blank" rel="noopener noreferrer">ADA 2026 Standards of Care</a></li>

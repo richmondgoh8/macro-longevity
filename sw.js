@@ -1,18 +1,21 @@
-/* Macro Longevity Phase 3 shell. Bump VERSION when any precached asset changes. */
-const VERSION = "phase3-v1";
+/* Macro Longevity Phase 4 shell. Bump VERSION when any precached asset changes. */
+const VERSION = "phase4-v1";
 const CACHE = `ml-${VERSION}`;
 const SHELL = "./index.html";
 const SLEEP_SHELL = "./sleep/index.html";
 const MOVEMENT_SHELL = "./movement/index.html";
+const HYDRATION_SHELL = "./hydration/index.html";
 const PRECACHE = [
   "./index.html",
   "./sleep/index.html",
   "./movement/index.html",
+  "./hydration/index.html",
   "./styles/tokens.css",
   "./styles/app.css",
   "./styles/pillar.css",
   "./styles/sleep.css",
   "./styles/movement.css",
+  "./styles/hydration.css",
   "./js/app.js",
   "./js/sleep.js",
   "./js/vendor/d3-sleep.min.js",
@@ -31,6 +34,7 @@ function shellFor(url) {
   const path = url.pathname.replace(/\/index\.html$/, "").replace(/\/+$/, "");
   if (/(?:^|\/)sleep$/.test(path)) return SLEEP_SHELL;
   if (/(?:^|\/)movement$/.test(path)) return MOVEMENT_SHELL;
+  if (/(?:^|\/)hydration$/.test(path)) return HYDRATION_SHELL;
   return SHELL;
 }
 
@@ -66,7 +70,7 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === "navigate") {
-    if (/(?:^|\/)sleep$/.test(url.pathname) || /(?:^|\/)movement$/.test(url.pathname)) {
+    if (/(?:^|\/)(sleep|movement|hydration)$/.test(url.pathname)) {
       event.respondWith(Response.redirect(url.origin + url.pathname + "/" + url.search, 301));
       return;
     }

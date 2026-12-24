@@ -87,13 +87,14 @@
 .pillar-nav-item {
   position: relative;
   display: inline-flex;
+  flex: 1 1 0;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 0.25rem;
-  min-width: 64px;
+  min-width: 0;
   min-height: calc(var(--pillar-bottom-nav-h) - 1px);
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-1);
   color: var(--color-text-muted);
   text-decoration: none;
   transition: color 0.2s ease, background-color 0.2s ease;
@@ -208,6 +209,7 @@
   }
 
   .pillar-nav-item {
+    flex: none;
     flex-direction: row;
     justify-content: flex-start;
     gap: 0.5rem;
