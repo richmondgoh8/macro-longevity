@@ -452,6 +452,20 @@ h1 em {
   border-color: color-mix(in srgb, var(--color-ochre) 20%, var(--color-rule));
 }
 
+.scorecard--ochre.scorecard--live {
+  border-color: color-mix(in srgb, var(--color-ochre) 42%, var(--color-rule));
+}
+
+.scorecard--ochre.scorecard--live:hover {
+  border-color: var(--color-ochre);
+}
+
+.scorecard--ochre .card-link,
+.scorecard--ochre .card-link:hover,
+.scorecard--ochre .card-link:focus-visible {
+  text-decoration-color: var(--color-ochre);
+}
+
 .scorecard--oxide {
   --list-tone: var(--color-oxide);
   background-color: var(--color-card-oxide);

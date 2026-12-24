@@ -368,6 +368,7 @@ const requiredFiles = [
   "sleep/index.html",
   "movement/index.html",
   "hydration/index.html",
+  "foods/index.html",
   "manifest.json",
   "sw.js",
   "styles/tokens.css",
@@ -376,6 +377,7 @@ const requiredFiles = [
   "styles/sleep.css",
   "styles/movement.css",
   "styles/hydration.css",
+  "styles/foods.css",
   "js/app.js",
   "js/sleep.js",
   "js/vendor/d3-sleep.min.js",
@@ -612,6 +614,9 @@ const movementCss = stripCssComments(movementCssRaw);
 const hydrationHtml = read("hydration/index.html");
 const hydrationCssRaw = read("styles/hydration.css");
 const hydrationCss = stripCssComments(hydrationCssRaw);
+const foodsHtml = read("foods/index.html");
+const foodsCssRaw = read("styles/foods.css");
+const foodsCss = stripCssComments(foodsCssRaw);
 const sleepHtml = read("sleep/index.html");
 const sleepCssRaw = read("styles/sleep.css");
 const sleepCss = stripCssComments(sleepCssRaw);
@@ -772,6 +777,41 @@ check("design.json narrative is verbatim from DESIGN.md", () => {
   for (const item of [...dos, ...donts]) {
     assert(designMd.includes(`- ${item}`), `do/don't not found: ${item}`);
   }
+  const designOverview = designMd
+    .slice(
+      designMd.indexOf('**Creative North Star: "The Scorecard Bento"**'),
+      designMd.indexOf("**Key Characteristics:**")
+    )
+    .trim();
+  assert(designOverview === overview.trim(), "DESIGN.md overview must match sidecar.narrative.overview in both directions");
+  const designCharacteristics = designMd
+    .slice(designMd.indexOf("**Key Characteristics:**"), designMd.indexOf("\n\n**The "))
+    .split("\n")
+    .filter((line) => line.startsWith("- "))
+    .map((line) => line.slice(2));
+  equal(designCharacteristics.length, keyCharacteristics.length, "key characteristic count parity");
+  for (const item of designCharacteristics) {
+    assert(keyCharacteristics.includes(item), `key characteristic missing from sidecar: ${item}`);
+  }
+  const designRules = [...designMd.matchAll(/^\*\*(The [^*]+ Rule)\.\*\* (.+)$/gm)].map((match) => ({
+    name: match[1],
+    body: match[2].trim()
+  }));
+  equal(designRules.length, rules.length, "rule count parity");
+  for (const rule of designRules) {
+    assert(
+      rules.some((entry) => entry.name === rule.name && entry.body === rule.body),
+      `rule missing from sidecar: ${rule.name}`
+    );
+  }
+  const designDosDonts = designMd
+    .slice(designMd.indexOf("## Do's and Don'ts"))
+    .split("\n")
+    .filter((line) => line.startsWith("- Do ") || line.startsWith("- Don't "));
+  equal(designDosDonts.length, dos.length + donts.length, "Do/Don't count parity");
+  for (const item of designDosDonts) {
+    assert([...dos, ...donts].includes(item.slice(2)), `do/don't missing from sidecar: ${item.slice(2)}`);
+  }
 });
 
 check("palette contrast pairs meet WCAG AA", () => {
@@ -906,7 +946,8 @@ check("local CSS assets exist", () => {
     ["styles/pillar.css", pillarCssRaw],
     ["styles/sleep.css", sleepCssRaw],
     ["styles/movement.css", movementCssRaw],
-    ["styles/hydration.css", hydrationCssRaw]
+    ["styles/hydration.css", hydrationCssRaw],
+    ["styles/foods.css", foodsCssRaw]
   ]) {
     const base = dirname(resolve(root, cssFile));
     for (const match of stripCssComments(cssText).matchAll(/url\(["']?([^"')]+)["']?\)/g)) {
@@ -975,11 +1016,13 @@ check("index.html semantic structure", () => {
     "sleep/index.html": sleepHtml,
     "movement/index.html": movementHtml,
     "hydration/index.html": hydrationHtml,
+    "foods/index.html": foodsHtml,
     "styles/app.css": appCss,
     "styles/pillar.css": pillarCss,
     "styles/sleep.css": sleepCss,
     "styles/movement.css": movementCss,
-    "styles/hydration.css": hydrationCss
+    "styles/hydration.css": hydrationCss,
+    "styles/foods.css": foodsCss
   };
   for (const selector of bannedSelectors) {
     for (const [label, source] of Object.entries(sharedDocuments)) {
@@ -1334,8 +1377,8 @@ check("icon PNG dimensions match their roles", () => {
 
 const sw = read("sw.js");
 
-check("service worker precaches exactly the Phase 4 shell", () => {
-  assert(sw.includes('const VERSION = "phase4-v2";'), "VERSION must be phase4-v2");
+check("service worker precaches exactly the Phase 5 shell", () => {
+  assert(sw.includes('const VERSION = "phase5-v1";'), "VERSION must be phase5-v1");
   const block = sw.match(/const PRECACHE = \[([\s\S]*?)\];/);
   assert(block, "PRECACHE array missing");
   const entries = [...block[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]);
@@ -1344,12 +1387,14 @@ check("service worker precaches exactly the Phase 4 shell", () => {
     "./sleep/index.html",
     "./movement/index.html",
     "./hydration/index.html",
+    "./foods/index.html",
     "./styles/tokens.css",
     "./styles/app.css",
     "./styles/pillar.css",
     "./styles/sleep.css",
     "./styles/movement.css",
     "./styles/hydration.css",
+    "./styles/foods.css",
     "./js/app.js",
     "./js/sleep.js",
     "./js/vendor/d3-sleep.min.js",
@@ -1375,10 +1420,11 @@ check("service worker precaches exactly the Phase 4 shell", () => {
   assert(sw.includes('const SLEEP_SHELL = "./sleep/index.html";'), "SLEEP_SHELL constant missing");
   assert(sw.includes('const MOVEMENT_SHELL = "./movement/index.html";'), "MOVEMENT_SHELL constant missing");
   assert(sw.includes('const HYDRATION_SHELL = "./hydration/index.html";'), "HYDRATION_SHELL constant missing");
+  assert(sw.includes('const FOODS_SHELL = "./foods/index.html";'), "FOODS_SHELL constant missing");
   assert(sw.includes("function shellFor(url)"), "shellFor navigation helper missing");
   assert(sw.includes("caches.match(shellFor(url))"), "navigation fallback must use shellFor");
-  assert(sw.includes("/(?:^|\\/)(sleep|movement|hydration)$/"), "service worker must match /sleep, /movement and /hydration without a trailing slash");
-  assert(sw.includes("Response.redirect("), "service worker must redirect /sleep, /movement and /hydration to trailing slash");
+  assert(sw.includes("/(?:^|\\/)(sleep|movement|hydration|foods)$/"), "service worker must match /sleep, /movement, /hydration and /foods without a trailing slash");
+  assert(sw.includes("Response.redirect("), "service worker must redirect /sleep, /movement, /hydration and /foods to trailing slash");
   assert(sw.includes('request.mode === "navigate"'), "navigation handling missing");
   assert(!/^https?:/im.test(sw), "service worker references an external URL");
   assert(!/archivo|plexmono/i.test(sw), "legacy font in service worker precache");
@@ -1651,7 +1697,7 @@ check("responsive layout contract is present", () => {
   assert(!appCss.includes(".credit"), "footer credit rules must be removed");
 });
 
-check("index.html adds the Sleep, Movement and Hydration tabs and three live cards", () => {
+check("index.html unifies the three-item pill navigation and four live cards", () => {
   const header = html.match(/<div class="site-header-wrap">\s*<header class="site-header">([\s\S]*?)<\/header>\s*<\/div>/);
   assert(header, "landing sticky header wrapper missing");
   const nav = header[1].match(/<nav class="pillar-nav" aria-label="Pillars">([\s\S]*?)<\/nav>/);
@@ -1671,7 +1717,7 @@ check("index.html adds the Sleep, Movement and Hydration tabs and three live car
   equal(decodeEntities(tabs[1][1].replace(/<[^>]+>/g, "")).trim(), "Movement", "Movement nav label");
   equal(decodeEntities(tabs[2][1].replace(/<[^>]+>/g, "")).trim(), "Hydration", "Hydration nav label");
   assert(!/>Scorecard</.test(html), "no Scorecard tab allowed");
-  equal((html.match(/scorecard--live/g) ?? []).length, 3, "exactly three live scorecards");
+  equal((html.match(/scorecard--live/g) ?? []).length, 4, "exactly four live scorecards");
   const liveSleep = html.match(/<article class="scorecard scorecard--daily scorecard--live" aria-labelledby="card-sleep"[\s\S]*?<\/article>/);
   assert(liveSleep, "live Sleep scorecard missing");
   assert(liveSleep[0].includes('<a class="card-link" href="sleep/">Sleep</a>'), "Sleep card needs a real link");
@@ -1684,10 +1730,21 @@ check("index.html adds the Sleep, Movement and Hydration tabs and three live car
   assert(liveHydration, "live Hydration scorecard missing");
   assert(liveHydration[0].includes('<a class="card-link" href="hydration/">Hydration &amp; Electrolytes</a>'), "Hydration card needs a real link");
   assert(liveHydration[0].includes('aria-labelledby="card-hydration"'), "Hydration card label missing");
+  const liveFoods = html.match(/<article class="scorecard scorecard--ochre scorecard--live" aria-labelledby="card-foods"[\s\S]*?<\/article>/);
+  assert(liveFoods, "live Gut & Core Foods scorecard missing");
+  assert(liveFoods[0].includes('<a class="card-link" href="foods/">Gut &amp; Core Foods</a>'), "Gut & Core Foods card needs a real link");
+  assert(liveFoods[0].includes('aria-labelledby="card-foods"'), "Gut & Core Foods card label missing");
+  assert(liveFoods[0].includes("25 g+") && liveFoods[0].includes("fibre daily") && liveFoods[0].includes("Psyllium · chia · oats · milk for fibre and protein"), "Gut & Core Foods card anchors changed");
+  assert(
+    cssBlockAt(appCss, appCss.indexOf(".scorecard--ochre.scorecard--live {")).includes("border-color: color-mix(in srgb, var(--color-ochre) 42%, var(--color-rule))") &&
+      cssBlockAt(appCss, appCss.indexOf(".scorecard--ochre.scorecard--live:hover {")).includes("border-color: var(--color-ochre)") &&
+      cssBlockAt(appCss, appCss.indexOf(".scorecard--ochre .card-link,")).includes("text-decoration-color: var(--color-ochre)"),
+    "ochre live card must keep ochre border and underline tones"
+  );
   const cards = [...html.matchAll(/<article class="scorecard[\s\S]*?<\/article>/g)].map((match) => match[0]);
   equal(cards.length, 6, "scorecard article count");
   for (const card of cards) {
-    if (card === liveSleep[0] || card === liveMovement[0] || card === liveHydration[0]) continue;
+    if (card === liveSleep[0] || card === liveMovement[0] || card === liveHydration[0] || card === liveFoods[0]) continue;
     assert(!/<a\b/.test(card), "inert scorecards must not contain links");
   }
   assert(
@@ -2741,7 +2798,7 @@ check("Sleep script parses cleanly", () => {
 });
 
 check("shared pillar shell stays responsive, token-only and accessible", () => {
-  for (const [label, css] of [["pillar.css", pillarCss], ["movement.css", movementCss], ["hydration.css", hydrationCss]]) {
+  for (const [label, css] of [["pillar.css", pillarCss], ["movement.css", movementCss], ["hydration.css", hydrationCss], ["foods.css", foodsCss]]) {
     assert(!/#[0-9a-f]{3,8}\b/i.test(css), `${label} contains a raw hex color`);
     assert(!/\brgba?\(|\bhsla?\(/i.test(css), `${label} contains a raw rgb/hsl color`);
     assert(!/gradient\(/i.test(css), `${label} contains a CSS gradient`);
@@ -2778,6 +2835,10 @@ check("shared pillar shell stays responsive, token-only and accessible", () => {
   const hydrationVars = { ...pillarVars, ...extractVars(hydrationCss) };
   for (const match of hydrationCss.matchAll(/var\(\s*(--[a-z0-9-]+)\b/g)) {
     assert(hydrationVars[match[1]], `hydration.css references missing custom property ${match[1]}`);
+  }
+  const foodsVars = { ...pillarVars, ...extractVars(foodsCss) };
+  for (const match of foodsCss.matchAll(/var\(\s*(--[a-z0-9-]+)\b/g)) {
+    assert(foodsVars[match[1]], `foods.css references missing custom property ${match[1]}`);
   }
   const navItemStart = appCss.indexOf(".pillar-nav-item {");
   assert(navItemStart !== -1, "app.css mobile nav item rule missing");
@@ -3475,12 +3536,350 @@ check("bundled fonts cover every rendered glyph in Hydration", () => {
   }
 });
 
+check("foods/index.html keeps semantic structure, shared shell and reference-first content", () => {
+  equal((foodsHtml.match(/<main\b/g) ?? []).length, 1, "main count");
+  equal((foodsHtml.match(/<h1\b/g) ?? []).length, 1, "h1 count");
+  equal((foodsHtml.match(/<h2\b/g) ?? []).length, 2, "section h2 count");
+  equal((foodsHtml.match(/<h3\b/g) ?? []).length, 4, "lookup h3 count");
+  equal((foodsHtml.match(/<h4\b/g) ?? []).length, 0, "h4 count");
+  assert(foodsHtml.includes('<html lang="en-SG">'), "html lang");
+  assert(foodsHtml.includes('name="viewport"'), "viewport meta missing");
+  assert(foodsHtml.includes('rel="manifest" href="../manifest.json"'), "manifest link missing");
+  assert(foodsHtml.includes('rel="icon"'), "favicon link missing");
+  assert(foodsHtml.includes('rel="apple-touch-icon"'), "apple touch icon missing");
+  assert(!/<style[\s>]/i.test(foodsHtml), "inline style block found");
+  assert(!/<script(?![^>]*\bsrc=)[^>]*>/i.test(foodsHtml), "inline script found");
+  assert(!/\sstyle="/i.test(foodsHtml), "inline style attribute found");
+  assert(foodsHtml.indexOf("<h1") < foodsHtml.indexOf("<h2"), "h2 appears before h1");
+  assert(foodsHtml.indexOf("<h2") < foodsHtml.indexOf("<h3"), "h3 appears before h2");
+  assert(foodsHtml.includes('class="skip-link" href="#foods-main"'), "skip link must target #foods-main");
+  assert(foodsHtml.includes('id="foods-main"'), "#foods-main target missing");
+  assert(foodsHtml.includes('<body class="pillar-body foods-body">'), "Foods body needs the shared pillar shell class");
+  const ids = [...foodsHtml.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]);
+  equal(new Set(ids).size, ids.length, "duplicate ids");
+  for (const match of foodsHtml.matchAll(/\saria-labelledby="([^"]+)"/g)) {
+    for (const id of match[1].split(/\s+/)) {
+      assert(ids.includes(id), `aria-labelledby references missing id ${id}`);
+    }
+  }
+  const h1 = foodsHtml.match(/<h1[^>]*>([\s\S]*?)<\/h1>/);
+  assert(h1, "Foods h1 missing");
+  assert(/^Fibre first\. <em>Build the plate\.<\/em>$/.test(h1[1].trim()), "Foods h1 must read Fibre first. Build the plate. with italic emphasis");
+  assert(foodsHtml.includes("Inputs &amp; Guardrails · Gut &amp; Core Foods"), "Foods eyebrow missing");
+
+  const headerMatch = foodsHtml.match(/<header class="site-header">([\s\S]*?)<\/header>/);
+  assert(headerMatch, "Foods site header missing");
+  const headerMarkup = headerMatch[1];
+  equal((headerMarkup.match(/<a\b/g) ?? []).length, 4, "Foods header link count");
+  equal((headerMarkup.match(/<button\b/g) ?? []).length, 1, "Foods header button count");
+  assert(
+    /<a class="wordmark" href="\.\.\/" aria-label="Macro Longevity — home">Macro Longevity<\/a>/.test(headerMarkup) &&
+      headerMarkup.includes('<nav class="pillar-nav" aria-label="Pillars">') &&
+      /<button class="theme-toggle"[^>]*data-theme-toggle[^>]*hidden/.test(headerMarkup),
+    "Foods header must carry the wordmark, unified pillar navigation and hidden theme toggle"
+  );
+  assert(
+    !/pillar-tab|chapter-nav|header-actions|menuToggle|header-util|data-motion-toggle|data-open-sources/.test(headerMarkup),
+    "Foods header must not carry extra chapter navigation or utilities"
+  );
+  assert(foodsHtml.includes('<div class="site-header-wrap">'), "sticky header wrapper missing");
+  assert(!foodsHtml.includes("pillar-shell"), "old pillar shell wrapper must be removed");
+  assert(foodsHtml.includes('<div class="pillar-content">'), "pillar content wrapper missing");
+
+  const navMatch = foodsHtml.match(/<nav class="pillar-nav" aria-label="Pillars">([\s\S]*?)<\/nav>/);
+  assert(navMatch, "responsive shared pillar navigation missing");
+  const navItems = [...navMatch[1].matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)];
+  equal(navItems.length, 3, "shared pillar navigation item count");
+  assert(
+    navItems[0][1].includes('class="pillar-nav-item"') &&
+      !navItems[0][1].includes("aria-current") &&
+      !navItems[0][1].includes("is-active") &&
+      navItems[0][1].includes('href="../sleep/"'),
+    "Sleep navigation item must be present and non-current on Foods"
+  );
+  equal(decodeEntities(navItems[0][2].replace(/<[^>]+>/g, "")).trim(), "Sleep", "Sleep navigation label");
+  assert(
+    navItems[1][1].includes('class="pillar-nav-item"') &&
+      !navItems[1][1].includes("aria-current") &&
+      !navItems[1][1].includes("is-active") &&
+      navItems[1][1].includes('href="../movement/"'),
+    "Movement navigation item must be present and non-current on Foods"
+  );
+  equal(decodeEntities(navItems[1][2].replace(/<[^>]+>/g, "")).trim(), "Movement", "Movement navigation label");
+  assert(
+    navItems[2][1].includes('class="pillar-nav-item"') &&
+      !navItems[2][1].includes("aria-current") &&
+      !navItems[2][1].includes("is-active") &&
+      navItems[2][1].includes('href="../hydration/"') &&
+      navItems[2][1].includes('aria-label="Hydration &amp; Electrolytes"'),
+    "Hydration navigation item must be present and non-current on Foods with its full accessible name"
+  );
+  equal(decodeEntities(navItems[2][2].replace(/<[^>]+>/g, "")).trim(), "Hydration", "Hydration navigation label");
+  assert(
+    navMatch[1].includes('id="pillar-nav-moon-mask"') &&
+      navMatch[1].includes('mask="url(#pillar-nav-moon-mask)"') &&
+      navMatch[1].includes("M3 13h4l3-7 4 12 3-5h4") &&
+      navMatch[1].includes("M12 3.2c3.2 4 5.8 7.2 5.8 10.6"),
+    "Foods navigation icons must cover Sleep, Movement and the droplet"
+  );
+  equal((foodsHtml.match(/<nav\b/g) ?? []).length, 1, "Foods page navigation count");
+  const headerIndex = foodsHtml.indexOf('<header class="site-header">');
+  const headerEndIndex = foodsHtml.indexOf("</header>", headerIndex);
+  const navStart = foodsHtml.indexOf('<nav class="pillar-nav"');
+  const contentStart = foodsHtml.indexOf('<div class="pillar-content">');
+  assert(
+    headerIndex !== -1 && navStart > headerIndex && navStart < headerEndIndex && headerEndIndex < contentStart,
+    "Foods navigation must sit inside the sticky header before the pillar content"
+  );
+
+  const lookupMatch = foodsHtml.match(/<section class="fd-lookup"[\s\S]*?<\/section>/);
+  assert(lookupMatch, "Foods lookup section missing");
+  assert(lookupMatch[0].includes('<div class="fd-lookup-panel">'), "lookup panel wrapper missing");
+  equal((lookupMatch[0].match(/<article class="fd-cell">/g) ?? []).length, 4, "lookup cell count");
+  const cellTitles = [...lookupMatch[0].matchAll(/<h3 class="fd-cell-title">([^<]+)<\/h3>/g)].map((match) => match[1]);
+  equal(cellTitles.join(","), "Fibre,Produce,Protein,Fermented", "lookup cell order");
+  for (const text of ["25 g+", "per day", "WHO adult floor", "400 g+", "veg &amp; fruit / day", "1.0–1.2", "g/kg / day, older adults", "Regularly", "if tolerated", "observational"]) {
+    assert(lookupMatch[0].includes(text), `Foods lookup copy missing: ${text}`);
+  }
+
+  const detailsMatches = [...foodsHtml.matchAll(/<details class="fd-expander">/g)];
+  equal(detailsMatches.length, 4, "Foods expander count");
+  assert(!/<details class="fd-expander"[^>]*\sopen\b/.test(foodsHtml), "Foods expanders must start collapsed");
+  const summaries = [...foodsHtml.matchAll(/<summary>([^<]+)<\/summary>/g)].map((match) => match[1]);
+  equal(
+    summaries.join("|"),
+    "How much fibre do you need?|What are core foods for a Singapore plate?|Protein: how much is enough?|Do fermented foods help the gut?",
+    "Foods expander summaries"
+  );
+  equal((foodsHtml.match(/<div class="fd-expander-body">/g) ?? []).length, 4, "Foods expander body count");
+  for (const text of [
+    "at least 25 g a day of naturally occurring dietary fibre as consumed in foods",
+    "20 g a day for women and 26 g a day for men",
+    "quarter plate of wholegrains plus two servings of fruit and two servings of vegetables",
+    "33 meta-analyses",
+    "17,155,277 people",
+    "29 of 38 outcomes (76%)",
+    "cardiovascular mortality, pancreatic cancer and diverticular disease",
+    "at least 400 g of vegetables and fruit a day",
+    "whole grains, vegetables, fruits and pulses",
+    "half a bowl of brown rice",
+    "10.2 g a day of psyllium",
+    "0.33 mmol/L",
+    "0.39 mmol/L",
+    "0.05 g/L",
+    "1.0–1.2 g of protein per kg",
+    "1.2–1.5 g/kg",
+    "60–84 g a day",
+    "50 prospective cohorts with more than three million healthy adults",
+    "fermented milks (including yogurt), cheese and chocolate",
+    "fermented milk also showed lower cancer mortality",
+    "miso and bread showed no significant association",
+    "observational evidence"
+  ]) {
+    assert(foodsHtml.includes(text), `Foods evidence copy missing: ${text}`);
+  }
+  assert(
+    foodsHtml.includes('<aside class="fd-safety" aria-label="Safety check">') &&
+      foodsHtml.includes('<p class="fd-safety-kicker">Safety check</p>'),
+    "visible Foods safety check missing"
+  );
+  for (const text of [
+    "Increase fibre and fluids gradually",
+    "bowel stricture, inflammatory bowel disease, IBS, chronic constipation, kidney disease",
+    "warfarin or diabetes medicines",
+    "black or bloody stools",
+    "not a treatment for gut disease"
+  ]) {
+    assert(foodsHtml.includes(text), `Foods safety copy missing: ${text}`);
+  }
+  assert(foodsHtml.indexOf('class="fd-hero"') < foodsHtml.indexOf('class="fd-lookup"') &&
+    foodsHtml.indexOf('class="fd-lookup"') < foodsHtml.indexOf('class="fd-details"') &&
+    foodsHtml.indexOf('class="fd-details"') < foodsHtml.indexOf('class="fd-safety"') &&
+    foodsHtml.indexOf('class="fd-safety"') < foodsHtml.indexOf("<footer"), "Foods section order");
+  assert(!/foods\.js|d3-sleep|data-reveal|id="toTop"|to-top/i.test(foodsHtml), "Foods must not load page-specific JS, charts or a Top shortcut");
+});
+
+check("foods/index.html head metadata and single shared script", () => {
+  const title = foodsHtml.match(/<title>([^<]+)<\/title>/)?.[1] ?? "";
+  const description = foodsHtml.match(/<meta name="description" content="([^"]+)"/)?.[1] ?? "";
+  assert(title.length >= 20 && title.length <= 65, `title length ${title.length}`);
+  assert(description.length >= 70 && description.length <= 160, `description length ${description.length}`);
+  assert(title.includes("Gut &amp; Core Foods") && title.includes("Macro Longevity"), "Foods title missing");
+  assert(foodsHtml.includes('<meta name="theme-color" content="#F4F0E8">'), "initial theme-color");
+  assert(!/<link[^>]+rel="canonical"/.test(foodsHtml), "canonical URL waits for a known deployment origin");
+  for (const font of [
+    "../assets/fonts/newsreader-latin.woff2",
+    "../assets/fonts/newsreader-italic-latin.woff2",
+    "../assets/fonts/publicsans-latin.woff2"
+  ]) {
+    assert(foodsHtml.includes(`<link rel="preload" href="${font}"`), `preload missing for ${font}`);
+  }
+  const order = ["../styles/tokens.css", "../styles/app.css", "../styles/pillar.css", "../styles/foods.css"];
+  for (const href of order) {
+    assert(foodsHtml.includes(`<link rel="stylesheet" href="${href}">`), `stylesheet missing: ${href}`);
+  }
+  for (let i = 1; i < order.length; i += 1) {
+    assert(foodsHtml.indexOf(order[i - 1]) < foodsHtml.indexOf(order[i]), "Foods stylesheet order must be tokens, app, pillar, foods");
+  }
+  assert(foodsHtml.includes('<script src="../js/app.js"></script>'), "shared app.js missing");
+  equal((foodsHtml.match(/<script\b/g) ?? []).length, 1, "Foods script count");
+  assert(!/<script[^>]+src="https?:/i.test(foodsHtml), "Foods must not load a remote script");
+  const buttonMatch = foodsHtml.match(/<button[^>]*data-theme-toggle[^>]*>([\s\S]*?)<\/button>/);
+  assert(buttonMatch, "theme toggle button missing");
+  const opening = buttonMatch[0].slice(0, buttonMatch[0].indexOf(">") + 1);
+  assert(/\bhidden\b/.test(opening), "theme toggle must start hidden");
+  assert(/aria-label="Switch to (dark|light) theme"/.test(opening), "theme toggle needs an action aria-label");
+  equal((foodsHtml.match(/<button[^>]*data-theme-toggle/g) ?? []).length, 1, "theme toggle count");
+  const inner = buttonMatch[1];
+  equal((inner.match(/<svg\b/g) ?? []).length, 2, "theme toggle icon count");
+  equal((inner.match(/aria-hidden="true"/g) ?? []).length, 2, "theme icons must be aria-hidden");
+  equal((inner.match(/focusable="false"/g) ?? []).length, 2, "theme icons must set focusable false");
+  assert(!/<path\b/i.test(inner), "theme icons must use simple primitives, not paths");
+  assert(inner.includes('class="theme-icon theme-icon-moon"') && inner.includes('class="theme-icon theme-icon-sun"'), "moon and sun icons missing");
+  assert(inner.includes('<mask id="theme-moon-mask">') && inner.includes('mask="url(#theme-moon-mask)"'), "moon mask missing");
+  assert(/<span class="theme-label">Dark<\/span>/.test(inner), "theme toggle must show the action word Dark initially");
+});
+
+check("foods/index.html uses only existing relative URLs (https only in source citations)", () => {
+  const footerStart = foodsHtml.indexOf("<footer");
+  assert(footerStart !== -1, "footer missing");
+  let external = 0;
+  for (const match of foodsHtml.matchAll(/\s(href|src)="([^"]+)"/g)) {
+    const attr = match[1];
+    const ref = match[2];
+    const inFooter = match.index > footerStart;
+    if (attr === "href" && ref.startsWith("https://")) {
+      assert(inFooter, `external URL outside footer: ${ref}`);
+      external += 1;
+      continue;
+    }
+    if (ref.startsWith("#")) continue;
+    assert(!ref.startsWith("/"), `root-relative URL not allowed: ${ref}`);
+    assert(!/^[a-z][a-z0-9+.-]*:/i.test(ref), `external URL only allowed for footer sources: ${ref}`);
+    const path = ref.split(/[?#]/)[0];
+    if (path === "") continue;
+    let target;
+    if (path === "../") target = "index.html";
+    else if (path === "./") target = "foods/index.html";
+    else if (path.startsWith("../")) target = path.slice(3);
+    else target = `foods/${path}`;
+    if (target.endsWith("/")) target += "index.html";
+    assert(exists(target), `missing local target: ${ref} -> ${target}`);
+  }
+  equal(external, 6, "foods footer source link count");
+});
+
+check("Foods footer keeps notes and citations inside a collapsed disclosure", () => {
+  const footerMatch = foodsHtml.match(/<footer\b[\s\S]*?<\/footer>/);
+  assert(footerMatch, "footer missing");
+  const footer = footerMatch[0];
+  const details = footer.match(/<details class="footer-disclosure"\s+id="sourcesDisclosure">([\s\S]*?)<\/details>/);
+  assert(details, "footer must use a native details disclosure");
+  assert(!/^<details[^>]*\sopen\b/.test(details[0]), "footer disclosure must be collapsed by default");
+  assert(details[0].includes('<summary class="footer-summary">Sources &amp; notes</summary>'), "footer summary label missing");
+  assert(
+    !footer.replace(details[0], "").replace(/<\/?footer\b[^>]*>/g, "").trim(),
+    "all footer notes and citations must live inside the disclosure"
+  );
+  const ol = details[0].match(/<ol class="sources"[\s\S]*?<\/ol>/);
+  assert(ol, "sources list missing");
+  const entries = [...ol[0].matchAll(/<li>([\s\S]*?)<\/li>/g)].map((match) => match[1]);
+  equal(entries.length, 6, "source entry count");
+  for (const entry of entries) {
+    assert(entry.includes(" — "), `source entry must read "Label — Source": ${entry.slice(0, 40)}`);
+    assert(entry.includes('<a href="https://'), `source entry needs a citation link: ${entry.slice(0, 40)}`);
+    const entryText = decodeEntities(entry.replace(/<[^>]+>/g, "")).trim();
+    assert(!/\.$/.test(entryText), `source entry should not end with a period: ${entry.slice(0, 40)}`);
+  }
+  for (const url of [
+    "https://www.ncbi.nlm.nih.gov/sites/books/NBK594788/",
+    "https://www.healthhub.sg/well-being-and-lifestyle/food-diet-and-nutrition/more-fibre-for-a-fit-and-fabulous-you",
+    "https://pubmed.ncbi.nlm.nih.gov/40651334/",
+    "https://pubmed.ncbi.nlm.nih.gov/30239559/",
+    "https://pubmed.ncbi.nlm.nih.gov/24814383/",
+    "https://pubmed.ncbi.nlm.nih.gov/41835372/"
+  ]) {
+    assert(details[0].includes(url), `Foods citation missing: ${url}`);
+  }
+  assert(details[0].includes("reviewed 23 Dec 2026"), "Foods HealthHub citation must carry its review date");
+  assert(details[0].includes("50 cohorts, more than 3 million adults"), "Foods fermented-foods citation must state the cohort count");
+  for (const copy of [
+    "General information — not medical advice.",
+    "Singapore units: g/day · g/kg/day · g/L · mmol/L",
+    "Guidance attribution: WHO 2023 sets the adult floor at 25 g/day fibre",
+    "observational associations, not proven cause",
+    "29 of 38 outcomes inverse",
+    "kidney disease needs a clinician's allowance"
+  ]) {
+    assert(details[0].includes(copy), `Foods footer caveat missing: ${copy}`);
+  }
+});
+
+check("Foods stylesheet stays token-only, responsive and reduced-motion safe", () => {
+  assert(!/#[0-9a-f]{3,8}\b/i.test(foodsCss), "foods.css contains a raw hex color");
+  assert(!/\brgba?\(|\bhsla?\(/i.test(foodsCss), "foods.css contains a raw rgb/hsl color");
+  assert(!/gradient\(/i.test(foodsCss), "foods.css contains a CSS gradient");
+  assert(!/box-shadow|text-shadow/i.test(foodsCss), "foods.css contains a shadow");
+  assert(!/overflow-x\s*:\s*hidden/i.test(foodsCss), "foods.css must not hide overflow");
+  for (const match of foodsCss.matchAll(/font-family\s*:\s*([^;]+);/g)) {
+    assert(/^var\(--font-(serif|sans)\)$/.test(match[1].trim()), `foods.css has a raw font-family: ${match[1].trim()}`);
+  }
+  const rule = (selector) => {
+    const start = foodsCss.indexOf(`${selector} {`);
+    assert(start !== -1, `foods.css missing ${selector} rule`);
+    return cssBlockAt(foodsCss, start);
+  };
+  assert(rule(".fd-lookup-panel").includes("background-color: var(--color-card-signal)"), "lookup panel must use the signal card tint");
+  assert(rule(".fd-safety-kicker").includes("color: var(--color-oxide)"), "safety kicker must use the oxide tone");
+  assert(rule(".fd-expander summary").includes("min-height: 56px"), "expander summary must keep a 44px+ target");
+  assert(rule(".fd-expander summary:focus-visible").includes("outline: 2px solid var(--color-accent)"), "expander summary needs a visible focus ring");
+  assert(rule(".fd-expander summary::after").includes("border-right: 1.5px solid currentColor"), "expander chevron missing");
+  assert(rule(".foods-body .pillar-content").includes("display: flex") && rule(".foods-body .site-footer").includes("margin-top: auto"), "Foods footer must dock with a flex column");
+  assert(rule(".fd-grid").includes("grid-template-columns: minmax(0, 1fr)"), "lookup grid must start single-column");
+  const mdStart = foodsCss.indexOf("@media (min-width: 36rem)");
+  assert(mdStart !== -1 && cssBlockAt(foodsCss, mdStart).includes("repeat(2, minmax(0, 1fr))"), "lookup grid must use two columns from 36rem");
+  const wideStart = foodsCss.indexOf("@media (min-width: 64rem)");
+  assert(wideStart !== -1 && cssBlockAt(foodsCss, wideStart).includes("repeat(4, minmax(0, 1fr))"), "lookup grid must use four columns from 64rem");
+  assert(/\.fd-expander\[open\] \.fd-expander-body\s*\{[^}]*animation:\s*panelReveal/.test(foodsCss), "expander reveal animation missing");
+  const reducedStart = foodsCss.indexOf("@media (prefers-reduced-motion: reduce)");
+  assert(reducedStart !== -1, "foods.css reduced-motion rule missing");
+  const reduced = cssBlockAt(foodsCss, reducedStart);
+  assert(reduced.includes(".fd-expander summary::after") && reduced.includes("transition: none"), "reduced motion must stop the expander chevron transition");
+  assert(reduced.includes(".fd-expander[open] .fd-expander-body") && reduced.includes("animation: none"), "reduced motion must stop the expander reveal animation");
+});
+
+check("bundled fonts cover every rendered glyph in Foods", () => {
+  const fontFiles = [
+    "assets/fonts/newsreader-latin.woff2",
+    "assets/fonts/newsreader-italic-latin.woff2",
+    "assets/fonts/publicsans-latin.woff2"
+  ];
+  const union = new Set();
+  for (const file of fontFiles) {
+    for (const cp of woff2Codepoints(file)) union.add(cp);
+  }
+  let text = foodsHtml
+    .replace(/<script[\s\S]*?<\/script>/gi, "")
+    .replace(/<style[\s\S]*?<\/style>/gi, "");
+  text = decodeEntities(text.replace(/<[^>]+>/g, ""));
+  const missing = new Set();
+  for (const ch of text) {
+    const cp = ch.codePointAt(0);
+    if (cp > 32 && !union.has(cp)) missing.add(`${ch} (U+${cp.toString(16).toUpperCase().padStart(4, "0")})`);
+  }
+  assert(missing.size === 0, `Foods uses glyphs missing from the bundled fonts: ${[...missing].join(", ")}`);
+  for (const bannedGlyph of ["\u2265", "\u2192", "\u2082"]) {
+    assert(!foodsHtml.includes(bannedGlyph), `unsupported glyph U+${bannedGlyph.codePointAt(0).toString(16).toUpperCase()} used in Foods`);
+  }
+});
+
 check("removed wording and unsupported glyphs are absent from sources", () => {
   const sourceFiles = [
     "index.html",
     "sleep/index.html",
     "movement/index.html",
     "hydration/index.html",
+    "foods/index.html",
     "manifest.json",
     "sw.js",
     "styles/tokens.css",
@@ -3489,6 +3888,7 @@ check("removed wording and unsupported glyphs are absent from sources", () => {
     "styles/sleep.css",
     "styles/movement.css",
     "styles/hydration.css",
+    "styles/foods.css",
     "js/app.js",
     "js/sleep.js",
     "DESIGN.md",
