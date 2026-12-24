@@ -1,0 +1,254 @@
+/*
+ * Macro Longevity — shared pillar shell.
+ * Colors, type and spacing come from styles/tokens.css; no raw colors here.
+ * Loaded on every pillar page after app.css and before the pillar stylesheet.
+ */
+
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+}
+
+.pillar-body {
+  --pillar-header-h: 3rem;
+  --pillar-rail-w: 11rem;
+  --pillar-bottom-nav-h: 3.5rem;
+}
+
+/* ---------- Sticky header & shell ---------- */
+.pillar-header-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  width: 100%;
+  background-color: var(--color-bg);
+}
+
+.pillar-body .skip-link {
+  z-index: 60;
+}
+
+.pillar-body .site-header :where(a, button):focus-visible {
+  outline-offset: -2px;
+}
+
+.pillar-body .site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  max-width: none;
+  min-height: var(--pillar-header-h);
+  margin: 0;
+  padding-inline: max(var(--gutter), env(safe-area-inset-left, 0px)) max(var(--gutter), env(safe-area-inset-right, 0px));
+}
+
+.pillar-shell {
+  width: 100%;
+}
+
+.pillar-content {
+  min-width: 0;
+}
+
+.pillar-body .pillar-main {
+  display: block;
+  width: auto;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* ---------- Responsive pillar navigation ---------- */
+.pillar-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 25;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: calc(var(--pillar-bottom-nav-h) + env(safe-area-inset-bottom, 0px));
+  padding: 0 max(var(--gutter), env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(var(--gutter), env(safe-area-inset-left, 0px));
+  border-top: 1px solid var(--color-rule);
+  background-color: var(--color-bg);
+}
+
+.pillar-nav-item {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-width: 64px;
+  min-height: calc(var(--pillar-bottom-nav-h) - 1px);
+  padding: 0 var(--space-3);
+  color: var(--color-text-muted);
+  text-decoration: none;
+  transition: color 0.2s ease, background-color 0.2s ease;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pillar-nav-item:hover {
+  color: var(--color-text);
+}
+
+.pillar-nav-item[aria-current="page"] {
+  color: var(--color-accent);
+}
+
+.pillar-nav-item::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 1.5rem;
+  height: 2px;
+  background-color: transparent;
+  transform: translateX(-50%);
+}
+
+.pillar-nav-item[aria-current="page"]::before {
+  background-color: var(--color-accent);
+}
+
+.pillar-nav-item:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+  border-radius: var(--radius-xs);
+}
+
+.pillar-nav-icon {
+  display: block;
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+
+.pillar-nav-label {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+#sources {
+  scroll-margin-top: calc(var(--pillar-header-h) + 0.5rem);
+}
+
+/* ---------- Pillar footer ---------- */
+.pillar-body .site-footer {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: clamp(1.25rem, 3vh, 2rem) max(var(--gutter), env(safe-area-inset-right, 0px)) calc(var(--pillar-bottom-nav-h) + 4rem + env(safe-area-inset-bottom, 0px)) max(var(--gutter), env(safe-area-inset-left, 0px));
+  border-top: 1px solid var(--color-rule);
+}
+
+.footer-note {
+  margin: 0;
+}
+
+.pillar-body .sources li {
+  padding-left: 1.75rem;
+}
+
+.pillar-body .footer-disclosure[open] .footer-panel {
+  animation: panelReveal 0.3s cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+@keyframes panelReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-0.25rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (min-width: 64rem) {
+  .pillar-shell {
+    display: grid;
+    grid-template-columns: var(--pillar-rail-w) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .pillar-nav {
+    position: sticky;
+    top: var(--pillar-header-h);
+    left: auto;
+    right: auto;
+    bottom: auto;
+    z-index: 20;
+    align-self: start;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    height: calc(100svh - var(--pillar-header-h));
+    padding: 1.5rem 0.75rem 1.25rem 1rem;
+    border-top: 0;
+    border-right: 1px solid var(--color-rule);
+  }
+
+  .pillar-nav-item {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 0.5rem;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 0.75rem;
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-xs);
+  }
+
+  .pillar-nav-item[aria-current="page"] {
+    border-color: color-mix(in srgb, var(--color-accent) 42%, var(--color-rule));
+    background-color: var(--color-accent-soft);
+  }
+
+  .pillar-nav-item::before {
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 3px;
+    height: auto;
+    transform: none;
+  }
+
+  .pillar-nav-item:focus-visible {
+    outline-offset: 2px;
+  }
+
+  .pillar-body .site-footer {
+    padding-bottom: max(5rem, calc(4.5rem + env(safe-area-inset-bottom, 0px)));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pillar-nav-item,
+  .footer-summary::after {
+    transition: none;
+  }
+
+  .pillar-body .footer-disclosure[open] .footer-panel {
+    animation: none;
+  }
+}

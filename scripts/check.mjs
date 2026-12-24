@@ -366,11 +366,14 @@ function decodeEntities(text) {
 const requiredFiles = [
   "index.html",
   "sleep/index.html",
+  "movement/index.html",
   "manifest.json",
   "sw.js",
   "styles/tokens.css",
   "styles/app.css",
+  "styles/pillar.css",
   "styles/sleep.css",
+  "styles/movement.css",
   "js/app.js",
   "js/sleep.js",
   "js/vendor/d3-sleep.min.js",
@@ -599,6 +602,11 @@ check("radius and spacing match DESIGN.md frontmatter", () => {
 
 const appCssRaw = read("styles/app.css");
 const appCss = stripCssComments(appCssRaw);
+const pillarCssRaw = read("styles/pillar.css");
+const pillarCss = stripCssComments(pillarCssRaw);
+const movementHtml = read("movement/index.html");
+const movementCssRaw = read("styles/movement.css");
+const movementCss = stripCssComments(movementCssRaw);
 const sleepHtml = read("sleep/index.html");
 const sleepCssRaw = read("styles/sleep.css");
 const sleepCss = stripCssComments(sleepCssRaw);
@@ -804,6 +812,8 @@ check("palette contrast pairs meet WCAG AA", () => {
     ["ink-muted", "card-indigo", 4.5],
     ["indigo", "card-indigo", 4.5],
     ["indigo", "light-chip", 4.5],
+    ["signal", "card-signal", 4.5],
+    ["night-signal", "night-card-signal", 4.5],
     ["night-ink", "night", 4.5],
     ["night-ink", "night-hairline", 4.5],
     ["night-muted", "night", 4.5],
@@ -887,7 +897,9 @@ check("local CSS assets exist", () => {
   for (const [cssFile, cssText] of [
     ["styles/tokens.css", tokensCssRaw],
     ["styles/app.css", appCssRaw],
-    ["styles/sleep.css", sleepCssRaw]
+    ["styles/pillar.css", pillarCssRaw],
+    ["styles/sleep.css", sleepCssRaw],
+    ["styles/movement.css", movementCssRaw]
   ]) {
     const base = dirname(resolve(root, cssFile));
     for (const match of stripCssComments(cssText).matchAll(/url\(["']?([^"')]+)["']?\)/g)) {
@@ -1294,17 +1306,20 @@ check("icon PNG dimensions match their roles", () => {
 
 const sw = read("sw.js");
 
-check("service worker precaches exactly the Phase 2 shell", () => {
-  assert(sw.includes('const VERSION = "phase2-v10";'), "VERSION must be phase2-v10");
+check("service worker precaches exactly the Phase 3 shell", () => {
+  assert(sw.includes('const VERSION = "phase3-v1";'), "VERSION must be phase3-v1");
   const block = sw.match(/const PRECACHE = \[([\s\S]*?)\];/);
   assert(block, "PRECACHE array missing");
   const entries = [...block[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]);
   const expected = [
     "./index.html",
     "./sleep/index.html",
+    "./movement/index.html",
     "./styles/tokens.css",
     "./styles/app.css",
+    "./styles/pillar.css",
     "./styles/sleep.css",
+    "./styles/movement.css",
     "./js/app.js",
     "./js/sleep.js",
     "./js/vendor/d3-sleep.min.js",
@@ -1328,10 +1343,12 @@ check("service worker precaches exactly the Phase 2 shell", () => {
   }
   assert(sw.includes('const SHELL = "./index.html";'), "SHELL constant");
   assert(sw.includes('const SLEEP_SHELL = "./sleep/index.html";'), "SLEEP_SHELL constant missing");
+  assert(sw.includes('const MOVEMENT_SHELL = "./movement/index.html";'), "MOVEMENT_SHELL constant missing");
   assert(sw.includes("function shellFor(url)"), "shellFor navigation helper missing");
   assert(sw.includes("caches.match(shellFor(url))"), "navigation fallback must use shellFor");
   assert(sw.includes('/(?:^|\\/)sleep$/'), "service worker must match /sleep without a trailing slash");
-  assert(sw.includes("Response.redirect("), "service worker must redirect /sleep to /sleep/");
+  assert(sw.includes('/(?:^|\\/)movement$/'), "service worker must match /movement without a trailing slash");
+  assert(sw.includes("Response.redirect("), "service worker must redirect /sleep and /movement to trailing slash");
   assert(sw.includes('request.mode === "navigate"'), "navigation handling missing");
   assert(!/^https?:/im.test(sw), "service worker references an external URL");
   assert(!/archivo|plexmono/i.test(sw), "legacy font in service worker precache");
@@ -1487,6 +1504,28 @@ check("responsive layout contract is present", () => {
     narrowBlock.includes("grid-template-columns: minmax(0, 1fr)"),
     "narrow breakpoint must collapse marker cards to one column"
   );
+  const narrowWordmarkStart = appCss.indexOf("@media (max-width: 27rem)");
+  assert(narrowWordmarkStart !== -1 && narrowWordmarkStart < narrowStart, "narrow wordmark breakpoint missing");
+  assert(
+    cssBlockAt(appCss, narrowWordmarkStart).includes(".wordmark") &&
+      cssBlockAt(appCss, narrowWordmarkStart).includes("font-size: 1rem"),
+    "narrow wordmark rule must shrink the wordmark to 1rem"
+  );
+  assert(
+    narrowBlock.includes(".theme-toggle") && narrowBlock.includes("width: 44px") &&
+      narrowBlock.includes("padding-inline: 0") && narrowBlock.includes(".theme-toggle .theme-label") &&
+      narrowBlock.includes("display: none"),
+    "narrow theme toggle must collapse to a 44px icon button with its label hidden"
+  );
+  const narrowTightStart = appCss.indexOf("@media (max-width: 21.5rem)");
+  assert(narrowTightStart !== -1 && narrowTightStart > narrowStart, "tight narrow header breakpoint missing");
+  const narrowTightBlock = cssBlockAt(appCss, narrowTightStart);
+  assert(
+    narrowTightBlock.includes(".site-header") && narrowTightBlock.includes(".wordmark") &&
+      narrowTightBlock.includes("font-size: 0.9rem") && narrowTightBlock.includes(".pillar-tab") &&
+      narrowTightBlock.includes("padding-inline: var(--space-1)"),
+    "tight narrow header must reduce gap, wordmark size and tab padding"
+  );
   const bentoStart = appCss.indexOf("@media (min-width: 90rem) and (min-height: 66rem)");
   const bentoBlock = appCss.slice(bentoStart);
   assert(!bentoBlock.includes(".sources"), "bento tier must not override the single-column sources list");
@@ -1503,24 +1542,30 @@ check("responsive layout contract is present", () => {
   assert(!appCss.includes(".credit"), "footer credit rules must be removed");
 });
 
-check("index.html adds the Sleep tab and one live Sleep card", () => {
+check("index.html adds the Sleep and Movement tabs and two live cards", () => {
   const nav = html.match(/<nav class="pillar-tabs" aria-label="Pillars">([\s\S]*?)<\/nav>/);
   assert(nav, "pillar tabs nav missing");
   const tabs = [...nav[1].matchAll(/<a class="pillar-tab"[^>]*>([\s\S]*?)<\/a>/g)];
-  equal(tabs.length, 1, "only the Sleep tab exists");
+  equal(tabs.length, 2, "two pillar tabs exist");
   assert(tabs[0][0].includes('href="sleep/"'), "Sleep tab must link to sleep/");
-  assert(!tabs[0][0].includes("aria-current"), "Sleep tab is not current on the home page");
-  equal(decodeEntities(tabs[0][1]).trim(), "Sleep", "tab label");
+  assert(tabs[1][0].includes('href="movement/"'), "Movement tab must link to movement/");
+  assert(!tabs[0][0].includes("aria-current") && !tabs[1][0].includes("aria-current"), "home tabs are not current on the home page");
+  equal(decodeEntities(tabs[0][1]).trim(), "Sleep", "Sleep tab label");
+  equal(decodeEntities(tabs[1][1]).trim(), "Movement", "Movement tab label");
   assert(!/>Scorecard</.test(html), "no Scorecard tab allowed");
-  equal((html.match(/scorecard--live/g) ?? []).length, 1, "exactly one live scorecard");
-  const live = html.match(/<article class="scorecard scorecard--daily scorecard--live"[\s\S]*?<\/article>/);
-  assert(live, "live Sleep scorecard missing");
-  assert(live[0].includes('<a class="card-link" href="sleep/">Sleep</a>'), "Sleep card needs a real link");
-  assert(live[0].includes('aria-labelledby="card-sleep"'), "Sleep card label missing");
+  equal((html.match(/scorecard--live/g) ?? []).length, 2, "exactly two live scorecards");
+  const liveSleep = html.match(/<article class="scorecard scorecard--daily scorecard--live" aria-labelledby="card-sleep"[\s\S]*?<\/article>/);
+  assert(liveSleep, "live Sleep scorecard missing");
+  assert(liveSleep[0].includes('<a class="card-link" href="sleep/">Sleep</a>'), "Sleep card needs a real link");
+  assert(liveSleep[0].includes('aria-labelledby="card-sleep"'), "Sleep card label missing");
+  const liveMovement = html.match(/<article class="scorecard scorecard--daily scorecard--live" aria-labelledby="card-movement"[\s\S]*?<\/article>/);
+  assert(liveMovement, "live Movement scorecard missing");
+  assert(liveMovement[0].includes('<a class="card-link" href="movement/">Movement</a>'), "Movement card needs a real link");
+  assert(liveMovement[0].includes('aria-labelledby="card-movement"'), "Movement card label missing");
   const cards = [...html.matchAll(/<article class="scorecard[\s\S]*?<\/article>/g)].map((match) => match[0]);
   equal(cards.length, 6, "scorecard article count");
   for (const card of cards) {
-    if (card === live[0]) continue;
+    if (card === liveSleep[0] || card === liveMovement[0]) continue;
     assert(!/<a\b/.test(card), "inert scorecards must not contain links");
   }
   assert(
@@ -1582,27 +1627,34 @@ check("Sleep page keeps semantic structure, shared shell and three visible secti
   const navMatches = [...sleepHtml.matchAll(/<nav\b[^>]*>([\s\S]*?)<\/nav>/g)];
   equal(navMatches.length, 1, "Sleep page navigation count");
   assert(
-    navMatches[0][0].startsWith('<nav class="sleep-nav" aria-label="Pillars">'),
-    "responsive Sleep navigation landmark missing"
+    navMatches[0][0].startsWith('<nav class="pillar-nav" aria-label="Pillars">'),
+    "responsive shared pillar navigation landmark missing"
   );
   const navLinks = [...navMatches[0][1].matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)];
-  equal(navLinks.length, 1, "Sleep navigation item count");
+  equal(navLinks.length, 2, "shared pillar navigation item count");
   assert(
-    navLinks[0][1].includes('class="sleep-nav-item is-active"') &&
+    navLinks[0][1].includes('class="pillar-nav-item is-active"') &&
       navLinks[0][1].includes('href="./"') &&
       navLinks[0][1].includes('aria-current="page"'),
-    "single Sleep navigation link must be current"
+    "Sleep navigation link must be current"
   );
   equal(decodeEntities(navLinks[0][2].replace(/<[^>]+>/g, "")).trim(), "Sleep", "Sleep navigation label");
   assert(
-    navMatches[0][1].includes('id="sleep-nav-moon-mask"') &&
+    navLinks[1][1].includes('class="pillar-nav-item"') &&
+      !navLinks[1][1].includes("aria-current") &&
+      navLinks[1][1].includes('href="../movement/"'),
+    "Movement navigation link must be present and non-current on Sleep"
+  );
+  equal(decodeEntities(navLinks[1][2].replace(/<[^>]+>/g, "")).trim(), "Movement", "Movement navigation label");
+  assert(
+    navMatches[0][1].includes('id="pillar-nav-moon-mask"') &&
       navMatches[0][1].includes('fill="currentColor"') &&
-      navMatches[0][1].includes('mask="url(#sleep-nav-moon-mask)"'),
+      navMatches[0][1].includes('mask="url(#pillar-nav-moon-mask)"'),
     "Sleep navigation icon must use currentColor and a unique mask"
   );
-  const shellIndex = sleepHtml.indexOf('<div class="sleep-shell">');
-  const sleepNavIndex = sleepHtml.indexOf('<nav class="sleep-nav"');
-  const contentIndex = sleepHtml.indexOf('<div class="sleep-content">');
+  const shellIndex = sleepHtml.indexOf('<div class="pillar-shell">');
+  const sleepNavIndex = sleepHtml.indexOf('<nav class="pillar-nav"');
+  const contentIndex = sleepHtml.indexOf('<div class="pillar-content">');
   assert(
     shellIndex !== -1 && sleepNavIndex > shellIndex && sleepNavIndex < contentIndex,
     "Sleep navigation must sit inside the shell before the content"
@@ -1641,9 +1693,14 @@ check("sleep/index.html head metadata and theme toggle", () => {
   ]) {
     assert(sleepHtml.includes(`<link rel="preload" href="${font}"`), `preload missing for ${font}`);
   }
-  for (const href of ["../styles/tokens.css", "../styles/app.css", "../styles/sleep.css"]) {
+  for (const href of ["../styles/tokens.css", "../styles/app.css", "../styles/pillar.css", "../styles/sleep.css"]) {
     assert(sleepHtml.includes(`<link rel="stylesheet" href="${href}">`), `stylesheet missing: ${href}`);
   }
+  assert(
+    sleepHtml.indexOf('../styles/pillar.css') > sleepHtml.indexOf('../styles/app.css') &&
+      sleepHtml.indexOf('../styles/pillar.css') < sleepHtml.indexOf('../styles/sleep.css'),
+    "shared pillar.css must load after app.css and before sleep.css"
+  );
   assert(sleepHtml.includes('<script src="../js/app.js"></script>'), "shared app.js missing");
   assert(
     sleepHtml.indexOf('<script src="../js/vendor/d3-sleep.min.js" defer></script>') !== -1,
@@ -1902,7 +1959,7 @@ check("Sleep stylesheet and script stay on tokens and meet target and type floor
   for (const match of sleepJs.matchAll(/setProperty\(\s*["'](--[a-z0-9-]+)["']/g)) {
     jsLocalVars[match[1]] = "runtime";
   }
-  const sleepVars = { ...allTokenVars, ...extractVars(sleepCss), ...jsLocalVars };
+  const sleepVars = { ...allTokenVars, ...extractVars(pillarCss), ...extractVars(sleepCss), ...jsLocalVars };
   for (const match of sleepCss.matchAll(/var\(\s*(--[a-z0-9-]+)\b/g)) {
     assert(sleepVars[match[1]], `sleep.css references missing custom property ${match[1]}`);
   }
@@ -1928,6 +1985,11 @@ check("Sleep stylesheet and script stay on tokens and meet target and type floor
     const start = sleepCss.indexOf(`${selector} {`);
     assert(start !== -1, `sleep.css missing ${selector} rule`);
     return cssBlockAt(sleepCss, start);
+  };
+  const pillarRule = (selector) => {
+    const start = pillarCss.indexOf(`${selector} {`);
+    assert(start !== -1, `pillar.css missing ${selector} rule`);
+    return cssBlockAt(pillarCss, start);
   };
   assert(rule(".station").includes("min-height: 46px"), ".station must keep a 44px+ target");
   assert(rule(".duration-summary").includes("min-height: 44px"), "duration caveat summary must keep a 44px target");
@@ -1965,22 +2027,28 @@ check("Sleep stylesheet and script stay on tokens and meet target and type floor
   const reducedStart = sleepCss.indexOf("@media (prefers-reduced-motion: reduce)");
   assert(reducedStart !== -1, "sleep.css reduced-motion rule missing");
   const reducedBlock = cssBlockAt(sleepCss, reducedStart);
-  for (const selector of [".star", ".fan", ".air path", ".hot-dot::before", ".cbt-path", ".room-pop", ".room-pop.is-open", ".scene", ".supp-row", ".supp-detail", ".to-top", ".duration-summary::after", ".sleep-nav-item"]) {
+  for (const selector of [".star", ".fan", ".air path", ".hot-dot::before", ".cbt-path", ".room-pop", ".room-pop.is-open", ".scene", ".supp-row", ".supp-detail", ".to-top", ".duration-summary::after"]) {
     assert(reducedBlock.includes(selector), `reduced motion must cover ${selector}`);
   }
+  const pillarReducedStart = pillarCss.indexOf("@media (prefers-reduced-motion: reduce)");
+  assert(pillarReducedStart !== -1, "pillar.css reduced-motion rule missing");
+  const pillarReduced = cssBlockAt(pillarCss, pillarReducedStart);
+  for (const selector of [".pillar-nav-item", ".footer-summary::after", ".pillar-body .footer-disclosure[open] .footer-panel"]) {
+    assert(pillarReduced.includes(selector), `pillar.css reduced motion must cover ${selector}`);
+  }
   assert(
-    sleepCss.includes(".sleep-body .sleep-main") && sleepCss.includes(".sleep-body .site-footer") &&
-      sleepCss.includes("--sleep-header-h: 3rem") && sleepCss.includes("--sleep-rail-w: 11rem") &&
-      sleepCss.includes("--sleep-bottom-nav-h: 3.5rem") && !sleepCss.includes("--sleep-max") &&
-      sleepCss.includes("@media (min-width: 64rem)"),
-    "Sleep must keep its full-width dossier shell, responsive navigation vars, focal staging and footer"
+    pillarCss.includes(".pillar-body .pillar-main") && pillarCss.includes(".pillar-body .site-footer") &&
+      pillarCss.includes("--pillar-header-h: 3rem") && pillarCss.includes("--pillar-rail-w: 11rem") &&
+      pillarCss.includes("--pillar-bottom-nav-h: 3.5rem") && !sleepCss.includes("--sleep-") &&
+      !pillarCss.includes("--sleep-") && sleepCss.includes("@media (min-width: 64rem)"),
+    "Sleep and the shared pillar shell must use shared shell vars, focal staging and footer"
   );
   assert(
-    rule(".sleep-shell").includes("width: 100%") && rule("html").includes("scrollbar-gutter: auto") &&
-      /\.sleep-body\s+\.site-header\s*\{[^}]*width:\s*100%[^}]*max-width:\s*none/.test(sleepCss) &&
+    /\.pillar-shell\s*\{[^}]*width:\s*100%/.test(pillarCss) && rule("html").includes("scrollbar-gutter: auto") &&
+      /\.pillar-body\s+\.site-header\s*\{[^}]*width:\s*100%[^}]*max-width:\s*none/.test(pillarCss) &&
       rule(".chapter").includes("padding-inline: max(var(--gutter), env(safe-area-inset-left, 0px))") &&
       !/--sleep-max\b/.test(sleepCss),
-    "Sleep page and top bar must span the full viewport width with safe gutters"
+    "Sleep page and shared top bar must span the full viewport width with safe gutters"
   );
   assert(
     !/\.chap(?![a-z-])/.test(sleepCss) && !sleepCss.includes("chapdock") && !sleepCss.includes("chapnav") &&
@@ -1997,8 +2065,8 @@ check("Sleep stylesheet and script stay on tokens and meet target and type floor
   assert(
     rule(".chapter").includes("padding-inline: max(var(--gutter), env(safe-area-inset-left, 0px))") &&
       rule(".chapter--night").includes("background-color: var(--night)") &&
-      /\.chapter--room,\s*\.chapter--helpers\s*\{[^}]*min-height:\s*calc\(100svh - var\(--sleep-header-h\)\)/.test(desktopFullBlock) &&
-      /\.night-focal\s*\{[^}]*min-height:\s*calc\(100svh - var\(--sleep-header-h\)\)/.test(desktopFullBlock),
+      /\.chapter--room,\s*\.chapter--helpers\s*\{[^}]*min-height:\s*calc\(100svh - var\(--pillar-header-h\)\)/.test(desktopFullBlock) &&
+      /\.night-focal\s*\{[^}]*min-height:\s*calc\(100svh - var\(--pillar-header-h\)\)/.test(desktopFullBlock),
     "full-height chapter acts must be scoped inside the desktop breakpoint"
   );
   const durationStart = sleepCss.indexOf(".duration-band {");
@@ -2042,69 +2110,72 @@ check("Sleep stylesheet and script stay on tokens and meet target and type floor
   }
   assert(!sleepJs.includes("supp-bar") && !sleepJs.includes("supp-face") && !sleepJs.includes("supp-action") && !sleepJs.includes("rchip"), "removed supplement/Room script hooks still present");
   assert(
-    /\.sleep-header-wrap\s*\{[^}]*position:\s*sticky[^}]*width:\s*100%/.test(sleepCss) &&
+    /\.pillar-header-wrap\s*\{[^}]*position:\s*sticky[^}]*width:\s*100%/.test(pillarCss) &&
       /\.supp-detail\s*\{[^}]*position:\s*sticky/.test(sleepCss),
     "Sleep must anchor its full-width sticky header and wide supplement pane"
   );
-  const sleepHeaderRule = rule(".sleep-body .site-header");
+  const pillarHeaderRule = pillarRule(".pillar-body .site-header");
   assert(
-    sleepHeaderRule.includes("display: flex") && sleepHeaderRule.includes("justify-content: space-between") &&
-      sleepHeaderRule.includes("min-height: var(--sleep-header-h)"),
-    "Sleep top bar must be a flexible 48px wordmark-plus-toggle bar"
+    pillarHeaderRule.includes("display: flex") && pillarHeaderRule.includes("justify-content: space-between") &&
+      pillarHeaderRule.includes("min-height: var(--pillar-header-h)"),
+    "Pillar top bar must be a flexible 48px wordmark-plus-toggle bar"
   );
-  const navRule = rule(".sleep-nav");
-  const navItemRule = rule(".sleep-nav-item");
+  const navRule = pillarRule(".pillar-nav");
+  const navItemRule = pillarRule(".pillar-nav-item");
   assert(
     navRule.includes("position: fixed") && navRule.includes("left: 0") && navRule.includes("right: 0") &&
       navRule.includes("bottom: 0") && navRule.includes("z-index: 25") &&
-      navRule.includes("justify-content: center") &&
-      navRule.includes("min-height: calc(var(--sleep-bottom-nav-h) + env(safe-area-inset-bottom, 0px))") &&
+      navRule.includes("justify-content: center") && navRule.includes("gap: var(--space-2)") &&
+      navRule.includes("min-height: calc(var(--pillar-bottom-nav-h) + env(safe-area-inset-bottom, 0px))") &&
       navRule.includes("border-top: 1px solid var(--color-rule)") &&
       navRule.includes("background-color: var(--color-bg)"),
-    "mobile Sleep navigation must be a fixed app-style bottom bar with safe-area height"
+    "mobile pillar navigation must be a fixed app-style bottom bar with safe-area height"
   );
   assert(
-    navItemRule.includes("min-height: calc(var(--sleep-bottom-nav-h) - 1px)") && navItemRule.includes("min-width: 64px") &&
-      rule('.sleep-nav-item[aria-current="page"]').includes("color: var(--color-accent)") &&
-      rule('.sleep-nav-item[aria-current="page"]::before').includes("background-color: var(--color-accent)") &&
-      rule(".sleep-nav-item:focus-visible").includes("outline: 2px solid var(--color-accent)") &&
-      rule(".sleep-nav-item:focus-visible").includes("outline-offset: -2px") &&
-      rule(".sleep-nav-label").includes("font-size: 0.75rem"),
-    "mobile Sleep nav item must keep a 44px+ target, accent indicator and focus ring"
+    navItemRule.includes("min-height: calc(var(--pillar-bottom-nav-h) - 1px)") && navItemRule.includes("min-width: 64px") &&
+      pillarRule('.pillar-nav-item[aria-current="page"]').includes("color: var(--color-accent)") &&
+      pillarRule('.pillar-nav-item[aria-current="page"]::before').includes("background-color: var(--color-accent)") &&
+      pillarRule(".pillar-nav-item:focus-visible").includes("outline: 2px solid var(--color-accent)") &&
+      pillarRule(".pillar-nav-item:focus-visible").includes("outline-offset: -2px") &&
+      pillarRule(".pillar-nav-label").includes("font-size: 0.75rem"),
+    "mobile pillar nav item must keep a 44px+ target, accent indicator and focus ring"
   );
   assert(
-    rule(".sleep-nav-item::before").includes("height: 2px") &&
-      rule(".sleep-nav-icon").includes("width: 1rem") && rule(".sleep-nav-icon").includes("height: 1rem"),
-    "mobile Sleep nav needs its top indicator and 16px icon"
+    pillarRule(".pillar-nav-item::before").includes("height: 2px") &&
+      pillarRule(".pillar-nav-icon").includes("width: 1rem") && pillarRule(".pillar-nav-icon").includes("height: 1rem"),
+    "mobile pillar nav needs its top indicator and 16px icon"
   );
   assert(
-    rule(".sleep-body .site-footer").includes("calc(var(--sleep-bottom-nav-h) + 4rem + env(safe-area-inset-bottom, 0px))") &&
-      /\.night-focal\s*\{[^}]*min-height:\s*calc\(100svh - var\(--sleep-header-h\) - var\(--sleep-bottom-nav-h\) - env\(safe-area-inset-bottom, 0px\)\)/.test(sleepCss) &&
-      /@media \(width < 64rem\)\s*\{[\s\S]*?\.to-top\s*\{[^}]*bottom:\s*calc\(var\(--sleep-bottom-nav-h\) \+ var\(--space-3\) \+ env\(safe-area-inset-bottom, 0px\)\)/.test(sleepCss),
+    pillarRule(".pillar-body .site-footer").includes("calc(var(--pillar-bottom-nav-h) + 4rem + env(safe-area-inset-bottom, 0px))") &&
+      /\.night-focal\s*\{[^}]*min-height:\s*calc\(100svh - var\(--pillar-header-h\) - var\(--pillar-bottom-nav-h\) - env\(safe-area-inset-bottom, 0px\)\)/.test(sleepCss) &&
+      /@media \(width < 64rem\)\s*\{[\s\S]*?\.to-top\s*\{[^}]*bottom:\s*calc\(var\(--pillar-bottom-nav-h\) \+ var\(--space-3\) \+ env\(safe-area-inset-bottom, 0px\)\)/.test(sleepCss),
     "mobile bottom nav must clear the Night focal view, footer and Top shortcut"
   );
-  const desktopBreakStart = sleepCss.indexOf("@media (min-width: 64rem)");
-  const desktopBreak = desktopBreakStart === -1 ? "" : cssBlockAt(sleepCss, desktopBreakStart);
+  const desktopBreakStart = pillarCss.indexOf("@media (min-width: 64rem)");
+  const desktopBreak = desktopBreakStart === -1 ? "" : cssBlockAt(pillarCss, desktopBreakStart);
   assert(
-    /\.sleep-shell\s*\{[^}]*display:\s*grid[^}]*grid-template-columns:\s*var\(--sleep-rail-w\)\s+minmax\(0,\s*1fr\)/.test(desktopBreak) &&
-      /\.sleep-nav\s*\{[^}]*position:\s*sticky[^}]*top:\s*var\(--sleep-header-h\)[^}]*height:\s*calc\(100svh - var\(--sleep-header-h\)\)/.test(desktopBreak) &&
-      /\.sleep-nav\s*\{[^}]*border-right:\s*1px solid var\(--color-rule\)/.test(desktopBreak) &&
-      /\.sleep-nav-item\[aria-current="page"\]\s*\{[^}]*border-color:\s*color-mix\(in srgb,\s*var\(--color-accent\) 42%,\s*var\(--color-rule\)\)[^}]*background-color:\s*var\(--color-accent-soft\)/.test(desktopBreak) &&
-      /\.sleep-nav-item::before\s*\{[^}]*width:\s*3px/.test(desktopBreak) &&
-      /\.sleep-nav-item:focus-visible\s*\{[^}]*outline-offset:\s*2px/.test(desktopBreak),
-    "desktop Sleep navigation must become a sticky 11rem left rail with active background and left bar"
+    /\.pillar-shell\s*\{[^}]*display:\s*grid[^}]*grid-template-columns:\s*var\(--pillar-rail-w\)\s+minmax\(0,\s*1fr\)/.test(desktopBreak) &&
+      /\.pillar-nav\s*\{[^}]*position:\s*sticky[^}]*top:\s*var\(--pillar-header-h\)[^}]*height:\s*calc\(100svh - var\(--pillar-header-h\)\)/.test(desktopBreak) &&
+      /\.pillar-nav\s*\{[^}]*border-right:\s*1px solid var\(--color-rule\)/.test(desktopBreak) &&
+      /\.pillar-nav\s*\{[^}]*padding:\s*1\.5rem 0\.75rem 1\.25rem 1rem/.test(desktopBreak) &&
+      /\.pillar-nav-item\[aria-current="page"\]\s*\{[^}]*border-color:\s*color-mix\(in srgb,\s*var\(--color-accent\) 42%,\s*var\(--color-rule\)\)[^}]*background-color:\s*var\(--color-accent-soft\)/.test(desktopBreak) &&
+      /\.pillar-nav-item::before\s*\{[^}]*width:\s*3px/.test(desktopBreak) &&
+      /\.pillar-nav-item:focus-visible\s*\{[^}]*outline-offset:\s*2px/.test(desktopBreak),
+    "desktop pillar navigation must become a sticky 11rem left rail with active background and left bar"
   );
   assert(
-    /\.sleep-nav-item\s*\{[^}]*min-height:\s*44px/.test(desktopBreak) &&
-      /\.sleep-body\s+\.site-footer\s*\{[^}]*padding-bottom:\s*max\(5rem,\s*calc\(4\.5rem \+ env\(safe-area-inset-bottom,\s*0px\)\)\)/.test(desktopBreak),
-    "desktop Sleep rail item must keep a 44px target and restore footer bottom padding"
+    /\.pillar-nav-item\s*\{[^}]*min-height:\s*44px/.test(desktopBreak) &&
+      /\.pillar-body\s+\.site-footer\s*\{[^}]*padding-bottom:\s*max\(5rem,\s*calc\(4\.5rem \+ env\(safe-area-inset-bottom,\s*0px\)\)\)/.test(desktopBreak),
+    "desktop pillar rail item must keep a 44px target and restore footer bottom padding"
   );
+  const sleepDesktopStart = sleepCss.indexOf("@media (min-width: 64rem)");
+  const sleepDesktopBreak = sleepDesktopStart === -1 ? "" : cssBlockAt(sleepCss, sleepDesktopStart);
   assert(
-    /\.night-focal,\s*\.room-focal\s*\{[^}]*position:\s*sticky[^}]*top:\s*var\(--sleep-header-h\)/.test(desktopBreak),
+    /\.night-focal,\s*\.room-focal\s*\{[^}]*position:\s*sticky[^}]*top:\s*var\(--pillar-header-h\)/.test(sleepDesktopBreak),
     "desktop Night and Room focal stages must be sticky below the header"
   );
   assert(
-    /\.night-focal\s*\{[^}]*z-index:\s*0/.test(desktopBreak) &&
+    /\.night-focal\s*\{[^}]*z-index:\s*0/.test(sleepDesktopBreak) &&
       rule(".duration-band").includes("background-color: var(--night)") &&
       rule(".duration-band").includes("z-index: 1"),
     "duration sheet must paint opaquely above the sticky Night focal stage"
@@ -2142,19 +2213,19 @@ check("Sleep stylesheet and script stay on tokens and meet target and type floor
   assert(sleepCss.includes("@media (width < 64rem)") && !sleepCss.includes("63.99rem") && sleepCss.includes(".to-top span"), "Top button must collapse to its 44px icon below 64rem");
   assert(rule(".takeaway").includes("background-color: var(--night-raised)") && rule(".takeaway").includes("border: 1px solid var(--night-hairline)"), "takeaway strip must keep a visible boundary in both themes");
   assert(sleepJs.includes("setSupp(state.supp, true);") && sleepJs.includes("if (id === \"supplements\")"), "Supplements chip must render the pane once with the panel reveal");
-  assert(sleepCss.includes(".duration-caveat[open] .duration-caveat-body") && sleepCss.includes(".footer-disclosure[open] .footer-panel"), "Caveat and footer disclosure reveals missing");
-  assert(sleepCss.includes("@keyframes panelReveal") && sleepCss.includes("@keyframes riseIn"), "Sleep micro-interaction keyframes missing");
-  const sourcesStart = sleepCss.indexOf(".sleep-body .sources li {");
+  assert(sleepCss.includes(".duration-caveat[open] .duration-caveat-body") && pillarCss.includes(".pillar-body .footer-disclosure[open] .footer-panel"), "Caveat and footer disclosure reveals missing");
+  assert(pillarCss.includes("@keyframes panelReveal") && sleepCss.includes("@keyframes riseIn"), "Pillar and Sleep micro-interaction keyframes missing");
+  const sourcesStart = pillarCss.indexOf(".pillar-body .sources li {");
   assert(
-    sourcesStart !== -1 && cssBlockAt(sleepCss, sourcesStart).includes("padding-left: 1.75rem"),
+    sourcesStart !== -1 && cssBlockAt(pillarCss, sourcesStart).includes("padding-left: 1.75rem"),
     "two-digit footer citation markers need extra clearance"
   );
   assert(sleepCss.includes(".hot[data-room=\"temp\"]"), "hotspot positions must be CSS-driven");
 });
 
 check("Sleep dossier shell, reduced motion and charts stay wired", () => {
-  assert(sleepHtml.includes('<div class="sleep-header-wrap">'), "sticky header wrapper missing");
-  assert(sleepHtml.includes('<div class="sleep-shell">'), "dossier shell missing");
+  assert(sleepHtml.includes('<div class="pillar-header-wrap">'), "sticky header wrapper missing");
+  assert(sleepHtml.includes('<div class="pillar-shell">'), "dossier shell missing");
   const headerMatch = sleepHtml.match(/<header class="site-header">([\s\S]*?)<\/header>/);
   assert(headerMatch, "Sleep site header missing");
   const headerMarkup = headerMatch[1];
@@ -2169,27 +2240,33 @@ check("Sleep dossier shell, reduced motion and charts stay wired", () => {
     !/<nav\b|pillar-tab|chapter-nav|header-actions|menuToggle|header-util|data-motion-toggle|data-open-sources/.test(headerMarkup),
     "Sleep header must not carry pillar tabs, chapter nav, utilities or pause controls"
   );
-  const navMatch = sleepHtml.match(/<nav class="sleep-nav" aria-label="Pillars">([\s\S]*?)<\/nav>/);
-  assert(navMatch, "responsive Sleep navigation missing");
+  const navMatch = sleepHtml.match(/<nav class="pillar-nav" aria-label="Pillars">([\s\S]*?)<\/nav>/);
+  assert(navMatch, "responsive shared pillar navigation missing");
   const navItems = [...navMatch[1].matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)];
-  equal(navItems.length, 1, "Sleep navigation item count");
+  equal(navItems.length, 2, "shared pillar navigation item count");
   assert(
-    navItems[0][1].includes('class="sleep-nav-item is-active"') &&
+    navItems[0][1].includes('class="pillar-nav-item is-active"') &&
       navItems[0][1].includes('href="./"') &&
       navItems[0][1].includes('aria-current="page"'),
-    "single Sleep navigation item must link to the pillar and be current"
+    "Sleep navigation item must link to the pillar and be current"
   );
   equal(decodeEntities(navItems[0][2].replace(/<[^>]+>/g, "")).trim(), "Sleep", "Sleep navigation label");
   assert(
-    navMatch[1].includes('id="sleep-nav-moon-mask"') &&
+    navItems[1][1].includes('class="pillar-nav-item"') &&
+      !navItems[1][1].includes("aria-current") &&
+      navItems[1][1].includes('href="../movement/"'),
+    "Movement navigation item must be present and non-current on Sleep"
+  );
+  assert(
+    navMatch[1].includes('id="pillar-nav-moon-mask"') &&
       navMatch[1].includes('fill="currentColor"') &&
-      navMatch[1].includes('mask="url(#sleep-nav-moon-mask)"'),
+      navMatch[1].includes('mask="url(#pillar-nav-moon-mask)"'),
     "Sleep navigation icon must use currentColor and a unique mask"
   );
   equal((sleepHtml.match(/<nav\b/g) ?? []).length, 1, "Sleep page navigation count");
-  const shellStart = sleepHtml.indexOf('<div class="sleep-shell">');
-  const navStart = sleepHtml.indexOf('<nav class="sleep-nav"');
-  const contentStart = sleepHtml.indexOf('<div class="sleep-content">');
+  const shellStart = sleepHtml.indexOf('<div class="pillar-shell">');
+  const navStart = sleepHtml.indexOf('<nav class="pillar-nav"');
+  const contentStart = sleepHtml.indexOf('<div class="pillar-content">');
   assert(
     shellStart !== -1 && navStart > shellStart && navStart < contentStart,
     "Sleep navigation must sit inside the shell before the content"
@@ -2248,26 +2325,26 @@ check("Sleep dossier shell, reduced motion and charts stay wired", () => {
     "reduced-motion gating and Top focus behavior missing"
   );
   assert(
-    sleepCss.includes(".sleep-header-wrap {") && sleepCss.includes("height: calc(100svh - var(--sleep-header-h))") &&
-      sleepCss.includes(".sleep-nav {") && sleepCss.includes(".sleep-nav-item {") &&
+    pillarCss.includes(".pillar-header-wrap {") && pillarCss.includes("height: calc(100svh - var(--pillar-header-h))") &&
+      pillarCss.includes(".pillar-nav {") && pillarCss.includes(".pillar-nav-item {") &&
       sleepCss.includes(":root.has-sleep-motion [data-reveal]") &&
       !sleepCss.includes(":root.is-motion-paused") && !sleepCss.includes(":root.has-sleep-motion:not(.is-motion-paused)") &&
       !sleepCss.includes(".chapter-menu {") && !sleepCss.includes("html.has-menu-open") &&
       sleepCss.includes(".duration-chart {") && sleepCss.includes(".dc-bar {") && sleepCss.includes(".dc-rows::before {"),
-    "sticky shell, responsive Sleep navigation, chart and reduced-motion reveal styles missing"
+    "sticky shell, responsive pillar navigation, chart and reduced-motion reveal styles missing"
   );
   assert(
-    sleepCss.includes("@media (prefers-reduced-motion: reduce)") &&
-      cssBlockAt(sleepCss, sleepCss.indexOf("@media (prefers-reduced-motion: reduce)")).includes(".sleep-nav-item") &&
+    pillarCss.includes("@media (prefers-reduced-motion: reduce)") &&
+      cssBlockAt(pillarCss, pillarCss.indexOf("@media (prefers-reduced-motion: reduce)")).includes(".pillar-nav-item") &&
       !/\.to-top\s*\{[^}]*display:\s*none/.test(sleepCss),
-    "reduced motion must cover the Sleep nav item and the Top shortcut must stay available"
+    "reduced motion must cover the pillar nav item and the Top shortcut must stay available"
   );
 });
 
 check("shared shell, room popup, sorted supplement rows and long-sleep card stay consistent", () => {
   assert(
-    /\.sleep-body\s+\.site-header\s*\{[^}]*width:\s*100%[^}]*max-width:\s*none[^}]*padding-inline:/.test(sleepCss),
-    "Sleep top bar must override the shared header width to full viewport width"
+    /\.pillar-body\s+\.site-header\s*\{[^}]*width:\s*100%[^}]*max-width:\s*none[^}]*padding-inline:/.test(pillarCss),
+    "pillar top bar must override the shared header width to full viewport width"
   );
   assert(!appCss.includes("min-height: 3.625rem"), "bento tier must not change the shared header height");
   const header = cssBlockAt(appCss, appCss.indexOf(".site-header {"));
@@ -2501,11 +2578,11 @@ check("shared shell, room popup, sorted supplement rows and long-sleep card stay
     "single-page boot must initialise every interactive section on load"
   );
   assert(
-    sleepHtml.indexOf('<nav class="sleep-nav"') > sleepHtml.indexOf('<div class="sleep-shell">') &&
-      sleepHtml.indexOf('<nav class="sleep-nav"') < sleepHtml.indexOf('<div class="sleep-content">') &&
+    sleepHtml.indexOf('<nav class="pillar-nav"') > sleepHtml.indexOf('<div class="pillar-shell">') &&
+      sleepHtml.indexOf('<nav class="pillar-nav"') < sleepHtml.indexOf('<div class="pillar-content">') &&
       !sleepJs.includes("data-chapter-link") && !sleepJs.includes("data-menu-link") &&
       !sleepJs.includes("data-open-sources") && !sleepJs.includes("data-back-top"),
-    "single static Sleep navigation must replace chapter-link and menu scripting"
+    "single static shared pillar navigation must replace chapter-link and menu scripting"
   );
   assert(!sleepJs.includes("longToggle") && !sleepJs.includes("is-flipped"), "long-sleep flip logic must be removed");
   assert(sleepHtml.includes("Practical example windows"), "example-window guidance missing");
@@ -2562,15 +2639,408 @@ check("Sleep script parses cleanly", () => {
   new Function(sleepJs);
 });
 
+check("shared pillar shell stays responsive, token-only and accessible", () => {
+  for (const [label, css] of [["pillar.css", pillarCss], ["movement.css", movementCss]]) {
+    assert(!/#[0-9a-f]{3,8}\b/i.test(css), `${label} contains a raw hex color`);
+    assert(!/\brgba?\(|\bhsla?\(/i.test(css), `${label} contains a raw rgb/hsl color`);
+    assert(!/gradient\(/i.test(css), `${label} contains a CSS gradient`);
+    assert(!/box-shadow|text-shadow/i.test(css), `${label} contains a shadow`);
+    assert(!/overflow-x\s*:\s*hidden/i.test(css), `${label} must not hide overflow`);
+    for (const match of css.matchAll(/font-family\s*:\s*([^;]+);/g)) {
+      assert(/^var\(--font-(serif|sans)\)$/.test(match[1].trim()), `${label} has a raw font-family: ${match[1].trim()}`);
+    }
+    for (const match of css.matchAll(/font-size\s*:\s*([^;]+);/g)) {
+      const value = match[1].trim();
+      if (value.startsWith("clamp(")) {
+        const min = value.match(/^clamp\(([\d.]+)rem/);
+        assert(min && parseFloat(min[1]) >= 0.75, `${label} clamp font-size drops below 0.75rem: ${value}`);
+      } else if (value.endsWith("rem")) {
+        assert(parseFloat(value) >= 0.75, `${label} font-size below 0.75rem: ${value}`);
+      } else if (value.endsWith("px")) {
+        assert(parseFloat(value) >= 12, `${label} font-size below 12px: ${value}`);
+      } else if (value.startsWith("var(--")) {
+        assert(allTokenVars[value.slice(4, -1).trim()], `${label} font-size references missing token ${value}`);
+      } else if (!value.endsWith("em")) {
+        assert(false, `${label} uses an unapproved font-size value: ${value}`);
+      }
+    }
+  }
+  assert(!pillarCss.includes("sleep-") && !pillarCss.includes("--sleep-"), "pillar.css must not carry Sleep-specific shell names");
+  const pillarVars = { ...allTokenVars, ...extractVars(pillarCss) };
+  for (const match of pillarCss.matchAll(/var\(\s*(--[a-z0-9-]+)\b/g)) {
+    assert(pillarVars[match[1]], `pillar.css references missing custom property ${match[1]}`);
+  }
+  const movementVars = { ...pillarVars, ...extractVars(movementCss) };
+  for (const match of movementCss.matchAll(/var\(\s*(--[a-z0-9-]+)\b/g)) {
+    assert(movementVars[match[1]], `movement.css references missing custom property ${match[1]}`);
+  }
+  assert(
+    /\.pillar-body\s*\{[^}]*--pillar-header-h:\s*3rem[^}]*--pillar-rail-w:\s*11rem[^}]*--pillar-bottom-nav-h:\s*3\.5rem/.test(pillarCss),
+    "pillar.css must define the shared header, rail and bottom-bar variables"
+  );
+  assert(
+    /\.pillar-header-wrap\s*\{[^}]*position:\s*sticky[^}]*background-color:\s*var\(--color-bg\)/.test(pillarCss) &&
+      /\.pillar-body \.site-header :where\(a, button\):focus-visible\s*\{[^}]*outline-offset:\s*-2px/.test(pillarCss) &&
+      pillarCss.includes(".pillar-body .pillar-main") &&
+      /#sources\s*\{[^}]*scroll-margin-top:\s*calc\(var\(--pillar-header-h\) \+ 0\.5rem\)/.test(pillarCss),
+    "shared sticky header, focus ring, main reset and #sources scroll margin missing"
+  );
+  const railStart = pillarCss.indexOf("@media (min-width: 64rem)");
+  assert(railStart !== -1, "pillar.css desktop rail breakpoint missing");
+  const railBlock = cssBlockAt(pillarCss, railStart);
+  for (const expected of [
+    "grid-template-columns: var(--pillar-rail-w) minmax(0, 1fr)",
+    "position: sticky",
+    "height: calc(100svh - var(--pillar-header-h))",
+    "padding: 1.5rem 0.75rem 1.25rem 1rem",
+    "min-height: 44px",
+    "background-color: var(--color-accent-soft)",
+    "width: 3px",
+    "outline-offset: 2px"
+  ]) {
+    assert(railBlock.includes(expected), `pillar.css desktop rail missing ${expected}`);
+  }
+});
+
+check("movement/index.html keeps semantic structure, shared shell and reference-first content", () => {
+  equal((movementHtml.match(/<main\b/g) ?? []).length, 1, "main count");
+  equal((movementHtml.match(/<h1\b/g) ?? []).length, 1, "h1 count");
+  equal((movementHtml.match(/<h2\b/g) ?? []).length, 2, "section h2 count");
+  equal((movementHtml.match(/<h3\b/g) ?? []).length, 4, "lookup h3 count");
+  equal((movementHtml.match(/<h4\b/g) ?? []).length, 0, "h4 count");
+  assert(movementHtml.includes('<html lang="en-SG">'), "html lang");
+  assert(movementHtml.includes('name="viewport"'), "viewport meta missing");
+  assert(movementHtml.includes('rel="manifest" href="../manifest.json"'), "manifest link missing");
+  assert(movementHtml.includes('rel="icon"'), "favicon link missing");
+  assert(movementHtml.includes('rel="apple-touch-icon"'), "apple touch icon missing");
+  assert(!/<style[\s>]/i.test(movementHtml), "inline style block found");
+  assert(!/<script(?![^>]*\bsrc=)[^>]*>/i.test(movementHtml), "inline script found");
+  assert(!/\sstyle="/i.test(movementHtml), "inline style attribute found");
+  assert(movementHtml.indexOf("<h1") < movementHtml.indexOf("<h2"), "h2 appears before h1");
+  assert(movementHtml.indexOf("<h2") < movementHtml.indexOf("<h3"), "h3 appears before h2");
+  assert(movementHtml.includes('class="skip-link" href="#movement-main"'), "skip link must target #movement-main");
+  assert(movementHtml.includes('id="movement-main"'), "#movement-main target missing");
+  assert(movementHtml.includes('<body class="pillar-body movement-body">'), "Movement body needs the shared pillar shell class");
+  const ids = [...movementHtml.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]);
+  equal(new Set(ids).size, ids.length, "duplicate ids");
+  for (const match of movementHtml.matchAll(/\saria-labelledby="([^"]+)"/g)) {
+    for (const id of match[1].split(/\s+/)) {
+      assert(ids.includes(id), `aria-labelledby references missing id ${id}`);
+    }
+  }
+  const h1 = movementHtml.match(/<h1[^>]*>([\s\S]*?)<\/h1>/);
+  assert(h1, "Movement h1 missing");
+  assert(/^Move daily\. <em>Stay strong<\/em>\.$/.test(h1[1].trim()), "Movement h1 must read Move daily. Stay strong. with italic emphasis");
+  assert(movementHtml.includes("Daily Rhythm · Movement"), "Movement eyebrow missing");
+
+  const headerMatch = movementHtml.match(/<header class="site-header">([\s\S]*?)<\/header>/);
+  assert(headerMatch, "Movement site header missing");
+  const headerMarkup = headerMatch[1];
+  equal((headerMarkup.match(/<a\b/g) ?? []).length, 1, "Movement header link count");
+  equal((headerMarkup.match(/<button\b/g) ?? []).length, 1, "Movement header button count");
+  assert(
+    /<a class="wordmark" href="\.\.\/" aria-label="Macro Longevity — home">Macro Longevity<\/a>/.test(headerMarkup) &&
+      /<button class="theme-toggle"[^>]*data-theme-toggle[^>]*hidden/.test(headerMarkup),
+    "Movement header must contain only the wordmark home link and hidden theme toggle"
+  );
+  assert(
+    !/<nav\b|pillar-tab|chapter-nav|header-actions|menuToggle|header-util|data-motion-toggle|data-open-sources/.test(headerMarkup),
+    "Movement header must not carry pillar tabs or extra navigation"
+  );
+  assert(movementHtml.includes('<div class="pillar-header-wrap">'), "sticky header wrapper missing");
+  assert(movementHtml.includes('<div class="pillar-shell">'), "pillar shell missing");
+  assert(movementHtml.includes('<div class="pillar-content">'), "pillar content wrapper missing");
+
+  const navMatch = movementHtml.match(/<nav class="pillar-nav" aria-label="Pillars">([\s\S]*?)<\/nav>/);
+  assert(navMatch, "responsive shared pillar navigation missing");
+  const navItems = [...navMatch[1].matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)];
+  equal(navItems.length, 2, "shared pillar navigation item count");
+  assert(
+    navItems[0][1].includes('class="pillar-nav-item"') &&
+      !navItems[0][1].includes("aria-current") &&
+      navItems[0][1].includes('href="../sleep/"'),
+    "Sleep navigation item must be present and non-current on Movement"
+  );
+  equal(decodeEntities(navItems[0][2].replace(/<[^>]+>/g, "")).trim(), "Sleep", "Sleep navigation label");
+  assert(
+    navItems[1][1].includes('class="pillar-nav-item is-active"') &&
+      navItems[1][1].includes('href="./"') &&
+      navItems[1][1].includes('aria-current="page"'),
+    "Movement navigation item must link to the pillar and be current"
+  );
+  equal(decodeEntities(navItems[1][2].replace(/<[^>]+>/g, "")).trim(), "Movement", "Movement navigation label");
+  assert(
+    navMatch[1].includes('id="pillar-nav-moon-mask"') &&
+      navMatch[1].includes('mask="url(#pillar-nav-moon-mask)"') &&
+      navMatch[1].includes('stroke="currentColor"') &&
+      navMatch[1].includes("M3 13h4l3-7 4 12 3-5h4"),
+    "Movement navigation icons must use currentColor with unique mask and stride path"
+  );
+  equal((movementHtml.match(/<nav\b/g) ?? []).length, 1, "Movement page navigation count");
+  const shellStart = movementHtml.indexOf('<div class="pillar-shell">');
+  const navStart = movementHtml.indexOf('<nav class="pillar-nav"');
+  const contentStart = movementHtml.indexOf('<div class="pillar-content">');
+  assert(shellStart !== -1 && navStart > shellStart && navStart < contentStart, "Movement navigation must sit inside the shell before the content");
+
+  const lookupMatch = movementHtml.match(/<section class="mv-lookup"[\s\S]*?<\/section>/);
+  assert(lookupMatch, "Movement lookup section missing");
+  assert(lookupMatch[0].includes('<div class="mv-lookup-panel">'), "lookup panel wrapper missing");
+  equal((lookupMatch[0].match(/<article class="mv-cell">/g) ?? []).length, 4, "lookup cell count");
+  const cellTitles = [...lookupMatch[0].matchAll(/<h3 class="mv-cell-title">([^<]+)<\/h3>/g)].map((match) => match[1]);
+  equal(cellTitles.join(","), "Steps,Aerobic,Strength,Effort", "lookup cell order");
+  for (const text of ["5–7k", "steps / day", "150 / 75", "min per week", "90–119", "min / week", "About 3 × 30–40 min. Build gradually.", "RPE", "perceived exertion", "A daily floor, not a 10,000 target.", "Moderate: you can talk, but not sing."]) {
+    assert(lookupMatch[0].includes(text), `Movement lookup copy missing: ${text}`);
+  }
+
+  const detailsMatches = [...movementHtml.matchAll(/<details class="mv-expander">/g)];
+  equal(detailsMatches.length, 4, "Movement expander count");
+  assert(!/<details class="mv-expander"[^>]*\sopen\b/.test(movementHtml), "Movement expanders must start collapsed");
+  const summaries = [...movementHtml.matchAll(/<summary>([^<]+)<\/summary>/g)].map((match) => match[1]);
+  equal(
+    summaries.join("|"),
+    "Why steps are the base.|Strength that travels.|Fitting it into a Singapore day.|What counts as enough?",
+    "Movement expander summaries"
+  );
+  equal((movementHtml.match(/<div class="mv-expander-body">/g) ?? []).length, 4, "Movement expander body count");
+  for (const text of [
+    "5,000–7,000 daily steps",
+    "90–119 minutes a week",
+    "13% lower all-cause mortality",
+    "no extra benefit above 120 minutes a week",
+    "87.3%",
+    "37.6%",
+    "2 or more days a week",
+    "150 minutes a week of moderate",
+    "75 minutes a week of vigorous",
+    "4,137 adults",
+    "11.6% lower all-cause",
+    "16.1% lower cardiovascular",
+    "14.0% lower cancer mortality",
+    "followed for up to 30 years",
+    "followed for 24 years",
+    "3 cohorts",
+    "observational",
+    "Ask a clinician before starting vigorous exercise",
+    "chest pain, dizziness or unusual breathlessness"
+  ]) {
+    assert(movementHtml.includes(text), `Movement evidence copy missing: ${text}`);
+  }
+  const singaporeExpander = movementHtml.match(/<summary>Fitting it into a Singapore day\.<\/summary>[\s\S]*?<\/details>/)?.[0] ?? "";
+  assert(
+    singaporeExpander.includes("walk to the MRT or bus stop") &&
+      singaporeExpander.includes("bodyweight squats, push-ups, wall sits, planks or resistance bands") &&
+      singaporeExpander.includes("on 2 or more days a week"),
+    "Singapore expander must pair everyday movement tips with dedicated strength-building work"
+  );
+  assert(!/meta-analysis/i.test(movementHtml), "Movement must describe the BJSM study as a prospective cohort study, not a meta-analysis");
+  assert(
+    movementHtml.includes('<aside class="mv-safety" aria-label="Safety check">') &&
+      movementHtml.includes('<p class="mv-safety-kicker">Safety check</p>'),
+    "visible Movement safety check missing"
+  );
+  assert(movementHtml.indexOf('class="mv-hero"') < movementHtml.indexOf('class="mv-lookup"') &&
+    movementHtml.indexOf('class="mv-lookup"') < movementHtml.indexOf('class="mv-details"') &&
+    movementHtml.indexOf('class="mv-details"') < movementHtml.indexOf('class="mv-safety"') &&
+    movementHtml.indexOf('class="mv-safety"') < movementHtml.indexOf("<footer"), "Movement section order");
+  assert(!/movement\.js|d3-sleep|data-reveal|id="toTop"|to-top/i.test(movementHtml), "Movement must not load page-specific JS, charts or a Top shortcut");
+});
+
+check("movement/index.html head metadata and single shared script", () => {
+  const title = movementHtml.match(/<title>([^<]+)<\/title>/)?.[1] ?? "";
+  const description = movementHtml.match(/<meta name="description" content="([^"]+)"/)?.[1] ?? "";
+  assert(title.length >= 20 && title.length <= 65, `title length ${title.length}`);
+  assert(description.length >= 70 && description.length <= 160, `description length ${description.length}`);
+  assert(title.includes("Movement") && title.includes("Macro Longevity"), "Movement title missing");
+  assert(movementHtml.includes('<meta name="theme-color" content="#F4F0E8">'), "initial theme-color");
+  assert(!/<link[^>]+rel="canonical"/.test(movementHtml), "canonical URL waits for a known deployment origin");
+  for (const font of [
+    "../assets/fonts/newsreader-latin.woff2",
+    "../assets/fonts/newsreader-italic-latin.woff2",
+    "../assets/fonts/publicsans-latin.woff2"
+  ]) {
+    assert(movementHtml.includes(`<link rel="preload" href="${font}"`), `preload missing for ${font}`);
+  }
+  const order = ["../styles/tokens.css", "../styles/app.css", "../styles/pillar.css", "../styles/movement.css"];
+  for (const href of order) {
+    assert(movementHtml.includes(`<link rel="stylesheet" href="${href}">`), `stylesheet missing: ${href}`);
+  }
+  for (let i = 1; i < order.length; i += 1) {
+    assert(movementHtml.indexOf(order[i - 1]) < movementHtml.indexOf(order[i]), "Movement stylesheet order must be tokens, app, pillar, movement");
+  }
+  assert(movementHtml.includes('<script src="../js/app.js"></script>'), "shared app.js missing");
+  equal((movementHtml.match(/<script\b/g) ?? []).length, 1, "Movement script count");
+  assert(!/<script[^>]+src="https?:/i.test(movementHtml), "Movement must not load a remote script");
+  const buttonMatch = movementHtml.match(/<button[^>]*data-theme-toggle[^>]*>([\s\S]*?)<\/button>/);
+  assert(buttonMatch, "theme toggle button missing");
+  const opening = buttonMatch[0].slice(0, buttonMatch[0].indexOf(">") + 1);
+  assert(/\bhidden\b/.test(opening), "theme toggle must start hidden");
+  assert(/aria-label="Switch to (dark|light) theme"/.test(opening), "theme toggle needs an action aria-label");
+  equal((movementHtml.match(/<button[^>]*data-theme-toggle/g) ?? []).length, 1, "theme toggle count");
+  const inner = buttonMatch[1];
+  equal((inner.match(/<svg\b/g) ?? []).length, 2, "theme toggle icon count");
+  equal((inner.match(/aria-hidden="true"/g) ?? []).length, 2, "theme icons must be aria-hidden");
+  equal((inner.match(/focusable="false"/g) ?? []).length, 2, "theme icons must set focusable false");
+  assert(!/<path\b/i.test(inner), "theme icons must use simple primitives, not paths");
+  assert(inner.includes('class="theme-icon theme-icon-moon"') && inner.includes('class="theme-icon theme-icon-sun"'), "moon and sun icons missing");
+  assert(inner.includes('<mask id="theme-moon-mask">') && inner.includes('mask="url(#theme-moon-mask)"'), "moon mask missing");
+  assert(/<span class="theme-label">Dark<\/span>/.test(inner), "theme toggle must show the action word Dark initially");
+});
+
+check("movement/index.html uses only existing relative URLs (https only in source citations)", () => {
+  const footerStart = movementHtml.indexOf("<footer");
+  assert(footerStart !== -1, "footer missing");
+  let external = 0;
+  for (const match of movementHtml.matchAll(/\s(href|src)="([^"]+)"/g)) {
+    const attr = match[1];
+    const ref = match[2];
+    const inFooter = match.index > footerStart;
+    if (attr === "href" && ref.startsWith("https://")) {
+      assert(inFooter, `external URL outside footer: ${ref}`);
+      external += 1;
+      continue;
+    }
+    if (ref.startsWith("#")) continue;
+    assert(!ref.startsWith("/"), `root-relative URL not allowed: ${ref}`);
+    assert(!/^[a-z][a-z0-9+.-]*:/i.test(ref), `external URL only allowed for footer sources: ${ref}`);
+    const path = ref.split(/[?#]/)[0];
+    if (path === "") continue;
+    let target;
+    if (path === "../") target = "index.html";
+    else if (path === "./") target = "movement/index.html";
+    else if (path.startsWith("../")) target = path.slice(3);
+    else target = `movement/${path}`;
+    if (target.endsWith("/")) target += "index.html";
+    assert(exists(target), `missing local target: ${ref} -> ${target}`);
+  }
+  equal(external, 5, "movement footer source link count");
+});
+
+check("Movement footer keeps notes and citations inside a collapsed disclosure", () => {
+  const footerMatch = movementHtml.match(/<footer\b[\s\S]*?<\/footer>/);
+  assert(footerMatch, "footer missing");
+  const footer = footerMatch[0];
+  const details = footer.match(/<details class="footer-disclosure"\s+id="sourcesDisclosure">([\s\S]*?)<\/details>/);
+  assert(details, "footer must use a native details disclosure");
+  assert(!/^<details[^>]*\sopen\b/.test(details[0]), "footer disclosure must be collapsed by default");
+  assert(details[0].includes('<summary class="footer-summary">Sources &amp; notes</summary>'), "footer summary label missing");
+  assert(
+    !footer.replace(details[0], "").replace(/<\/?footer\b[^>]*>/g, "").trim(),
+    "all footer notes and citations must live inside the disclosure"
+  );
+  const ol = details[0].match(/<ol class="sources"[\s\S]*?<\/ol>/);
+  assert(ol, "sources list missing");
+  const entries = [...ol[0].matchAll(/<li>([\s\S]*?)<\/li>/g)].map((match) => match[1]);
+  equal(entries.length, 4, "source entry count");
+  assert(
+    entries[0].includes("acc-scientific-statement-calls-for-exercise-prescription") &&
+      entries[0].includes("oct-2026-acc-exerciseprescription-guideline-spotlight"),
+    "ACC statement and its Guideline Central secondary summary must share citation 1"
+  );
+  assert(
+    entries[3].includes("national-health-surveys-show-singaporeans") &&
+      !entries[3].includes("guidelinecentral"),
+    "Singapore NPHS citation must stay separate from the ACC secondary summary"
+  );
+  for (const entry of entries) {
+    assert(entry.includes(" — "), `source entry must read "Label — Source": ${entry.slice(0, 40)}`);
+    assert(entry.includes('<a href="https://'), `source entry needs a citation link: ${entry.slice(0, 40)}`);
+    const entryText = decodeEntities(entry.replace(/<[^>]+>/g, "")).trim();
+    assert(!/\.$/.test(entryText), `source entry should not end with a period: ${entry.slice(0, 40)}`);
+  }
+  for (const url of [
+    "https://www.acc.org/latest-in-cardiology/journal-scans/2026/10/14/09/58/acc-scientific-statement-calls-for-exercise-prescription",
+    "https://pubmed.ncbi.nlm.nih.gov/42230125/",
+    "https://www.acc.org/latest-in-cardiology/articles/2025/07/02/15/19/the-relationship-between-exercise-and-longevity",
+    "https://www.moh.gov.sg/newsroom/national-health-surveys-show-singaporeans-are-embracing-healthier-lifestyles--with-a-need-to-improve-our-diet-quality/",
+    "https://www.guidelinecentral.com/insights/oct-2026-acc-exerciseprescription-guideline-spotlight"
+  ]) {
+    assert(details[0].includes(url), `Movement citation missing: ${url}`);
+  }
+  for (const copy of [
+    "General information — not medical advice.",
+    "Observational findings are associations, not proven cause",
+    "Singapore units: steps/day · min/week · days/week · METs",
+    "2026 ACC Scientific Statement",
+    "ACC statement, not ACC/AHA",
+    "not an ACC/AHA joint guideline",
+    "observational associations, not causal targets",
+    "Ask a clinician before vigorous exercise"
+  ]) {
+    assert(details[0].includes(copy), `Movement footer caveat missing: ${copy}`);
+  }
+  assert(!/ACC\/AHA Scientific Statement/i.test(movementHtml), "ACC statement must not be misattributed as ACC/AHA");
+});
+
+check("Movement stylesheet stays token-only, responsive and reduced-motion safe", () => {
+  assert(!/#[0-9a-f]{3,8}\b/i.test(movementCss), "movement.css contains a raw hex color");
+  assert(!/\brgba?\(|\bhsla?\(/i.test(movementCss), "movement.css contains a raw rgb/hsl color");
+  assert(!/gradient\(/i.test(movementCss), "movement.css contains a CSS gradient");
+  assert(!/box-shadow|text-shadow/i.test(movementCss), "movement.css contains a shadow");
+  assert(!/overflow-x\s*:\s*hidden/i.test(movementCss), "movement.css must not hide overflow");
+  for (const match of movementCss.matchAll(/font-family\s*:\s*([^;]+);/g)) {
+    assert(/^var\(--font-(serif|sans)\)$/.test(match[1].trim()), `movement.css has a raw font-family: ${match[1].trim()}`);
+  }
+  const rule = (selector) => {
+    const start = movementCss.indexOf(`${selector} {`);
+    assert(start !== -1, `movement.css missing ${selector} rule`);
+    return cssBlockAt(movementCss, start);
+  };
+  assert(rule(".mv-lookup-panel").includes("background-color: var(--color-card-signal)"), "lookup panel must use the signal card tint");
+  assert(rule(".mv-safety-kicker").includes("color: var(--color-oxide)"), "safety kicker must use the oxide tone");
+  assert(rule(".mv-expander summary").includes("min-height: 56px"), "expander summary must keep a 44px+ target");
+  assert(rule(".mv-expander summary:focus-visible").includes("outline: 2px solid var(--color-accent)"), "expander summary needs a visible focus ring");
+  assert(rule(".mv-expander summary::after").includes("border-right: 1.5px solid currentColor"), "expander chevron missing");
+  assert(rule(".movement-body .pillar-content").includes("display: flex") && rule(".movement-body .site-footer").includes("margin-top: auto"), "Movement footer must dock with a flex column");
+  assert(rule(".mv-grid").includes("grid-template-columns: minmax(0, 1fr)"), "lookup grid must start single-column");
+  const mdStart = movementCss.indexOf("@media (min-width: 36rem)");
+  assert(mdStart !== -1 && cssBlockAt(movementCss, mdStart).includes("repeat(2, minmax(0, 1fr))"), "lookup grid must use two columns from 36rem");
+  const wideStart = movementCss.indexOf("@media (min-width: 64rem)");
+  assert(wideStart !== -1 && cssBlockAt(movementCss, wideStart).includes("repeat(4, minmax(0, 1fr))"), "lookup grid must use four columns from 64rem");
+  assert(/\.mv-expander\[open\] \.mv-expander-body\s*\{[^}]*animation:\s*panelReveal/.test(movementCss), "expander reveal animation missing");
+  const reducedStart = movementCss.indexOf("@media (prefers-reduced-motion: reduce)");
+  assert(reducedStart !== -1, "movement.css reduced-motion rule missing");
+  const reduced = cssBlockAt(movementCss, reducedStart);
+  assert(reduced.includes(".mv-expander summary::after") && reduced.includes("transition: none"), "reduced motion must stop the expander chevron transition");
+  assert(reduced.includes(".mv-expander[open] .mv-expander-body") && reduced.includes("animation: none"), "reduced motion must stop the expander reveal animation");
+});
+
+check("bundled fonts cover every rendered glyph in Movement", () => {
+  const fontFiles = [
+    "assets/fonts/newsreader-latin.woff2",
+    "assets/fonts/newsreader-italic-latin.woff2",
+    "assets/fonts/publicsans-latin.woff2"
+  ];
+  const union = new Set();
+  for (const file of fontFiles) {
+    for (const cp of woff2Codepoints(file)) union.add(cp);
+  }
+  let text = movementHtml
+    .replace(/<script[\s\S]*?<\/script>/gi, "")
+    .replace(/<style[\s\S]*?<\/style>/gi, "");
+  text = decodeEntities(text.replace(/<[^>]+>/g, ""));
+  const missing = new Set();
+  for (const ch of text) {
+    const cp = ch.codePointAt(0);
+    if (cp > 32 && !union.has(cp)) missing.add(`${ch} (U+${cp.toString(16).toUpperCase().padStart(4, "0")})`);
+  }
+  assert(missing.size === 0, `Movement uses glyphs missing from the bundled fonts: ${[...missing].join(", ")}`);
+  for (const bannedGlyph of ["\u2265", "\u2192", "\u2082"]) {
+    assert(!movementHtml.includes(bannedGlyph), `unsupported glyph U+${bannedGlyph.codePointAt(0).toString(16).toUpperCase()} used in Movement`);
+  }
+});
+
 check("removed wording and unsupported glyphs are absent from sources", () => {
   const sourceFiles = [
     "index.html",
     "sleep/index.html",
+    "movement/index.html",
     "manifest.json",
     "sw.js",
     "styles/tokens.css",
     "styles/app.css",
+    "styles/pillar.css",
     "styles/sleep.css",
+    "styles/movement.css",
     "js/app.js",
     "js/sleep.js",
     "DESIGN.md",

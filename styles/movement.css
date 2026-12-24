@@ -1,0 +1,297 @@
+/*
+ * Macro Longevity — Movement pillar (Reference-first).
+ * Colors, type and spacing come from styles/tokens.css; no raw colors here.
+ * Layers on tokens.css, app.css and the shared pillar shell in pillar.css.
+ */
+
+.movement-body .pillar-content {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh - var(--pillar-header-h));
+}
+
+.movement-body .pillar-main {
+  flex: 1 0 auto;
+}
+
+.movement-body .site-footer {
+  margin-top: auto;
+}
+
+.mv-hero,
+.mv-lookup,
+.mv-details,
+.mv-safety {
+  padding-inline: max(var(--gutter), env(safe-area-inset-left, 0px)) max(var(--gutter), env(safe-area-inset-right, 0px));
+}
+
+/* ---------- Hero ---------- */
+.mv-hero {
+  padding-block: clamp(1.5rem, 4vh, 3rem) clamp(1.25rem, 3vh, 2rem);
+}
+
+.mv-hero h1 {
+  margin-bottom: var(--space-2);
+}
+
+/* ---------- Lookup ---------- */
+.mv-lookup {
+  padding-block: 0 clamp(1.5rem, 4vh, 2.5rem);
+}
+
+.mv-lookup-panel {
+  padding: clamp(1.1rem, 2.5vw, 1.75rem);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 26%, var(--color-rule));
+  border-radius: var(--radius-lg);
+  background-color: var(--color-card-signal);
+}
+
+.mv-lookup-head {
+  margin-bottom: var(--space-4);
+}
+
+.mv-kicker {
+  margin-bottom: var(--space-1);
+  color: var(--color-accent);
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.mv-lookup-title,
+.mv-section-title {
+  color: var(--color-text);
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.mv-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.mv-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg);
+}
+
+.mv-cell-title {
+  color: var(--color-text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.mv-value {
+  color: var(--color-text);
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.mv-unit {
+  color: var(--color-accent);
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+}
+
+.mv-note {
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+/* ---------- Deeper reading ---------- */
+.mv-details {
+  padding-block: 0 clamp(1.25rem, 3vh, 2rem);
+}
+
+.mv-details-head {
+  margin-bottom: var(--space-4);
+}
+
+.mv-details-lede {
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.mv-expanders {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.mv-expander {
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg);
+}
+
+.mv-expander[open] {
+  border-color: color-mix(in srgb, var(--color-accent) 34%, var(--color-rule));
+}
+
+.mv-expander summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 56px;
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-text);
+  font-family: var(--font-serif);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.008em;
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mv-expander summary::-webkit-details-marker {
+  display: none;
+}
+
+.mv-expander summary::marker {
+  content: "";
+}
+
+.mv-expander summary::after {
+  content: "";
+  display: inline-block;
+  flex: none;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-0.125rem) rotate(45deg);
+  transition: transform var(--motion-fast) var(--ease-out);
+}
+
+.mv-expander[open] summary::after {
+  transform: translateY(0.125rem) rotate(-135deg);
+}
+
+.mv-expander summary:hover {
+  color: var(--color-accent);
+}
+
+.mv-expander summary:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+  border-radius: var(--radius-xs);
+}
+
+.mv-expander-body {
+  padding: 0 var(--space-4) var(--space-4);
+}
+
+.mv-expander[open] .mv-expander-body {
+  animation: panelReveal 0.3s cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.mv-expander-body p {
+  max-width: 68ch;
+  margin-top: var(--space-3);
+  color: var(--color-text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.mv-expander-body strong {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+/* ---------- Safety check ---------- */
+.mv-safety {
+  padding-block: 0 clamp(1.25rem, 3vh, 2rem);
+}
+
+.mv-safety-card {
+  padding: var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--color-oxide) 34%, var(--color-rule));
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+}
+
+.mv-safety-kicker {
+  margin-bottom: var(--space-1);
+  color: var(--color-oxide);
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.mv-safety-card p:last-child {
+  max-width: 68ch;
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+/* ---------- Responsive ---------- */
+@media (min-width: 36rem) {
+  .mv-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .mv-hero {
+    padding-block: clamp(2rem, 5vh, 3.5rem) clamp(1.5rem, 3.5vh, 2.5rem);
+  }
+
+  .mv-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mv-expander summary::after {
+    transition: none;
+  }
+
+  .mv-expander[open] .mv-expander-body {
+    animation: none;
+  }
+}

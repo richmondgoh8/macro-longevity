@@ -710,9 +710,38 @@ h1 em {
   font-variant-numeric: lining-nums tabular-nums;
 }
 
+@media (max-width: 27rem) {
+  .wordmark {
+    font-size: 1rem;
+  }
+}
+
 @media (max-width: 24rem) {
   .marker-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .theme-toggle {
+    width: 44px;
+    padding-inline: 0;
+  }
+
+  .theme-toggle .theme-label {
+    display: none;
+  }
+}
+
+@media (max-width: 21.5rem) {
+  .site-header {
+    gap: var(--space-1);
+  }
+
+  .wordmark {
+    font-size: 0.9rem;
+  }
+
+  .pillar-tab {
+    padding-inline: var(--space-1);
   }
 }
 
