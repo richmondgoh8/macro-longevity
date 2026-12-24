@@ -1378,7 +1378,7 @@ check("icon PNG dimensions match their roles", () => {
 const sw = read("sw.js");
 
 check("service worker precaches exactly the Phase 5 shell", () => {
-  assert(sw.includes('const VERSION = "phase5-v1";'), "VERSION must be phase5-v1");
+  assert(sw.includes('const VERSION = "phase5-v2";'), "VERSION must be phase5-v2");
   const block = sw.match(/const PRECACHE = \[([\s\S]*?)\];/);
   assert(block, "PRECACHE array missing");
   const entries = [...block[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]);
@@ -1731,10 +1731,10 @@ check("index.html unifies the three-item pill navigation and four live cards", (
   assert(liveHydration[0].includes('<a class="card-link" href="hydration/">Hydration &amp; Electrolytes</a>'), "Hydration card needs a real link");
   assert(liveHydration[0].includes('aria-labelledby="card-hydration"'), "Hydration card label missing");
   const liveFoods = html.match(/<article class="scorecard scorecard--ochre scorecard--live" aria-labelledby="card-foods"[\s\S]*?<\/article>/);
-  assert(liveFoods, "live Gut & Core Foods scorecard missing");
-  assert(liveFoods[0].includes('<a class="card-link" href="foods/">Gut &amp; Core Foods</a>'), "Gut & Core Foods card needs a real link");
-  assert(liveFoods[0].includes('aria-labelledby="card-foods"'), "Gut & Core Foods card label missing");
-  assert(liveFoods[0].includes("25 g+") && liveFoods[0].includes("fibre daily") && liveFoods[0].includes("Psyllium · chia · oats · milk for fibre and protein"), "Gut & Core Foods card anchors changed");
+  assert(liveFoods, "live Foods scorecard missing");
+  assert(liveFoods[0].includes('<a class="card-link" href="foods/">Foods</a>'), "Foods card needs a real link");
+  assert(liveFoods[0].includes('aria-labelledby="card-foods"'), "Foods card label missing");
+  assert(liveFoods[0].includes("25 g+") && liveFoods[0].includes("fibre daily") && liveFoods[0].includes("Psyllium · chia · oats · milk for fibre and protein"), "Foods card anchors changed");
   assert(
     cssBlockAt(appCss, appCss.indexOf(".scorecard--ochre.scorecard--live {")).includes("border-color: color-mix(in srgb, var(--color-ochre) 42%, var(--color-rule))") &&
       cssBlockAt(appCss, appCss.indexOf(".scorecard--ochre.scorecard--live:hover {")).includes("border-color: var(--color-ochre)") &&
@@ -3565,7 +3565,7 @@ check("foods/index.html keeps semantic structure, shared shell and reference-fir
   const h1 = foodsHtml.match(/<h1[^>]*>([\s\S]*?)<\/h1>/);
   assert(h1, "Foods h1 missing");
   assert(/^Fibre first\. <em>Build the plate\.<\/em>$/.test(h1[1].trim()), "Foods h1 must read Fibre first. Build the plate. with italic emphasis");
-  assert(foodsHtml.includes("Inputs &amp; Guardrails · Gut &amp; Core Foods"), "Foods eyebrow missing");
+  assert(foodsHtml.includes("Inputs &amp; Guardrails · Foods"), "Foods eyebrow missing");
 
   const headerMatch = foodsHtml.match(/<header class="site-header">([\s\S]*?)<\/header>/);
   assert(headerMatch, "Foods site header missing");
@@ -3704,7 +3704,7 @@ check("foods/index.html head metadata and single shared script", () => {
   const description = foodsHtml.match(/<meta name="description" content="([^"]+)"/)?.[1] ?? "";
   assert(title.length >= 20 && title.length <= 65, `title length ${title.length}`);
   assert(description.length >= 70 && description.length <= 160, `description length ${description.length}`);
-  assert(title.includes("Gut &amp; Core Foods") && title.includes("Macro Longevity"), "Foods title missing");
+  assert(title.includes("Foods") && title.includes("Macro Longevity"), "Foods title missing");
   assert(foodsHtml.includes('<meta name="theme-color" content="#F4F0E8">'), "initial theme-color");
   assert(!/<link[^>]+rel="canonical"/.test(foodsHtml), "canonical URL waits for a known deployment origin");
   for (const font of [

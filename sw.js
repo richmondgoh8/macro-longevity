@@ -1,5 +1,5 @@
 /* Macro Longevity Phase 5 shell. Bump VERSION when any precached asset changes. */
-const VERSION = "phase5-v1";
+const VERSION = "phase5-v2";
 const CACHE = `ml-${VERSION}`;
 const SHELL = "./index.html";
 const SLEEP_SHELL = "./sleep/index.html";
