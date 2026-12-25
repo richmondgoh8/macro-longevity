@@ -472,6 +472,20 @@ h1 em {
   border-color: color-mix(in srgb, var(--color-oxide) 22%, var(--color-rule));
 }
 
+.scorecard--oxide.scorecard--live {
+  border-color: color-mix(in srgb, var(--color-oxide) 42%, var(--color-rule));
+}
+
+.scorecard--oxide.scorecard--live:hover {
+  border-color: var(--color-oxide);
+}
+
+.scorecard--oxide .card-link,
+.scorecard--oxide .card-link:hover,
+.scorecard--oxide .card-link:focus-visible {
+  text-decoration-color: var(--color-oxide);
+}
+
 .card-title {
   flex: none;
   display: flex;

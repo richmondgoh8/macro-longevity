@@ -370,6 +370,7 @@ const requiredFiles = [
   "hydration/index.html",
   "foods/index.html",
   "supplements/index.html",
+  "avoidants/index.html",
   "manifest.json",
   "sw.js",
   "styles/tokens.css",
@@ -380,6 +381,7 @@ const requiredFiles = [
   "styles/hydration.css",
   "styles/foods.css",
   "styles/supplements.css",
+  "styles/avoidants.css",
   "js/app.js",
   "js/sleep.js",
   "js/vendor/d3-sleep.min.js",
@@ -622,6 +624,9 @@ const foodsCss = stripCssComments(foodsCssRaw);
 const supplementsHtml = read("supplements/index.html");
 const supplementsCssRaw = read("styles/supplements.css");
 const supplementsCss = stripCssComments(supplementsCssRaw);
+const avoidantsHtml = read("avoidants/index.html");
+const avoidantsCssRaw = read("styles/avoidants.css");
+const avoidantsCss = stripCssComments(avoidantsCssRaw);
 const sleepHtml = read("sleep/index.html");
 const sleepCssRaw = read("styles/sleep.css");
 const sleepCss = stripCssComments(sleepCssRaw);
@@ -953,7 +958,8 @@ check("local CSS assets exist", () => {
     ["styles/movement.css", movementCssRaw],
     ["styles/hydration.css", hydrationCssRaw],
     ["styles/foods.css", foodsCssRaw],
-    ["styles/supplements.css", supplementsCssRaw]
+    ["styles/supplements.css", supplementsCssRaw],
+    ["styles/avoidants.css", avoidantsCssRaw]
   ]) {
     const base = dirname(resolve(root, cssFile));
     for (const match of stripCssComments(cssText).matchAll(/url\(["']?([^"')]+)["']?\)/g)) {
@@ -1024,13 +1030,15 @@ check("index.html semantic structure", () => {
     "hydration/index.html": hydrationHtml,
     "foods/index.html": foodsHtml,
     "supplements/index.html": supplementsHtml,
+    "avoidants/index.html": avoidantsHtml,
     "styles/app.css": appCss,
     "styles/pillar.css": pillarCss,
     "styles/sleep.css": sleepCss,
     "styles/movement.css": movementCss,
     "styles/hydration.css": hydrationCss,
     "styles/foods.css": foodsCss,
-    "styles/supplements.css": supplementsCss
+    "styles/supplements.css": supplementsCss,
+    "styles/avoidants.css": avoidantsCss
   };
   for (const selector of bannedSelectors) {
     for (const [label, source] of Object.entries(sharedDocuments)) {
@@ -1385,8 +1393,8 @@ check("icon PNG dimensions match their roles", () => {
 
 const sw = read("sw.js");
 
-check("service worker precaches exactly the Phase 6 shell", () => {
-  assert(sw.includes('const VERSION = "phase6-v1";'), "VERSION must be phase6-v1");
+check("service worker precaches exactly the Phase 7 shell", () => {
+  assert(sw.includes('const VERSION = "phase7-v1";'), "VERSION must be phase7-v1");
   const block = sw.match(/const PRECACHE = \[([\s\S]*?)\];/);
   assert(block, "PRECACHE array missing");
   const entries = [...block[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]);
@@ -1397,6 +1405,7 @@ check("service worker precaches exactly the Phase 6 shell", () => {
     "./hydration/index.html",
     "./foods/index.html",
     "./supplements/index.html",
+    "./avoidants/index.html",
     "./styles/tokens.css",
     "./styles/app.css",
     "./styles/pillar.css",
@@ -1405,6 +1414,7 @@ check("service worker precaches exactly the Phase 6 shell", () => {
     "./styles/hydration.css",
     "./styles/foods.css",
     "./styles/supplements.css",
+    "./styles/avoidants.css",
     "./js/app.js",
     "./js/sleep.js",
     "./js/vendor/d3-sleep.min.js",
@@ -1432,10 +1442,11 @@ check("service worker precaches exactly the Phase 6 shell", () => {
   assert(sw.includes('const HYDRATION_SHELL = "./hydration/index.html";'), "HYDRATION_SHELL constant missing");
   assert(sw.includes('const FOODS_SHELL = "./foods/index.html";'), "FOODS_SHELL constant missing");
   assert(sw.includes('const SUPPLEMENTS_SHELL = "./supplements/index.html";'), "SUPPLEMENTS_SHELL constant missing");
+  assert(sw.includes('const AVOIDANTS_SHELL = "./avoidants/index.html";'), "AVOIDANTS_SHELL constant missing");
   assert(sw.includes("function shellFor(url)"), "shellFor navigation helper missing");
   assert(sw.includes("caches.match(shellFor(url))"), "navigation fallback must use shellFor");
-  assert(sw.includes("/(?:^|\\/)(sleep|movement|hydration|foods|supplements)$/"), "service worker must match /sleep, /movement, /hydration, /foods and /supplements without a trailing slash");
-  assert(sw.includes("Response.redirect("), "service worker must redirect /sleep, /movement, /hydration, /foods and /supplements to trailing slash");
+  assert(sw.includes("/(?:^|\\/)(sleep|movement|hydration|foods|supplements|avoidants)$/"), "service worker must match /sleep, /movement, /hydration, /foods, /supplements and /avoidants without a trailing slash");
+  assert(sw.includes("Response.redirect("), "service worker must redirect /sleep, /movement, /hydration, /foods, /supplements and /avoidants to trailing slash");
   assert(sw.includes('request.mode === "navigate"'), "navigation handling missing");
   assert(!/^https?:/im.test(sw), "service worker references an external URL");
   assert(!/archivo|plexmono/i.test(sw), "legacy font in service worker precache");
@@ -1708,7 +1719,7 @@ check("responsive layout contract is present", () => {
   assert(!appCss.includes(".credit"), "footer credit rules must be removed");
 });
 
-check("index.html unifies the three-item pill navigation and five live cards", () => {
+check("index.html unifies the three-item pill navigation and six live cards", () => {
   const header = html.match(/<div class="site-header-wrap">\s*<header class="site-header">([\s\S]*?)<\/header>\s*<\/div>/);
   assert(header, "landing sticky header wrapper missing");
   const nav = header[1].match(/<nav class="pillar-nav" aria-label="Pillars">([\s\S]*?)<\/nav>/);
@@ -1728,7 +1739,7 @@ check("index.html unifies the three-item pill navigation and five live cards", (
   equal(decodeEntities(tabs[1][1].replace(/<[^>]+>/g, "")).trim(), "Movement", "Movement nav label");
   equal(decodeEntities(tabs[2][1].replace(/<[^>]+>/g, "")).trim(), "Hydration", "Hydration nav label");
   assert(!/>Scorecard</.test(html), "no Scorecard tab allowed");
-  equal((html.match(/scorecard--live/g) ?? []).length, 5, "exactly five live scorecards");
+  equal((html.match(/scorecard--live/g) ?? []).length, 6, "exactly six live scorecards");
   const liveSleep = html.match(/<article class="scorecard scorecard--daily scorecard--live" aria-labelledby="card-sleep"[\s\S]*?<\/article>/);
   assert(liveSleep, "live Sleep scorecard missing");
   assert(liveSleep[0].includes('<a class="card-link" href="sleep/">Sleep</a>'), "Sleep card needs a real link");
@@ -1751,16 +1762,23 @@ check("index.html unifies the three-item pill navigation and five live cards", (
   assert(liveSupplements[0].includes('<a class="card-link" href="supplements/">Supplements</a>'), "Supplements card needs a real link");
   assert(liveSupplements[0].includes('aria-labelledby="card-supplements"'), "Supplements card label missing");
   assert(liveSupplements[0].includes("Omega-3") && liveSupplements[0].includes("Creatine") && liveSupplements[0].includes("Magnesium glycinate") && liveSupplements[0].includes("Vitamin D + K2"), "Supplements card list changed");
-  const inertAvoidants = html.match(/<article class="scorecard scorecard--oxide scorecard--list" aria-labelledby="card-avoidants"[\s\S]*?<\/article>/);
-  assert(inertAvoidants, "inert Avoidants scorecard missing");
-  assert(inertAvoidants[0].includes('<h3 class="card-title" id="card-avoidants">Avoidants</h3>'), "Avoidants label missing");
-  assert(!/<a\b/.test(inertAvoidants[0]), "Avoidants card must stay inert");
+  const liveAvoidants = html.match(/<article class="scorecard scorecard--oxide scorecard--live scorecard--list" aria-labelledby="card-avoidants"[\s\S]*?<\/article>/);
+  assert(liveAvoidants, "live Avoidants scorecard missing");
+  assert(liveAvoidants[0].includes('<a class="card-link" href="avoidants/">Avoidants</a>'), "Avoidants card needs a real link");
+  assert(liveAvoidants[0].includes('aria-labelledby="card-avoidants"'), "Avoidants card label missing");
+  assert(liveAvoidants[0].includes("Smoking") && liveAvoidants[0].includes("Alcohol") && liveAvoidants[0].includes("Ultra-processed foods") && liveAvoidants[0].includes("Reheated oils") && liveAvoidants[0].includes("Trans fats"), "Avoidants card list changed");
   assert(!html.includes("Supplementation") && !html.includes("Critical Avoidants"), "old landing card labels must be removed");
   assert(
     cssBlockAt(appCss, appCss.indexOf(".scorecard--ochre.scorecard--live {")).includes("border-color: color-mix(in srgb, var(--color-ochre) 42%, var(--color-rule))") &&
       cssBlockAt(appCss, appCss.indexOf(".scorecard--ochre.scorecard--live:hover {")).includes("border-color: var(--color-ochre)") &&
       cssBlockAt(appCss, appCss.indexOf(".scorecard--ochre .card-link,")).includes("text-decoration-color: var(--color-ochre)"),
     "ochre live card must keep ochre border and underline tones"
+  );
+  assert(
+    cssBlockAt(appCss, appCss.indexOf(".scorecard--oxide.scorecard--live {")).includes("border-color: color-mix(in srgb, var(--color-oxide) 42%, var(--color-rule))") &&
+      cssBlockAt(appCss, appCss.indexOf(".scorecard--oxide.scorecard--live:hover {")).includes("border-color: var(--color-oxide)") &&
+      cssBlockAt(appCss, appCss.indexOf(".scorecard--oxide .card-link,")).includes("text-decoration-color: var(--color-oxide)"),
+    "oxide live card must keep oxide border and underline tones"
   );
   const cards = [...html.matchAll(/<article class="scorecard[\s\S]*?<\/article>/g)].map((match) => match[0]);
   equal(cards.length, 6, "scorecard article count");
@@ -1770,11 +1788,12 @@ check("index.html unifies the three-item pill navigation and five live cards", (
       card === liveMovement[0] ||
       card === liveHydration[0] ||
       card === liveFoods[0] ||
-      card === liveSupplements[0]
+      card === liveSupplements[0] ||
+      card === liveAvoidants[0]
     ) continue;
     assert(!/<a\b/.test(card), "inert scorecards must not contain links");
   }
-  equal(cards.filter((card) => !/<a\b/.test(card)).length, 1, "exactly one inert scorecard");
+  equal(cards.filter((card) => !/<a\b/.test(card)).length, 0, "no inert scorecards");
   assert(
     /<a class="wordmark" href="\.\/"[^>]*>Macro Longevity<\/a>/.test(html),
     "wordmark must return home"
@@ -2826,7 +2845,7 @@ check("Sleep script parses cleanly", () => {
 });
 
 check("shared pillar shell stays responsive, token-only and accessible", () => {
-  for (const [label, css] of [["pillar.css", pillarCss], ["movement.css", movementCss], ["hydration.css", hydrationCss], ["foods.css", foodsCss], ["supplements.css", supplementsCss]]) {
+  for (const [label, css] of [["pillar.css", pillarCss], ["movement.css", movementCss], ["hydration.css", hydrationCss], ["foods.css", foodsCss], ["supplements.css", supplementsCss], ["avoidants.css", avoidantsCss]]) {
     assert(!/#[0-9a-f]{3,8}\b/i.test(css), `${label} contains a raw hex color`);
     assert(!/\brgba?\(|\bhsla?\(/i.test(css), `${label} contains a raw rgb/hsl color`);
     assert(!/gradient\(/i.test(css), `${label} contains a CSS gradient`);
@@ -2871,6 +2890,10 @@ check("shared pillar shell stays responsive, token-only and accessible", () => {
   const supplementsVars = { ...pillarVars, ...extractVars(supplementsCss) };
   for (const match of supplementsCss.matchAll(/var\(\s*(--[a-z0-9-]+)\b/g)) {
     assert(supplementsVars[match[1]], `supplements.css references missing custom property ${match[1]}`);
+  }
+  const avoidantsVars = { ...pillarVars, ...extractVars(avoidantsCss) };
+  for (const match of avoidantsCss.matchAll(/var\(\s*(--[a-z0-9-]+)\b/g)) {
+    assert(avoidantsVars[match[1]], `avoidants.css references missing custom property ${match[1]}`);
   }
   const navItemStart = appCss.indexOf(".pillar-nav-item {");
   assert(navItemStart !== -1, "app.css mobile nav item rule missing");
@@ -4266,6 +4289,401 @@ check("bundled fonts cover every rendered glyph in Supplements", () => {
   }
 });
 
+check("avoidants/index.html keeps semantic structure, shared shell and reference-first content", () => {
+  equal((avoidantsHtml.match(/<main\b/g) ?? []).length, 1, "main count");
+  equal((avoidantsHtml.match(/<h1\b/g) ?? []).length, 1, "h1 count");
+  equal((avoidantsHtml.match(/<h2\b/g) ?? []).length, 2, "section h2 count");
+  equal((avoidantsHtml.match(/<h3\b/g) ?? []).length, 4, "lookup h3 count");
+  equal((avoidantsHtml.match(/<h4\b/g) ?? []).length, 0, "h4 count");
+  assert(avoidantsHtml.includes('<html lang="en-SG">'), "html lang");
+  assert(avoidantsHtml.includes('name="viewport"'), "viewport meta missing");
+  assert(avoidantsHtml.includes('rel="manifest" href="../manifest.json"'), "manifest link missing");
+  assert(avoidantsHtml.includes('rel="icon"'), "favicon link missing");
+  assert(avoidantsHtml.includes('rel="apple-touch-icon"'), "apple touch icon missing");
+  assert(!/<style[\s>]/i.test(avoidantsHtml), "inline style block found");
+  assert(!/<script(?![^>]*\bsrc=)[^>]*>/i.test(avoidantsHtml), "inline script found");
+  assert(!/\sstyle="/i.test(avoidantsHtml), "inline style attribute found");
+  assert(avoidantsHtml.indexOf("<h1") < avoidantsHtml.indexOf("<h2"), "h2 appears before h1");
+  assert(avoidantsHtml.indexOf("<h2") < avoidantsHtml.indexOf("<h3"), "h3 appears before h2");
+  assert(avoidantsHtml.includes('class="skip-link" href="#avoidants-main"'), "skip link must target #avoidants-main");
+  assert(avoidantsHtml.includes('id="avoidants-main"'), "#avoidants-main target missing");
+  assert(avoidantsHtml.includes('<body class="pillar-body avoidants-body">'), "Avoidants body needs the shared pillar shell class");
+  const ids = [...avoidantsHtml.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]);
+  equal(new Set(ids).size, ids.length, "duplicate ids");
+  for (const match of avoidantsHtml.matchAll(/\saria-labelledby="([^"]+)"/g)) {
+    for (const id of match[1].split(/\s+/)) {
+      assert(ids.includes(id), `aria-labelledby references missing id ${id}`);
+    }
+  }
+  const h1 = avoidantsHtml.match(/<h1[^>]*>([\s\S]*?)<\/h1>/);
+  assert(h1, "Avoidants h1 missing");
+  assert(/^Skip the avoidable\. <em>Protect the years\.<\/em>$/.test(h1[1].trim()), "Avoidants h1 must read Skip the avoidable. Protect the years. with italic emphasis");
+  assert(avoidantsHtml.includes("Inputs &amp; Guardrails · Avoidants"), "Avoidants eyebrow missing");
+
+  const headerMatch = avoidantsHtml.match(/<header class="site-header">([\s\S]*?)<\/header>/);
+  assert(headerMatch, "Avoidants site header missing");
+  const headerMarkup = headerMatch[1];
+  equal((headerMarkup.match(/<a\b/g) ?? []).length, 4, "Avoidants header link count");
+  equal((headerMarkup.match(/<button\b/g) ?? []).length, 1, "Avoidants header button count");
+  assert(
+    /<a class="wordmark" href="\.\.\/" aria-label="Macro Longevity — home">Macro Longevity<\/a>/.test(headerMarkup) &&
+      headerMarkup.includes('<nav class="pillar-nav" aria-label="Pillars">') &&
+      /<button class="theme-toggle"[^>]*data-theme-toggle[^>]*hidden/.test(headerMarkup),
+    "Avoidants header must carry the wordmark, unified pillar navigation and hidden theme toggle"
+  );
+  assert(
+    !/pillar-tab|chapter-nav|header-actions|menuToggle|header-util|data-motion-toggle|data-open-sources/.test(headerMarkup),
+    "Avoidants header must not carry extra chapter navigation or utilities"
+  );
+  assert(avoidantsHtml.includes('<div class="site-header-wrap">'), "sticky header wrapper missing");
+  assert(!avoidantsHtml.includes("pillar-shell"), "old pillar shell wrapper must be removed");
+  assert(avoidantsHtml.includes('<div class="pillar-content">'), "pillar content wrapper missing");
+
+  const navMatch = avoidantsHtml.match(/<nav class="pillar-nav" aria-label="Pillars">([\s\S]*?)<\/nav>/);
+  assert(navMatch, "responsive shared pillar navigation missing");
+  const navItems = [...navMatch[1].matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)];
+  equal(navItems.length, 3, "shared pillar navigation item count");
+  assert(
+    navItems[0][1].includes('class="pillar-nav-item"') &&
+      !navItems[0][1].includes("aria-current") &&
+      !navItems[0][1].includes("is-active") &&
+      navItems[0][1].includes('href="../sleep/"'),
+    "Sleep navigation item must be present and non-current on Avoidants"
+  );
+  equal(decodeEntities(navItems[0][2].replace(/<[^>]+>/g, "")).trim(), "Sleep", "Sleep navigation label");
+  assert(
+    navItems[1][1].includes('class="pillar-nav-item"') &&
+      !navItems[1][1].includes("aria-current") &&
+      !navItems[1][1].includes("is-active") &&
+      navItems[1][1].includes('href="../movement/"'),
+    "Movement navigation item must be present and non-current on Avoidants"
+  );
+  equal(decodeEntities(navItems[1][2].replace(/<[^>]+>/g, "")).trim(), "Movement", "Movement navigation label");
+  assert(
+    navItems[2][1].includes('class="pillar-nav-item"') &&
+      !navItems[2][1].includes("aria-current") &&
+      !navItems[2][1].includes("is-active") &&
+      navItems[2][1].includes('href="../hydration/"') &&
+      navItems[2][1].includes('aria-label="Hydration &amp; Electrolytes"'),
+    "Hydration navigation item must be present and non-current on Avoidants with its full accessible name"
+  );
+  equal(decodeEntities(navItems[2][2].replace(/<[^>]+>/g, "")).trim(), "Hydration", "Hydration navigation label");
+  assert(
+    navMatch[1].includes('id="pillar-nav-moon-mask"') &&
+      navMatch[1].includes('mask="url(#pillar-nav-moon-mask)"') &&
+      navMatch[1].includes("M3 13h4l3-7 4 12 3-5h4") &&
+      navMatch[1].includes("M12 3.2c3.2 4 5.8 7.2 5.8 10.6"),
+    "Avoidants navigation icons must cover Sleep, Movement and the droplet"
+  );
+  equal((avoidantsHtml.match(/<nav\b/g) ?? []).length, 1, "Avoidants page navigation count");
+  const headerIndex = avoidantsHtml.indexOf('<header class="site-header">');
+  const headerEndIndex = avoidantsHtml.indexOf("</header>", headerIndex);
+  const navStart = avoidantsHtml.indexOf('<nav class="pillar-nav"');
+  const contentStart = avoidantsHtml.indexOf('<div class="pillar-content">');
+  assert(
+    headerIndex !== -1 && navStart > headerIndex && navStart < headerEndIndex && headerEndIndex < contentStart,
+    "Avoidants navigation must sit inside the sticky header before the pillar content"
+  );
+
+  const lookupMatch = avoidantsHtml.match(/<section class="av-lookup"[\s\S]*?<\/section>/);
+  assert(lookupMatch, "Avoidants lookup section missing");
+  assert(lookupMatch[0].includes('<div class="av-lookup-panel">'), "lookup panel wrapper missing");
+  equal((lookupMatch[0].match(/<article class="av-cell">/g) ?? []).length, 4, "lookup cell count");
+  const cellTitles = [...lookupMatch[0].matchAll(/<h3 class="av-cell-title">([^<]+)<\/h3>/g)].map((match) => match[1]);
+  equal(cellTitles.join(","), "Tobacco,Alcohol,Ultra-processed,Fats &amp; oils", "lookup cell order");
+  for (const text of [
+    "Quit", "no safe level", "None", "safest amount", "Less", "whole foods first", "Fresh", "no PHO, no reuse",
+    "more than 7 million people", "established carcinogen", "32 poor health outcomes", "PHOs are banned in Singapore",
+    "2 standard drinks a day for men and 1 for women"
+  ]) {
+    assert(lookupMatch[0].includes(text), `Avoidants lookup copy missing: ${text}`);
+  }
+
+  const detailsMatches = [...avoidantsHtml.matchAll(/<details class="av-expander">/g)];
+  equal(detailsMatches.length, 4, "Avoidants expander count");
+  assert(!/<details class="av-expander"[^>]*\sopen\b/.test(avoidantsHtml), "Avoidants expanders must start collapsed");
+  const summaries = [...avoidantsHtml.matchAll(/<summary>([^<]+)<\/summary>/g)].map((match) => match[1]);
+  equal(
+    summaries.join("|"),
+    "Does tobacco have a safe dose?|Can any alcohol be healthy?|What counts as ultra-processed — and how strong is the link?|Trans fats and reheated oils: what should I actually avoid?",
+    "Avoidants expander summaries"
+  );
+  equal((avoidantsHtml.match(/<div class="av-expander-body">/g) ?? []).length, 4, "Avoidants expander body count");
+  for (const text of [
+    "no safe level of exposure",
+    "more than 7 million people a year",
+    "over 1.6 million non-smokers",
+    "more than 20 types or subtypes of cancer",
+    "quitting at about 30 adds almost 10 years",
+    "at 40 about 9 years",
+    "at 50 about 6 years",
+    "at 60 about 3 years",
+    "nicotine-free for 28 days makes you five times more likely",
+    "1800 438 2000",
+    "e-cigarettes are illegal in Singapore",
+    "no form of alcohol consumption that is risk-free",
+    "more than 200 diseases and injuries",
+    "breast, liver, head and neck, oesophageal and colorectal cancers",
+    "4.4% of cancers diagnosed globally and 401,000 cancer deaths",
+    "2.6 million total deaths",
+    "one standard drink contains 10 g of alcohol",
+    "no more than two standard drinks a day for men and one a day for women",
+    "5 or more drinks for men or 4 or more for women",
+    "alcohol allergy, asthma, liver disease, alcohol dependence, uncontrolled high blood pressure or stomach ulcers",
+    "If you are breastfeeding, the safest choice is no alcohol",
+    "Nova group 4 category",
+    "45 pooled analyses covering",
+    "9,888,373 people",
+    "32 of 45 health parameters (71%)",
+    "risk ratio 1.50, 95% CI 1.37–1.63; GRADE very low",
+    "dose-response per 10% increment: risk ratio 1.12, 95% CI 1.11–1.13; moderate",
+    "RR 1.21, 95% CI 1.15–1.27; low",
+    "across all 45 pooled analyses, GRADE certainty was low for 22, very low for 19 and moderate for four",
+    "18 prospective cohorts (1,148,387 participants, 173,107 deaths)",
+    "HR 1.15, 95% CI 1.09–1.22",
+    "HR 1.10, 95% CI 1.04–1.16",
+    "20 weight-stable adults",
+    "matched for presented calories, energy density, macronutrients, sugar, sodium and fibre, with participants told to eat as much or as little as they wanted",
+    "508 kcal a day more",
+    "gained 0.9 kg, versus losing 0.9 kg",
+    "more than 278,000 deaths a year",
+    "all-cause mortality by 34%",
+    "coronary heart disease death by 28%",
+    "coronary heart disease by 21%",
+    "less than 1% of energy",
+    "less than 2.2 g a day on a 2,000-calorie diet",
+    "25–45% trans fat",
+    "from June 2021",
+    "from 2.1 g in 2010 to 1.0 g in 2018",
+    "Repeated high-temperature frying degrades oil",
+    "up to 2–3%",
+    "use fresh oil"
+  ]) {
+    assert(avoidantsHtml.includes(text), `Avoidants evidence copy missing: ${text}`);
+  }
+  assert(
+    avoidantsHtml.includes('<aside class="av-safety" aria-label="Safety check">') &&
+      avoidantsHtml.includes('<p class="av-safety-kicker">Safety check</p>'),
+    "visible Avoidants safety check missing"
+  );
+  for (const text of [
+    "boundaries, not a diet rulebook",
+    "1800 438 2000",
+    "do not stop heavy daily drinking abruptly without medical advice",
+    "pregnancy, when planning pregnancy or breastfeeding",
+    "liver disease, alcohol dependence, uncontrolled high blood pressure, stomach ulcers, alcohol allergy or asthma",
+    "before driving or operating machinery",
+    "diabetes, kidney disease, a food allergy or a history of disordered eating",
+    "Persistent reflux, swallowing trouble or unexplained weight loss needs medical review"
+  ]) {
+    assert(avoidantsHtml.includes(text), `Avoidants safety copy missing: ${text}`);
+  }
+  assert(avoidantsHtml.indexOf('class="av-hero"') < avoidantsHtml.indexOf('class="av-lookup"') &&
+    avoidantsHtml.indexOf('class="av-lookup"') < avoidantsHtml.indexOf('class="av-details"') &&
+    avoidantsHtml.indexOf('class="av-details"') < avoidantsHtml.indexOf('class="av-safety"') &&
+    avoidantsHtml.indexOf('class="av-safety"') < avoidantsHtml.indexOf("<footer"), "Avoidants section order");
+  assert(!/avoidants\.js|d3-sleep|data-reveal|id="toTop"|to-top/i.test(avoidantsHtml), "Avoidants must not load page-specific JS, charts or a Top shortcut");
+});
+
+check("avoidants/index.html head metadata and single shared script", () => {
+  const title = avoidantsHtml.match(/<title>([^<]+)<\/title>/)?.[1] ?? "";
+  const description = avoidantsHtml.match(/<meta name="description" content="([^"]+)"/)?.[1] ?? "";
+  assert(title.length >= 20 && title.length <= 65, `title length ${title.length}`);
+  assert(description.length >= 70 && description.length <= 160, `description length ${description.length}`);
+  assert(title.includes("Avoidants") && title.includes("Macro Longevity"), "Avoidants title missing");
+  assert(avoidantsHtml.includes('<meta name="theme-color" content="#F4F0E8">'), "initial theme-color");
+  assert(!/<link[^>]+rel="canonical"/.test(avoidantsHtml), "canonical URL waits for a known deployment origin");
+  for (const font of [
+    "../assets/fonts/newsreader-latin.woff2",
+    "../assets/fonts/newsreader-italic-latin.woff2",
+    "../assets/fonts/publicsans-latin.woff2"
+  ]) {
+    assert(avoidantsHtml.includes(`<link rel="preload" href="${font}"`), `preload missing for ${font}`);
+  }
+  const order = ["../styles/tokens.css", "../styles/app.css", "../styles/pillar.css", "../styles/avoidants.css"];
+  for (const href of order) {
+    assert(avoidantsHtml.includes(`<link rel="stylesheet" href="${href}">`), `stylesheet missing: ${href}`);
+  }
+  for (let i = 1; i < order.length; i += 1) {
+    assert(avoidantsHtml.indexOf(order[i - 1]) < avoidantsHtml.indexOf(order[i]), "Avoidants stylesheet order must be tokens, app, pillar, avoidants");
+  }
+  assert(avoidantsHtml.includes('<script src="../js/app.js"></script>'), "shared app.js missing");
+  equal((avoidantsHtml.match(/<script\b/g) ?? []).length, 1, "Avoidants script count");
+  assert(!/<script[^>]+src="https?:/i.test(avoidantsHtml), "Avoidants must not load a remote script");
+  const buttonMatch = avoidantsHtml.match(/<button[^>]*data-theme-toggle[^>]*>([\s\S]*?)<\/button>/);
+  assert(buttonMatch, "theme toggle button missing");
+  const opening = buttonMatch[0].slice(0, buttonMatch[0].indexOf(">") + 1);
+  assert(/\bhidden\b/.test(opening), "theme toggle must start hidden");
+  assert(/aria-label="Switch to (dark|light) theme"/.test(opening), "theme toggle needs an action aria-label");
+  equal((avoidantsHtml.match(/<button[^>]*data-theme-toggle/g) ?? []).length, 1, "theme toggle count");
+  const inner = buttonMatch[1];
+  equal((inner.match(/<svg\b/g) ?? []).length, 2, "theme toggle icon count");
+  equal((inner.match(/aria-hidden="true"/g) ?? []).length, 2, "theme icons must be aria-hidden");
+  equal((inner.match(/focusable="false"/g) ?? []).length, 2, "theme icons must set focusable false");
+  assert(!/<path\b/i.test(inner), "theme icons must use simple primitives, not paths");
+  assert(inner.includes('class="theme-icon theme-icon-moon"') && inner.includes('class="theme-icon theme-icon-sun"'), "moon and sun icons missing");
+  assert(inner.includes('<mask id="theme-moon-mask">') && inner.includes('mask="url(#theme-moon-mask)"'), "moon mask missing");
+  assert(/<span class="theme-label">Dark<\/span>/.test(inner), "theme toggle must show the action word Dark initially");
+});
+
+check("avoidants/index.html uses only existing relative URLs (https only in source citations)", () => {
+  const footerStart = avoidantsHtml.indexOf("<footer");
+  assert(footerStart !== -1, "footer missing");
+  let external = 0;
+  for (const match of avoidantsHtml.matchAll(/\s(href|src)="([^"]+)"/g)) {
+    const attr = match[1];
+    const ref = match[2];
+    const inFooter = match.index > footerStart;
+    if (attr === "href" && ref.startsWith("https://")) {
+      assert(inFooter, `external URL outside footer: ${ref}`);
+      external += 1;
+      continue;
+    }
+    if (ref.startsWith("#")) continue;
+    assert(!ref.startsWith("/"), `root-relative URL not allowed: ${ref}`);
+    assert(!/^[a-z][a-z0-9+.-]*:/i.test(ref), `external URL only allowed for footer sources: ${ref}`);
+    const path = ref.split(/[?#]/)[0];
+    if (path === "") continue;
+    let target;
+    if (path === "../") target = "index.html";
+    else if (path === "./") target = "avoidants/index.html";
+    else if (path.startsWith("../")) target = path.slice(3);
+    else target = `avoidants/${path}`;
+    if (target.endsWith("/")) target += "index.html";
+    assert(exists(target), `missing local target: ${ref} -> ${target}`);
+  }
+  equal(external, 11, "avoidants footer source link count");
+});
+
+check("Avoidants footer keeps notes and citations inside a collapsed disclosure", () => {
+  const footerMatch = avoidantsHtml.match(/<footer\b[\s\S]*?<\/footer>/);
+  assert(footerMatch, "footer missing");
+  const footer = footerMatch[0];
+  const details = footer.match(/<details class="footer-disclosure"\s+id="sourcesDisclosure">([\s\S]*?)<\/details>/);
+  assert(details, "footer must use a native details disclosure");
+  assert(!/^<details[^>]*\sopen\b/.test(details[0]), "footer disclosure must be collapsed by default");
+  assert(details[0].includes('<summary class="footer-summary">Sources &amp; notes</summary>'), "footer summary label missing");
+  assert(
+    !footer.replace(details[0], "").replace(/<\/?footer\b[^>]*>/g, "").trim(),
+    "all footer notes and citations must live inside the disclosure"
+  );
+  const ol = details[0].match(/<ol class="sources"[\s\S]*?<\/ol>/);
+  assert(ol, "sources list missing");
+  const entries = [...ol[0].matchAll(/<li>([\s\S]*?)<\/li>/g)].map((match) => match[1]);
+  equal(entries.length, 11, "source entry count");
+  for (const entry of entries) {
+    assert(entry.includes(" — "), `source entry must read "Label — Source": ${entry.slice(0, 40)}`);
+    assert(entry.includes('<a href="https://'), `source entry needs a citation link: ${entry.slice(0, 40)}`);
+    equal((entry.match(/<a\b/g) ?? []).length, 1, "each source entry carries one citation link");
+    const entryText = decodeEntities(entry.replace(/<[^>]+>/g, "")).trim();
+    assert(!/\.$/.test(entryText), `source entry should not end with a period: ${entry.slice(0, 40)}`);
+  }
+  for (const url of [
+    "https://www.who.int/news-room/fact-sheets/detail/tobacco",
+    "https://www.who.int/news-room/questions-and-answers/item/tobacco-health-benefits-of-smoking-cessation",
+    "https://www.healthhub.sg/programmes/iquit",
+    "https://www.who.int/news-room/fact-sheets/detail/alcohol",
+    "https://www.healthhub.sg/well-being-and-lifestyle/food-diet-and-nutrition/alcohol--hazards-and-benefits",
+    "https://pubmed.ncbi.nlm.nih.gov/38418082/",
+    "https://pubmed.ncbi.nlm.nih.gov/40033461/",
+    "https://pubmed.ncbi.nlm.nih.gov/31105044/",
+    "https://www.who.int/news-room/fact-sheets/detail/trans-fat",
+    "https://www.moh.gov.sg/newsroom/ban-on-partially-hydrogenated-oil-in-all-fats-oils-and-pre-packaged-foods-sold-in-singapore/",
+    "https://pubmed.ncbi.nlm.nih.gov/37877148/"
+  ]) {
+    assert(details[0].includes(url), `Avoidants citation missing: ${url}`);
+  }
+  for (const copy of [
+    "26 June 2026",
+    "25 February 2020",
+    "28 days nicotine-free: 5 times more likely to quit for good",
+    "28 June 2024",
+    "reviewed 13 March 2026",
+    "45 pooled analyses, 9,888,373 people",
+    "type 2 diabetes dose-response per 10% increment RR 1.12 95% CI 1.11–1.13 moderate",
+    "18 prospective cohorts, 1,148,387 participants, 173,107 deaths",
+    "20 weight-stable adults; 2 weeks each diet, matched for presented calories and nutrients, ad libitum intake",
+    "24 January 2024",
+    "6 June 2019",
+    "2024 narrative review",
+    "General information — not medical advice.",
+    "Singapore units: g alcohol · g/day · % energy",
+    "Guidance attribution: WHO sets no safe level for tobacco, alcohol or trans fat",
+    "observational associations, not proof of cause",
+    "short-term (n=20)",
+    "Reheated-oil evidence is mostly narrative and mechanistic"
+  ]) {
+    assert(details[0].includes(copy), `Avoidants footer caveat missing: ${copy}`);
+  }
+});
+
+check("Avoidants stylesheet stays token-only, oxide-toned, responsive and reduced-motion safe", () => {
+  assert(!/#[0-9a-f]{3,8}\b/i.test(avoidantsCss), "avoidants.css contains a raw hex color");
+  assert(!/\brgba?\(|\bhsla?\(/i.test(avoidantsCss), "avoidants.css contains a raw rgb/hsl color");
+  assert(!/gradient\(/i.test(avoidantsCss), "avoidants.css contains a CSS gradient");
+  assert(!/box-shadow|text-shadow/i.test(avoidantsCss), "avoidants.css contains a shadow");
+  assert(!/overflow-x\s*:\s*hidden/i.test(avoidantsCss), "avoidants.css must not hide overflow");
+  for (const match of avoidantsCss.matchAll(/font-family\s*:\s*([^;]+);/g)) {
+    assert(/^var\(--font-(serif|sans)\)$/.test(match[1].trim()), `avoidants.css has a raw font-family: ${match[1].trim()}`);
+  }
+  assert(!avoidantsCss.includes("--color-card-signal") && !avoidantsCss.includes("--color-accent"), "avoidants.css must use the oxide tone, not signal or accent");
+  const rule = (selector) => {
+    const start = avoidantsCss.indexOf(`${selector} {`);
+    assert(start !== -1, `avoidants.css missing ${selector} rule`);
+    return cssBlockAt(avoidantsCss, start);
+  };
+  const panel = rule(".av-lookup-panel");
+  assert(panel.includes("background-color: var(--color-card-oxide)"), "lookup panel must use the oxide card tint");
+  assert(panel.includes("border: 1px solid color-mix(in srgb, var(--color-oxide) 26%, var(--color-rule))"), "lookup panel border must use oxide mix");
+  assert(rule(".av-kicker").includes("color: var(--color-oxide)"), "lookup kicker must use the oxide tone");
+  assert(rule(".av-unit").includes("color: var(--color-oxide)"), "lookup unit must use the oxide tone");
+  assert(rule(".av-expander[open]").includes("border-color: color-mix(in srgb, var(--color-oxide) 34%, var(--color-rule))"), "open expander border must use oxide mix");
+  assert(rule(".av-expander summary:hover").includes("color: var(--color-oxide)"), "expander hover must use the oxide tone");
+  assert(rule(".av-expander summary").includes("min-height: 56px"), "expander summary must keep a 44px+ target");
+  assert(rule(".av-expander summary:focus-visible").includes("outline: 2px solid var(--color-oxide)"), "expander summary needs a visible oxide focus ring");
+  assert(rule(".av-expander summary::after").includes("border-right: 1.5px solid currentColor"), "expander chevron missing");
+  assert(rule(".av-safety-kicker").includes("color: var(--color-oxide)"), "safety kicker must use the oxide tone");
+  assert(rule(".av-safety-card").includes("border: 1px solid color-mix(in srgb, var(--color-oxide) 34%, var(--color-rule))"), "safety card border must use oxide mix");
+  assert(rule(".avoidants-body .pillar-content").includes("display: flex") && rule(".avoidants-body .site-footer").includes("margin-top: auto"), "Avoidants footer must dock with a flex column");
+  assert(rule(".av-grid").includes("grid-template-columns: minmax(0, 1fr)"), "lookup grid must start single-column");
+  const mdStart = avoidantsCss.indexOf("@media (min-width: 36rem)");
+  assert(mdStart !== -1 && cssBlockAt(avoidantsCss, mdStart).includes("repeat(2, minmax(0, 1fr))"), "lookup grid must use two columns from 36rem");
+  const wideStart = avoidantsCss.indexOf("@media (min-width: 64rem)");
+  assert(wideStart !== -1 && cssBlockAt(avoidantsCss, wideStart).includes("repeat(4, minmax(0, 1fr))"), "lookup grid must use four columns from 64rem");
+  assert(rule(".av-expander[open] .av-expander-body").includes("animation: panelReveal 0.3s var(--ease-out) both"), "expander reveal animation must use the --ease-out motion token");
+  assert(!/cubic-bezier\(/.test(avoidantsCss), "avoidants.css must not hardcode an easing curve");
+  const reducedStart = avoidantsCss.indexOf("@media (prefers-reduced-motion: reduce)");
+  assert(reducedStart !== -1, "avoidants.css reduced-motion rule missing");
+  const reduced = cssBlockAt(avoidantsCss, reducedStart);
+  assert(reduced.includes(".av-expander summary::after") && reduced.includes("transition: none"), "reduced motion must stop the expander chevron transition");
+  assert(reduced.includes(".av-expander[open] .av-expander-body") && reduced.includes("animation: none"), "reduced motion must stop the expander reveal animation");
+});
+
+check("bundled fonts cover every rendered glyph in Avoidants", () => {
+  const fontFiles = [
+    "assets/fonts/newsreader-latin.woff2",
+    "assets/fonts/newsreader-italic-latin.woff2",
+    "assets/fonts/publicsans-latin.woff2"
+  ];
+  const union = new Set();
+  for (const file of fontFiles) {
+    for (const cp of woff2Codepoints(file)) union.add(cp);
+  }
+  let text = avoidantsHtml
+    .replace(/<script[\s\S]*?<\/script>/gi, "")
+    .replace(/<style[\s\S]*?<\/style>/gi, "");
+  text = decodeEntities(text.replace(/<[^>]+>/g, ""));
+  const missing = new Set();
+  for (const ch of text) {
+    const cp = ch.codePointAt(0);
+    if (cp > 32 && !union.has(cp)) missing.add(`${ch} (U+${cp.toString(16).toUpperCase().padStart(4, "0")})`);
+  }
+  assert(missing.size === 0, `Avoidants uses glyphs missing from the bundled fonts: ${[...missing].join(", ")}`);
+  for (const bannedGlyph of ["\u2264", "\u2265", "\u207A", "\u2192", "\u2082", "\u03BC"]) {
+    assert(!avoidantsHtml.includes(bannedGlyph), `unsupported glyph U+${bannedGlyph.codePointAt(0).toString(16).toUpperCase()} used in Avoidants`);
+  }
+});
+
 check("removed wording and unsupported glyphs are absent from sources", () => {
   const sourceFiles = [
     "index.html",
@@ -4274,6 +4692,7 @@ check("removed wording and unsupported glyphs are absent from sources", () => {
     "hydration/index.html",
     "foods/index.html",
     "supplements/index.html",
+    "avoidants/index.html",
     "manifest.json",
     "sw.js",
     "styles/tokens.css",
@@ -4284,6 +4703,7 @@ check("removed wording and unsupported glyphs are absent from sources", () => {
     "styles/hydration.css",
     "styles/foods.css",
     "styles/supplements.css",
+    "styles/avoidants.css",
     "js/app.js",
     "js/sleep.js",
     "DESIGN.md",
