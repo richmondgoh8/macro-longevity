@@ -7,7 +7,7 @@
 .hydration-body .pillar-content {
   display: flex;
   flex-direction: column;
-  min-height: calc(100svh - var(--pillar-header-h));
+  min-height: calc(100svh - var(--pillar-header-total-h));
 }
 
 .hydration-body .pillar-main {

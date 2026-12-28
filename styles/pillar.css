@@ -30,7 +30,7 @@
 }
 
 #sources {
-  scroll-margin-top: calc(var(--pillar-header-h) + 0.5rem);
+  scroll-margin-top: calc(var(--pillar-header-total-h) + 0.5rem);
 }
 
 /* ---------- Pillar footer ---------- */

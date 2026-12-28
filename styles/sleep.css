@@ -16,7 +16,7 @@ html {
   position: relative;
   padding-inline: max(var(--gutter), env(safe-area-inset-left, 0px)) max(var(--gutter), env(safe-area-inset-right, 0px));
   padding-block: clamp(2.25rem, 6vh, 4.5rem);
-  scroll-margin-top: var(--pillar-header-h);
+  scroll-margin-top: var(--pillar-header-total-h);
 }
 
 .chapter--room,
@@ -111,7 +111,7 @@ html {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: calc(100svh - var(--pillar-header-h) - var(--pillar-bottom-nav-h) - env(safe-area-inset-bottom, 0px));
+  min-height: calc(100svh - var(--pillar-header-total-h) - var(--pillar-bottom-nav-h) - env(safe-area-inset-bottom, 0px));
   padding-block: clamp(1.25rem, 4vh, 2.5rem);
 }
 
@@ -2104,7 +2104,7 @@ html {
 
   .supp-detail {
     position: sticky;
-    top: calc(var(--pillar-header-h) + 1rem);
+    top: calc(var(--pillar-header-total-h) + 1rem);
   }
 
   .ruleout {
@@ -2167,18 +2167,18 @@ html {
     display: flex;
     flex-direction: column;
     justify-content: center;
-    min-height: calc(100svh - var(--pillar-header-h));
+    min-height: calc(100svh - var(--pillar-header-total-h));
   }
 
   .night-focal,
   .room-focal {
     position: sticky;
-    top: var(--pillar-header-h);
+    top: var(--pillar-header-total-h);
   }
 
   .night-focal {
     z-index: 0;
-    min-height: calc(100svh - var(--pillar-header-h));
+    min-height: calc(100svh - var(--pillar-header-total-h));
   }
 }
 

@@ -5,8 +5,10 @@
 }
 
 :root {
+  --safe-top: env(safe-area-inset-top, 0px);
   --pillar-header-h: 3rem;
-  --pillar-bottom-nav-h: 6rem;
+  --pillar-header-total-h: calc(var(--pillar-header-h) + var(--safe-top));
+  --pillar-bottom-nav-h: 3.5rem;
 }
 
 html {
@@ -78,8 +80,8 @@ button {
 
 .skip-link {
   position: fixed;
-  top: var(--space-2);
-  left: var(--space-4);
+  top: calc(var(--safe-top) + var(--space-2));
+  left: max(var(--space-4), env(safe-area-inset-left, 0px));
   z-index: 60;
   display: inline-flex;
   align-items: center;
@@ -95,7 +97,7 @@ button {
   line-height: var(--leading-meta);
   letter-spacing: var(--tracking-meta);
   text-decoration: none;
-  transform: translateY(calc(-100% - var(--space-6)));
+  transform: translateY(calc(-100% - var(--safe-top) - var(--space-6)));
 }
 
 .skip-link:focus {
@@ -104,8 +106,11 @@ button {
 
 .page,
 .site-footer {
-  width: min(calc(100% - (2 * var(--gutter))), var(--layout-max));
-  margin-inline: auto;
+  --safe-l: max(var(--gutter), env(safe-area-inset-left, 0px));
+  --safe-r: max(var(--gutter), env(safe-area-inset-right, 0px));
+  width: min(calc(100% - var(--safe-l) - var(--safe-r)), var(--layout-max));
+  margin-left: clamp(var(--safe-l), calc((100% - var(--layout-max)) / 2), calc(100% - var(--layout-max) - var(--safe-r)));
+  margin-right: auto;
 }
 
 .site-header-wrap {
@@ -113,6 +118,7 @@ button {
   top: 0;
   z-index: 30;
   width: 100%;
+  padding-top: var(--safe-top);
   background-color: var(--color-bg);
 }
 
@@ -126,6 +132,8 @@ button {
   min-height: var(--pillar-header-h);
   margin: 0;
   padding-inline: max(var(--gutter), env(safe-area-inset-left, 0px)) max(var(--gutter), env(safe-area-inset-right, 0px));
+  overflow-x: auto;
+  overflow-y: hidden;
   border-bottom: 1px solid var(--color-rule);
 }
 
@@ -134,7 +142,7 @@ button {
 }
 
 #pillars {
-  scroll-margin-top: calc(var(--pillar-header-h) + var(--space-2));
+  scroll-margin-top: calc(var(--pillar-header-total-h) + var(--space-2));
 }
 
 .pillar-nav {
@@ -143,37 +151,55 @@ button {
   right: 0;
   bottom: 0;
   z-index: 25;
-  display: grid;
-  grid-template-columns: 22% 43% 35%;
+  width: 100%;
+  display: flex;
   align-items: stretch;
-  column-gap: 0;
-  row-gap: 0;
+  justify-content: flex-start;
+  gap: 0;
   min-height: calc(var(--pillar-bottom-nav-h) + env(safe-area-inset-bottom, 0px));
   padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
   border-top: 1px solid var(--color-rule);
-  background-color: var(--color-bg);
+  background-color: var(--color-surface);
+}
+
+.pillar-nav::-webkit-scrollbar {
+  display: none;
 }
 
 .pillar-nav-item {
   position: relative;
   display: inline-flex;
+  flex: 0 0 20%;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 0.25rem;
-  min-width: 44px;
-  min-height: calc((var(--pillar-bottom-nav-h) - 1px) / 2);
-  padding: 0;
+  min-width: max-content;
+  min-height: calc(var(--pillar-bottom-nav-h) - 1px);
+  padding: 0 0.0625rem;
   color: var(--color-text-muted);
   text-decoration: none;
   transition:
     color var(--motion-fast) var(--ease-out),
+    background-color var(--motion-fast) var(--ease-out),
     border-color var(--motion-fast) var(--ease-out);
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
 
 .pillar-nav-item:hover {
+  color: var(--color-text);
+}
+
+.pillar-nav-item:active {
+  background-color: var(--color-accent-soft);
   color: var(--color-text);
 }
 
@@ -196,13 +222,6 @@ button {
   background-color: var(--color-accent);
 }
 
-@media (width < 48rem) {
-  .pillar-nav-item:nth-child(n + 4)::before {
-    top: auto;
-    bottom: 0;
-  }
-}
-
 .pillar-nav-item:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: -2px;
@@ -219,36 +238,15 @@ button {
 .pillar-nav-label {
   font-family: var(--font-sans);
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.2;
-  letter-spacing: 0;
-  text-transform: uppercase;
+  letter-spacing: -0.06em;
   white-space: nowrap;
 }
 
-@media (min-width: 48rem) {
-  :root {
-    --pillar-bottom-nav-h: 3.5rem;
-  }
-
-  .pillar-nav {
-    display: flex;
-    grid-template-columns: none;
-    align-items: stretch;
-    justify-content: center;
-    gap: var(--space-1);
-    padding-inline: max(var(--gutter), env(safe-area-inset-left, 0px)) max(var(--gutter), env(safe-area-inset-right, 0px));
-  }
-
+@media (width < 24rem) {
   .pillar-nav-item {
-    flex: 1 1 auto;
-    min-width: 44px;
-    min-height: calc(var(--pillar-bottom-nav-h) - 1px);
     padding: 0 var(--space-1);
-  }
-
-  .pillar-nav-label {
-    letter-spacing: 0.07em;
   }
 }
 
@@ -319,6 +317,13 @@ button {
 
 :root[data-theme="dark"] .theme-icon-sun {
   display: block;
+}
+
+@media (display-mode: standalone) {
+  html,
+  body {
+    overscroll-behavior-y: none;
+  }
 }
 
 @media (prefers-color-scheme: dark) {
@@ -1013,22 +1018,33 @@ h1 em {
 @media (min-width: 75rem) {
   .site-header {
     display: grid;
-    grid-template-columns: auto auto minmax(min-content, 1fr);
+    grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
     gap: var(--space-2);
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .wordmark {
+    justify-self: start;
   }
 
   .pillar-nav {
     position: static;
     inset: auto;
     z-index: auto;
+    width: auto;
     display: flex;
     grid-template-columns: none;
     align-self: stretch;
     align-items: stretch;
-    justify-content: flex-start;
+    justify-self: center;
+    justify-content: center;
     gap: 0;
     min-height: 0;
     padding: 0;
+    overflow: visible;
+    overscroll-behavior-x: auto;
+    scroll-padding-inline: 0;
     border-top: 0;
     background-color: transparent;
   }
@@ -1039,13 +1055,15 @@ h1 em {
     gap: var(--space-1);
     min-width: 44px;
     min-height: 44px;
-    margin-bottom: -1px;
+    margin-bottom: 0;
     padding: 0 var(--space-1);
     border-bottom: 2px solid transparent;
   }
 
   .pillar-nav-label {
+    font-weight: 600;
     letter-spacing: 0.03em;
+    text-transform: uppercase;
   }
 
   .theme-toggle {
@@ -1058,6 +1076,21 @@ h1 em {
 
   .pillar-nav-item::before {
     content: none;
+  }
+}
+
+@media (min-width: 75rem) and (width < 86rem) {
+  .wordmark {
+    font-size: 1.0625rem;
+  }
+
+  .pillar-nav-item {
+    gap: 0.125rem;
+    padding: 0 0.125rem;
+  }
+
+  .pillar-nav-label {
+    letter-spacing: 0;
   }
 }
 

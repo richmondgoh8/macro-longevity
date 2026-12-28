@@ -55,6 +55,42 @@
     if (button) labelToggle(button);
   }
 
+  var lastNavWidth = null;
+
+  function revealCurrentNavItem() {
+    var nav = document.querySelector(".pillar-nav");
+    if (!nav) return;
+    var width = nav.clientWidth;
+    lastNavWidth = width;
+    var active = nav.querySelector('[aria-current="page"]');
+    if (!active) return;
+    if (nav.scrollWidth <= width + 1) return;
+
+    var navStyle = getComputedStyle(nav);
+    var padLeft = parseFloat(navStyle.paddingLeft) || 0;
+    var padRight = parseFloat(navStyle.paddingRight) || 0;
+    var navRect = nav.getBoundingClientRect();
+    var itemRect = active.getBoundingClientRect();
+    var viewLeft = navRect.left + padLeft;
+    var viewRight = navRect.right - padRight;
+    if (itemRect.left < viewLeft || itemRect.right > viewRight) {
+      var available = Math.max(0, width - padLeft - padRight);
+      var target =
+        nav.scrollLeft +
+        (itemRect.left - viewLeft) -
+        (available - itemRect.width) / 2;
+      var max = nav.scrollWidth - width;
+      nav.scrollLeft = Math.max(0, Math.min(max, target));
+    }
+  }
+
+  function revealNavOnWidthChange() {
+    var nav = document.querySelector(".pillar-nav");
+    if (!nav) return;
+    if (nav.clientWidth === lastNavWidth) return;
+    revealCurrentNavItem();
+  }
+
   paintTheme();
 
   if (media.addEventListener) {
@@ -91,6 +127,14 @@
         paintTheme();
         labelToggle(button);
       });
+    }
+
+    revealCurrentNavItem();
+    window.addEventListener("load", revealCurrentNavItem);
+    window.addEventListener("resize", revealNavOnWidthChange);
+    window.addEventListener("orientationchange", revealCurrentNavItem);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(revealCurrentNavItem);
     }
 
     if ("serviceWorker" in navigator) {

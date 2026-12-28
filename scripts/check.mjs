@@ -1066,7 +1066,7 @@ check("index.html semantic structure", () => {
   equal((html.match(/<article\b/g) ?? []).length, 7, "pillar article count");
   equal((html.match(/<h3\b/g) ?? []).length, 6, "scorecard h3 count");
   assert(html.includes('<html lang="en-SG">'), "html lang");
-  assert(html.includes('name="viewport"'), "viewport meta missing");
+  assert(html.includes('<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'), "viewport meta missing or not viewport-fit=cover");
   assert(html.includes('rel="manifest"'), "manifest link missing");
   assert(html.includes('rel="icon"'), "favicon link missing");
   assert(html.includes('rel="apple-touch-icon"'), "apple touch icon missing");
@@ -1447,7 +1447,7 @@ check("icon PNG dimensions match their roles", () => {
 const sw = read("sw.js");
 
 check("service worker precaches exactly the Phase 7 shell", () => {
-  assert(sw.includes('const VERSION = "phase7-v2";'), "VERSION must be phase7-v2");
+  assert(sw.includes('const VERSION = "phase7-v3";'), "VERSION must be phase7-v3");
   const block = sw.match(/const PRECACHE = \[([\s\S]*?)\];/);
   assert(block, "PRECACHE array missing");
   const entries = [...block[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]);
@@ -1586,86 +1586,98 @@ check("responsive layout contract is present", () => {
     "reduced motion must cover the nav item, theme toggle and disclosure chevron"
   );
   assert(
-    /:root\s*\{[^}]*--pillar-header-h:\s*3rem[^}]*--pillar-bottom-nav-h:\s*6rem/.test(appCss),
+    /:root\s*\{[^}]*--safe-top:\s*env\(safe-area-inset-top, 0px\)[^}]*--pillar-header-h:\s*3rem[^}]*--pillar-header-total-h:\s*calc\(var\(--pillar-header-h\) \+ var\(--safe-top\)\)[^}]*--pillar-bottom-nav-h:\s*3\.5rem/.test(appCss),
     "shared header and bottom-bar layout variables missing"
   );
   const skipLinkRule = cssBlockAt(appCss, appCss.indexOf(".skip-link {"));
-  assert(skipLinkRule.includes("z-index: 60"), "skip link must sit above the sticky header");
+  assert(
+    skipLinkRule.includes("z-index: 60") &&
+      skipLinkRule.includes("top: calc(var(--safe-top) + var(--space-2))") &&
+      skipLinkRule.includes("left: max(var(--space-4), env(safe-area-inset-left, 0px))") &&
+      skipLinkRule.includes("transform: translateY(calc(-100% - var(--safe-top) - var(--space-6)))"),
+    "skip link must clear the top/left safe areas, stay hidden above them and sit above the sticky header"
+  );
+  const pageShellRule = cssBlockAt(appCss, appCss.indexOf(".page,\n.site-footer {"));
+  assert(
+    pageShellRule.includes("--safe-l: max(var(--gutter), env(safe-area-inset-left, 0px))") &&
+      pageShellRule.includes("--safe-r: max(var(--gutter), env(safe-area-inset-right, 0px))") &&
+      pageShellRule.includes("width: min(calc(100% - var(--safe-l) - var(--safe-r)), var(--layout-max))") &&
+      pageShellRule.includes("margin-left: clamp(var(--safe-l), calc((100% - var(--layout-max)) / 2), calc(100% - var(--layout-max) - var(--safe-r)))") &&
+      pageShellRule.includes("margin-right: auto") && !pageShellRule.includes("margin-inline: auto"),
+    "landing page and footer must apply asymmetric horizontal safe-area insets to their own sides"
+  );
   const headerWrapRule = cssBlockAt(appCss, appCss.indexOf(".site-header-wrap {"));
   assert(
     headerWrapRule.includes("position: sticky") && headerWrapRule.includes("top: 0") &&
       headerWrapRule.includes("z-index: 30") && headerWrapRule.includes("width: 100%") &&
+      headerWrapRule.includes("padding-top: var(--safe-top)") &&
       headerWrapRule.includes("background-color: var(--color-bg)"),
-    "shared sticky header wrapper missing"
+    "shared sticky header wrapper must fill the top safe area"
+  );
+  const standaloneStart = appCss.indexOf("@media (display-mode: standalone)");
+  assert(
+    standaloneStart !== -1 &&
+      cssBlockAt(appCss, standaloneStart).includes("overscroll-behavior-y: none"),
+    "installed PWA must suppress vertical overscroll/pull-to-refresh"
   );
   const headerRule = cssBlockAt(appCss, appCss.indexOf(".site-header {"));
   assert(
     headerRule.includes("display: flex") && headerRule.includes("justify-content: space-between") &&
       headerRule.includes("min-height: var(--pillar-header-h)") &&
-      headerRule.includes("padding-inline: max(var(--gutter), env(safe-area-inset-left, 0px)) max(var(--gutter), env(safe-area-inset-right, 0px))"),
-    "shared header rhythm and safe-area gutter rule missing"
+      headerRule.includes("padding-inline: max(var(--gutter), env(safe-area-inset-left, 0px)) max(var(--gutter), env(safe-area-inset-right, 0px))") &&
+      headerRule.includes("overflow-x: auto") && headerRule.includes("overflow-y: hidden"),
+    "shared header rhythm, safe-area gutter and horizontal overflow containment rule missing"
   );
   const headerFocusRule = cssBlockAt(appCss, appCss.indexOf(".site-header :where(a, button):focus-visible {"));
   assert(headerFocusRule.includes("outline-offset: -2px"), "header focus rings must sit inside the bar");
   assert(
-    /#pillars\s*\{[^}]*scroll-margin-top:\s*calc\(var\(--pillar-header-h\) \+ var\(--space-2\)\)/.test(appCss),
+    /#pillars\s*\{[^}]*scroll-margin-top:\s*calc\(var\(--pillar-header-total-h\) \+ var\(--space-2\)\)/.test(appCss),
     "#pillars scroll margin must clear the sticky header"
   );
   const navRule = cssBlockAt(appCss, appCss.indexOf(".pillar-nav {"));
   const navItemRule = cssBlockAt(appCss, appCss.indexOf(".pillar-nav-item {"));
   assert(
     navRule.includes("position: fixed") && navRule.includes("left: 0") && navRule.includes("right: 0") &&
-      navRule.includes("bottom: 0") && navRule.includes("z-index: 25") &&
-      navRule.includes("display: grid") && navRule.includes("grid-template-columns: 22% 43% 35%") &&
-      navRule.includes("column-gap: 0") && navRule.includes("row-gap: 0") &&
+      navRule.includes("bottom: 0") && navRule.includes("z-index: 25") && navRule.includes("width: 100%") &&
+      navRule.includes("display: flex") && navRule.includes("justify-content: flex-start") &&
+      navRule.includes("overflow-x: auto") && navRule.includes("overflow-y: hidden") &&
+      navRule.includes("overscroll-behavior-x: contain") && !navRule.includes("scroll-snap-type") &&
+      navRule.includes("scrollbar-width: none") && navRule.includes("-ms-overflow-style: none") &&
       navRule.includes("min-height: calc(var(--pillar-bottom-nav-h) + env(safe-area-inset-bottom, 0px))") &&
       navRule.includes("border-top: 1px solid var(--color-rule)") &&
-      navRule.includes("background-color: var(--color-bg)"),
-    "phone pillar navigation must be a fixed two-row three-column bottom bar with safe-area height"
+      navRule.includes("background-color: var(--color-surface)"),
+    "pillar navigation must be a fixed single-row horizontally scrollable surface-tone rail with safe-area height"
   );
   assert(
-    navItemRule.includes("min-width: 44px") &&
-      navItemRule.includes("min-height: calc((var(--pillar-bottom-nav-h) - 1px) / 2)") &&
-      navItemRule.includes("padding: 0") &&
+    cssBlockAt(appCss, appCss.indexOf(".pillar-nav::-webkit-scrollbar {")).includes("display: none"),
+    "pillar navigation scrollbar must be visually hidden"
+  );
+  assert(
+    navItemRule.includes("flex: 0 0 20%") && navItemRule.includes("min-width: max-content") &&
+      navItemRule.includes("min-height: calc(var(--pillar-bottom-nav-h) - 1px)") &&
+      navItemRule.includes("padding: 0 0.0625rem") && !navItemRule.includes("scroll-snap-align") &&
+      cssBlockAt(appCss, appCss.indexOf(".pillar-nav-item:active {")).includes("background-color: var(--color-accent-soft)") &&
       cssBlockAt(appCss, appCss.indexOf('.pillar-nav-item[aria-current="page"] {')).includes("color: var(--color-accent)") &&
       cssBlockAt(appCss, appCss.indexOf('.pillar-nav-item[aria-current="page"]::before {')).includes("background-color: var(--color-accent)") &&
       cssBlockAt(appCss, appCss.indexOf(".pillar-nav-item:focus-visible {")).includes("outline: 2px solid var(--color-accent)") &&
       cssBlockAt(appCss, appCss.indexOf(".pillar-nav-item:focus-visible {")).includes("outline-offset: -2px") &&
       cssBlockAt(appCss, appCss.indexOf(".pillar-nav-label {")).includes("font-size: 0.75rem") &&
-      cssBlockAt(appCss, appCss.indexOf(".pillar-nav-label {")).includes("letter-spacing: 0;"),
-    "phone pillar nav items must keep a 44px+ target in two rows and preserve active/focus cues"
+      cssBlockAt(appCss, appCss.indexOf(".pillar-nav-label {")).includes("font-weight: 500") &&
+      cssBlockAt(appCss, appCss.indexOf(".pillar-nav-label {")).includes("letter-spacing: -0.06em") &&
+      !cssBlockAt(appCss, appCss.indexOf(".pillar-nav-label {")).includes("text-transform: uppercase"),
+    "rail items must show five per viewport, keep 44px+ targets and labels unclipped, and preserve active/focus cues"
   );
+  assert(!appCss.includes("grid-template-columns: 22% 43% 35%") && !appCss.includes("--pillar-bottom-nav-h: 6rem"), "old two-row bottom bar rules must be gone");
+  assert(!appCss.includes("@media (width < 48rem)") && !appCss.includes(".pillar-nav-item:nth-child(n + 4)"), "old row-2 active indicator and 48rem phone tier must be gone");
   const tabletStart = appCss.indexOf("@media (min-width: 48rem)");
-  assert(tabletStart !== -1, "tablet single-row bottom-bar breakpoint missing");
-  const tabletBlock = cssBlockAt(appCss, tabletStart);
-  const tabletRoot = cssBlockAt(tabletBlock, tabletBlock.indexOf(":root {"));
-  const tabletNav = cssBlockAt(tabletBlock, tabletBlock.indexOf(".pillar-nav {"));
-  const tabletNavItem = cssBlockAt(tabletBlock, tabletBlock.indexOf(".pillar-nav-item {"));
-  const tabletLabel = cssBlockAt(tabletBlock, tabletBlock.indexOf(".pillar-nav-label {"));
-  assert(
-    tabletRoot.includes("--pillar-bottom-nav-h: 3.5rem") &&
-      tabletNav.includes("display: flex") && tabletNav.includes("grid-template-columns: none") &&
-      tabletNav.includes("gap: var(--space-1)") &&
-      tabletNavItem.includes("flex: 1 1 auto") && tabletNavItem.includes("min-width: 44px") &&
-      tabletNavItem.includes("min-height: calc(var(--pillar-bottom-nav-h) - 1px)") &&
-      tabletNavItem.includes("padding: 0 var(--space-1)") && tabletLabel.includes("letter-spacing: 0.07em"),
-    "tablet pillar navigation must lay six items in one row at 56px height"
-  );
+  assert(tabletStart !== -1 && !cssBlockAt(appCss, tabletStart).includes(".pillar-nav"), "48rem must not create a second bottom-bar tier");
   assert(
     cssBlockAt(appCss, appCss.indexOf(".pillar-nav-item::before {")).includes("height: 2px") &&
       cssBlockAt(appCss, appCss.indexOf(".pillar-nav-icon {")).includes("width: 1rem") &&
-      cssBlockAt(appCss, appCss.indexOf(".pillar-nav-icon {")).includes("height: 1rem"),
-    "mobile pillar nav needs its top indicator and 16px icon"
-  );
-  const phoneOnlyStart = appCss.indexOf("@media (width < 48rem)");
-  assert(phoneOnlyStart !== -1, "phone-only bottom-bar breakpoint missing");
-  const phoneOnlyBlock = cssBlockAt(appCss, phoneOnlyStart);
-  const phoneRow2Start = phoneOnlyBlock.indexOf(".pillar-nav-item:nth-child(n + 4)::before {");
-  assert(phoneRow2Start !== -1, "phone row-2 active indicator rule missing");
-  const phoneRow2Block = cssBlockAt(phoneOnlyBlock, phoneRow2Start);
-  assert(
-    phoneRow2Block.includes("top: auto") && phoneRow2Block.includes("bottom: 0"),
-    "phone row-2 active indicator must anchor to the bottom of its own row inside @media (width < 48rem)"
+      cssBlockAt(appCss, appCss.indexOf(".pillar-nav-icon {")).includes("height: 1rem") &&
+      cssBlockAt(appCss, appCss.indexOf("@media (width < 24rem) {")).includes(".pillar-nav-item") &&
+      cssBlockAt(appCss, appCss.indexOf("@media (width < 24rem) {")).includes("padding: 0 var(--space-1)"),
+    "rail needs its top indicator, 16px icon and sub-24rem label separation padding"
   );
   const compactFooterStart = appCss.indexOf("@media (width < 75rem)");
   assert(compactFooterStart !== -1, "mobile bottom-bar clearance breakpoint missing");
@@ -1679,6 +1691,7 @@ check("responsive layout contract is present", () => {
   assert(desktopStart !== -1, "desktop top navigation breakpoint missing");
   const desktopBlock = cssBlockAt(appCss, desktopStart);
   const desktopHeader = cssBlockAt(desktopBlock, desktopBlock.indexOf(".site-header {"));
+  const desktopWordmark = cssBlockAt(desktopBlock, desktopBlock.indexOf(".wordmark {"));
   const desktopNav = cssBlockAt(desktopBlock, desktopBlock.indexOf(".pillar-nav {"));
   const desktopNavItem = cssBlockAt(desktopBlock, desktopBlock.indexOf(".pillar-nav-item {"));
   const desktopActive = cssBlockAt(desktopBlock, desktopBlock.indexOf('.pillar-nav-item[aria-current="page"] {'));
@@ -1686,17 +1699,33 @@ check("responsive layout contract is present", () => {
   const desktopLabel = cssBlockAt(desktopBlock, desktopBlock.indexOf(".pillar-nav-label {"));
   const desktopToggle = cssBlockAt(desktopBlock, desktopBlock.indexOf(".theme-toggle {"));
   assert(
-    desktopHeader.includes("grid-template-columns: auto auto minmax(min-content, 1fr)") && desktopHeader.includes("gap: var(--space-2)") &&
+    desktopHeader.includes("grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr)") &&
+      desktopHeader.includes("gap: var(--space-2)") && desktopHeader.includes("overflow-x: auto") &&
+      desktopWordmark.includes("justify-self: start") &&
       desktopNav.includes("display: flex") && desktopNav.includes("grid-template-columns: none") &&
-      desktopNav.includes("position: static") && desktopNav.includes("gap: 0") && desktopNav.includes("border-top: 0") &&
+      desktopNav.includes("position: static") && desktopNav.includes("width: auto") && desktopNav.includes("justify-self: center") &&
+      desktopNav.includes("justify-content: center") && desktopNav.includes("overflow: visible") &&
+      desktopNav.includes("gap: 0") && desktopNav.includes("border-top: 0") &&
       desktopNav.includes("background-color: transparent") &&
       desktopNavItem.includes("flex: none") && desktopNavItem.includes("flex-direction: row") &&
       desktopNavItem.includes("gap: var(--space-1)") && desktopNavItem.includes("padding: 0 var(--space-1)") &&
-      desktopNavItem.includes("min-height: 44px") && desktopNavItem.includes("border-bottom: 2px solid transparent") &&
-      desktopLabel.includes("letter-spacing: 0.03em") && desktopToggle.includes("padding-inline: var(--space-1)") &&
+      desktopNavItem.includes("min-height: 44px") && desktopNavItem.includes("margin-bottom: 0") &&
+      desktopNavItem.includes("border-bottom: 2px solid transparent") &&
+      desktopLabel.includes("font-weight: 600") && desktopLabel.includes("letter-spacing: 0.03em") && desktopLabel.includes("text-transform: uppercase") &&
+      desktopToggle.includes("padding-inline: var(--space-1)") &&
       desktopActive.includes("border-bottom-color: var(--color-accent)") &&
       desktopBefore.includes("content: none"),
-    "desktop pillar navigation must sit inline in the sticky header with tightened spacing and an underlined current item"
+    "desktop pillar navigation must sit centered inline in the sticky header with tightened spacing and an underlined current item"
+  );
+  const compactCenterStart = appCss.indexOf("@media (min-width: 75rem) and (width < 86rem)");
+  assert(compactCenterStart !== -1, "compact centered desktop header tier missing");
+  const compactCenter = cssBlockAt(appCss, compactCenterStart);
+  assert(
+    compactCenter.includes(".wordmark {") && compactCenter.includes("font-size: 1.0625rem") &&
+      compactCenter.includes(".pillar-nav-item {") && compactCenter.includes("gap: 0.125rem") &&
+      compactCenter.includes("padding: 0 0.125rem") &&
+      compactCenter.includes(".pillar-nav-label {") && compactCenter.includes("letter-spacing: 0"),
+    "75rem-<86rem header must tighten wordmark and nav spacing so centered tabs stay separated and fit fallback fonts at 125%"
   );
   for (const [selector, tone] of [
     [".horizon-daily", "--color-accent"],
@@ -1883,7 +1912,7 @@ check("Sleep page keeps semantic structure, shared shell and three visible secti
     "Sleep h1 missing or not programmatically focusable"
   );
   assert(sleepHtml.includes('<html lang="en-SG">'), "html lang");
-  assert(sleepHtml.includes('name="viewport"'), "viewport meta missing");
+  assert(sleepHtml.includes('<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'), "viewport meta missing or not viewport-fit=cover");
   assert(sleepHtml.includes('rel="manifest" href="../manifest.json"'), "manifest link missing");
   assert(sleepHtml.includes('rel="icon"'), "favicon link missing");
   assert(sleepHtml.includes('rel="apple-touch-icon"'), "apple touch icon missing");
@@ -2310,7 +2339,7 @@ check("Sleep stylesheet and script stay on tokens and meet target and type floor
   );
   assert(
     pillarCss.includes(".pillar-body .pillar-main") && pillarCss.includes(".pillar-body .site-footer") &&
-      /:root\s*\{[^}]*--pillar-header-h:\s*3rem[^}]*--pillar-bottom-nav-h:\s*6rem/.test(appCss) &&
+      /:root\s*\{[^}]*--safe-top:\s*env\(safe-area-inset-top, 0px\)[^}]*--pillar-header-h:\s*3rem[^}]*--pillar-header-total-h:\s*calc\(var\(--pillar-header-h\) \+ var\(--safe-top\)\)[^}]*--pillar-bottom-nav-h:\s*3\.5rem/.test(appCss) &&
       !sleepCss.includes("--sleep-") && !pillarCss.includes("--sleep-") && sleepCss.includes("@media (min-width: 75rem)"),
     "Sleep and the shared pillar shell must use shared shell vars, focal staging and footer"
   );
@@ -2338,8 +2367,8 @@ check("Sleep stylesheet and script stay on tokens and meet target and type floor
   assert(
     rule(".chapter").includes("padding-inline: max(var(--gutter), env(safe-area-inset-left, 0px))") &&
       rule(".chapter--night").includes("background-color: var(--night)") &&
-      /\.chapter--room,\s*\.chapter--helpers\s*\{[^}]*min-height:\s*calc\(100svh - var\(--pillar-header-h\)\)/.test(desktopFullBlock) &&
-      /\.night-focal\s*\{[^}]*min-height:\s*calc\(100svh - var\(--pillar-header-h\)\)/.test(desktopFullBlock),
+      /\.chapter--room,\s*\.chapter--helpers\s*\{[^}]*min-height:\s*calc\(100svh - var\(--pillar-header-total-h\)\)/.test(desktopFullBlock) &&
+      /\.night-focal\s*\{[^}]*min-height:\s*calc\(100svh - var\(--pillar-header-total-h\)\)/.test(desktopFullBlock),
     "full-height chapter acts must be scoped inside the desktop breakpoint"
   );
   const durationStart = sleepCss.indexOf(".duration-band {");
@@ -2389,7 +2418,7 @@ check("Sleep stylesheet and script stay on tokens and meet target and type floor
   );
   assert(
     cssBlockAt(pillarCss, pillarCss.indexOf(".pillar-body .site-footer {")).includes("calc(var(--pillar-bottom-nav-h) + 4rem + env(safe-area-inset-bottom, 0px))") &&
-      /\.night-focal\s*\{[^}]*min-height:\s*calc\(100svh - var\(--pillar-header-h\) - var\(--pillar-bottom-nav-h\) - env\(safe-area-inset-bottom, 0px\)\)/.test(sleepCss) &&
+      /\.night-focal\s*\{[^}]*min-height:\s*calc\(100svh - var\(--pillar-header-total-h\) - var\(--pillar-bottom-nav-h\) - env\(safe-area-inset-bottom, 0px\)\)/.test(sleepCss) &&
       /@media \(width < 75rem\)\s*\{[\s\S]*?\.to-top\s*\{[^}]*bottom:\s*calc\(var\(--pillar-bottom-nav-h\) \+ var\(--space-3\) \+ env\(safe-area-inset-bottom, 0px\)\)/.test(sleepCss),
     "mobile bottom nav must clear the Night focal view, footer and Top shortcut"
   );
@@ -2402,7 +2431,7 @@ check("Sleep stylesheet and script stay on tokens and meet target and type floor
   const sleepDesktopStart = sleepCss.indexOf("@media (min-width: 75rem)");
   const sleepDesktopBreak = sleepDesktopStart === -1 ? "" : cssBlockAt(sleepCss, sleepDesktopStart);
   assert(
-    /\.night-focal,\s*\.room-focal\s*\{[^}]*position:\s*sticky[^}]*top:\s*var\(--pillar-header-h\)/.test(sleepDesktopBreak),
+    /\.night-focal,\s*\.room-focal\s*\{[^}]*position:\s*sticky[^}]*top:\s*var\(--pillar-header-total-h\)/.test(sleepDesktopBreak),
     "desktop Night and Room focal stages must be sticky below the header"
   );
   assert(
@@ -2561,7 +2590,7 @@ check("shared shell, room popup, sorted supplement rows and long-sleep card stay
   const header = cssBlockAt(appCss, appCss.indexOf(".site-header {"));
   assert(header.includes("min-height: var(--pillar-header-h)"), "shared header must stay a 48px bar");
   const desktopTop = cssBlockAt(appCss, appCss.indexOf("@media (min-width: 75rem)"));
-  assert(desktopTop.includes("grid-template-columns: auto auto minmax(min-content, 1fr)"), "desktop header must group wordmark and nav left with the theme toggle right without collapsing");
+  assert(desktopTop.includes("grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr)"), "desktop header must center the nav between symmetric side tracks with max-content floors");
   assert(!header.includes("minmax(0, 1fr) auto auto"), "old header grid must be gone");
   const scene = sleepHtml.indexOf('id="scene"');
   const hot = sleepHtml.indexOf('class="hot"');
@@ -2846,6 +2875,19 @@ check("js/app.js registers the root service worker from any depth", () => {
   assert(js.includes('new URL("../sw.js", scriptSrc)'), "app.js must resolve sw.js from the script location");
   assert(js.includes("navigator.serviceWorker.register(serviceWorkerUrl())"), "app.js must register the root service worker");
   assert(js.includes('button.querySelector(".theme-label")'), "theme label logic must stay in app.js");
+  assert(
+    js.includes("function revealCurrentNavItem()") &&
+      js.includes('nav.querySelector(\'[aria-current="page"]\')') &&
+      js.includes("nav.scrollLeft") && !js.includes("scrollIntoView") &&
+      js.includes("paddingLeft") && js.includes("paddingRight") &&
+      js.includes("function revealNavOnWidthChange()") && js.includes("lastNavWidth") &&
+      js.includes('window.addEventListener("resize", revealNavOnWidthChange)') &&
+      js.includes('window.addEventListener("orientationchange", revealCurrentNavItem)') &&
+      js.includes("revealCurrentNavItem();") &&
+      js.includes('window.addEventListener("load", revealCurrentNavItem)') &&
+      js.includes("document.fonts.ready.then(revealCurrentNavItem)"),
+    "app.js must auto-scroll the active rail item horizontally within safe padding without scrollIntoView and react to width changes"
+  );
 });
 
 check("Sleep script parses cleanly", () => {
@@ -2904,24 +2946,35 @@ check("shared pillar shell stays responsive, token-only and accessible", () => {
     assert(avoidantsVars[match[1]], `avoidants.css references missing custom property ${match[1]}`);
   }
   const navItemStart = appCss.indexOf(".pillar-nav-item {");
-  assert(navItemStart !== -1, "app.css mobile nav item rule missing");
+  assert(navItemStart !== -1, "app.css rail nav item rule missing");
   const navItemBlock = cssBlockAt(appCss, navItemStart);
   assert(
-    navItemBlock.includes("min-width: 44px") &&
-      navItemBlock.includes("min-height: calc((var(--pillar-bottom-nav-h) - 1px) / 2)") &&
-      navItemBlock.includes("padding: 0"),
-    "shared phone nav items must form a two-row three-column grid with 44px+ targets"
+    navItemBlock.includes("flex: 0 0 20%") &&
+      navItemBlock.includes("min-width: max-content") &&
+      navItemBlock.includes("min-height: calc(var(--pillar-bottom-nav-h) - 1px)") &&
+      navItemBlock.includes("padding: 0 0.0625rem") &&
+      !navItemBlock.includes("scroll-snap-align"),
+    "shared rail nav items must show five per viewport with unclipped labels and 44px+ targets"
   );
+  for (const [name, css, body] of [
+    ["movement", movementCss, "movement-body"],
+    ["hydration", hydrationCss, "hydration-body"],
+    ["foods", foodsCss, "foods-body"],
+    ["supplements", supplementsCss, "supplements-body"],
+    ["avoidants", avoidantsCss, "avoidants-body"]
+  ]) {
+    const block = cssBlockAt(css, css.indexOf(`.${body} .pillar-content {`));
+    assert(block.includes("min-height: calc(100svh - var(--pillar-header-total-h))"), `${name} pillar content min-height must subtract the full safe-area header`);
+  }
   assert(
-    /:root\s*\{[^}]*--pillar-header-h:\s*3rem[^}]*--pillar-bottom-nav-h:\s*6rem/.test(appCss) &&
-      /@media \(min-width: 48rem\)\s*\{[\s\S]*?:root\s*\{[^}]*--pillar-bottom-nav-h:\s*3\.5rem/.test(appCss),
-    "app.css must define the shared header and tiered bottom-bar variables"
+    /:root\s*\{[^}]*--safe-top:\s*env\(safe-area-inset-top, 0px\)[^}]*--pillar-header-h:\s*3rem[^}]*--pillar-header-total-h:\s*calc\(var\(--pillar-header-h\) \+ var\(--safe-top\)\)[^}]*--pillar-bottom-nav-h:\s*3\.5rem/.test(appCss),
+    "app.css must define the shared safe-area header and single-height bottom rail variables"
   );
   assert(
     /\.site-header-wrap\s*\{[^}]*position:\s*sticky[^}]*background-color:\s*var\(--color-bg\)/.test(appCss) &&
       /\.site-header :where\(a, button\):focus-visible\s*\{[^}]*outline-offset:\s*-2px/.test(appCss) &&
       pillarCss.includes(".pillar-body .pillar-main") &&
-      /#sources\s*\{[^}]*scroll-margin-top:\s*calc\(var\(--pillar-header-h\) \+ 0\.5rem\)/.test(pillarCss),
+      /#sources\s*\{[^}]*scroll-margin-top:\s*calc\(var\(--pillar-header-total-h\) \+ 0\.5rem\)/.test(pillarCss),
     "shared sticky header, focus ring, main reset and #sources scroll margin missing"
   );
   assert(
@@ -2940,7 +2993,7 @@ check("movement/index.html keeps semantic structure, shared shell and reference-
   equal((movementHtml.match(/<h3\b/g) ?? []).length, 4, "lookup h3 count");
   equal((movementHtml.match(/<h4\b/g) ?? []).length, 0, "h4 count");
   assert(movementHtml.includes('<html lang="en-SG">'), "html lang");
-  assert(movementHtml.includes('name="viewport"'), "viewport meta missing");
+  assert(movementHtml.includes('<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'), "viewport meta missing or not viewport-fit=cover");
   assert(movementHtml.includes('rel="manifest" href="../manifest.json"'), "manifest link missing");
   assert(movementHtml.includes('rel="icon"'), "favicon link missing");
   assert(movementHtml.includes('rel="apple-touch-icon"'), "apple touch icon missing");
@@ -3248,7 +3301,7 @@ check("hydration/index.html keeps semantic structure, shared shell and reference
   equal((hydrationHtml.match(/<h3\b/g) ?? []).length, 4, "lookup h3 count");
   equal((hydrationHtml.match(/<h4\b/g) ?? []).length, 0, "h4 count");
   assert(hydrationHtml.includes('<html lang="en-SG">'), "html lang");
-  assert(hydrationHtml.includes('name="viewport"'), "viewport meta missing");
+  assert(hydrationHtml.includes('<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'), "viewport meta missing or not viewport-fit=cover");
   assert(hydrationHtml.includes('rel="manifest" href="../manifest.json"'), "manifest link missing");
   assert(hydrationHtml.includes('rel="icon"'), "favicon link missing");
   assert(hydrationHtml.includes('rel="apple-touch-icon"'), "apple touch icon missing");
@@ -3545,7 +3598,7 @@ check("foods/index.html keeps semantic structure, shared shell and reference-fir
   equal((foodsHtml.match(/<h3\b/g) ?? []).length, 4, "lookup h3 count");
   equal((foodsHtml.match(/<h4\b/g) ?? []).length, 0, "h4 count");
   assert(foodsHtml.includes('<html lang="en-SG">'), "html lang");
-  assert(foodsHtml.includes('name="viewport"'), "viewport meta missing");
+  assert(foodsHtml.includes('<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'), "viewport meta missing or not viewport-fit=cover");
   assert(foodsHtml.includes('rel="manifest" href="../manifest.json"'), "manifest link missing");
   assert(foodsHtml.includes('rel="icon"'), "favicon link missing");
   assert(foodsHtml.includes('rel="apple-touch-icon"'), "apple touch icon missing");
@@ -3848,7 +3901,7 @@ check("supplements/index.html keeps semantic structure, shared shell and referen
   equal((supplementsHtml.match(/<h3\b/g) ?? []).length, 4, "lookup h3 count");
   equal((supplementsHtml.match(/<h4\b/g) ?? []).length, 0, "h4 count");
   assert(supplementsHtml.includes('<html lang="en-SG">'), "html lang");
-  assert(supplementsHtml.includes('name="viewport"'), "viewport meta missing");
+  assert(supplementsHtml.includes('<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'), "viewport meta missing or not viewport-fit=cover");
   assert(supplementsHtml.includes('rel="manifest" href="../manifest.json"'), "manifest link missing");
   assert(supplementsHtml.includes('rel="icon"'), "favicon link missing");
   assert(supplementsHtml.includes('rel="apple-touch-icon"'), "apple touch icon missing");
@@ -4173,7 +4226,7 @@ check("avoidants/index.html keeps semantic structure, shared shell and reference
   equal((avoidantsHtml.match(/<h3\b/g) ?? []).length, 4, "lookup h3 count");
   equal((avoidantsHtml.match(/<h4\b/g) ?? []).length, 0, "h4 count");
   assert(avoidantsHtml.includes('<html lang="en-SG">'), "html lang");
-  assert(avoidantsHtml.includes('name="viewport"'), "viewport meta missing");
+  assert(avoidantsHtml.includes('<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'), "viewport meta missing or not viewport-fit=cover");
   assert(avoidantsHtml.includes('rel="manifest" href="../manifest.json"'), "manifest link missing");
   assert(avoidantsHtml.includes('rel="icon"'), "favicon link missing");
   assert(avoidantsHtml.includes('rel="apple-touch-icon"'), "apple touch icon missing");
