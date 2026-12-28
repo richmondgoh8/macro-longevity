@@ -288,6 +288,37 @@
   .fd-value {
     font-size: clamp(1.625rem, 2.6vw, 2.75rem);
   }
+
+  .fd-expander-body {
+    padding-top: var(--space-3);
+    columns: 2;
+    column-gap: clamp(var(--space-6), 3vw, var(--space-10));
+  }
+
+  .fd-expander-body > :first-child {
+    margin-top: 0;
+  }
+
+  .fd-expander-body p {
+    max-width: none;
+    orphans: 1;
+    widows: 1;
+  }
+
+  .fd-safety-card p:last-child {
+    max-width: none;
+    columns: 2;
+    column-gap: clamp(var(--space-6), 3vw, var(--space-10));
+    orphans: 1;
+    widows: 1;
+  }
+}
+
+@media (min-width: 96rem) {
+  .fd-expander-body,
+  .fd-safety-card p:last-child {
+    columns: 3;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
