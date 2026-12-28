@@ -65,7 +65,7 @@
   }
 }
 
-@media (min-width: 64rem) {
+@media (min-width: 75rem) {
   .pillar-body .site-footer {
     padding-bottom: max(5rem, calc(4.5rem + env(safe-area-inset-bottom, 0px)));
   }

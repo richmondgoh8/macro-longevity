@@ -2161,7 +2161,7 @@ html {
   }
 }
 
-@media (min-width: 64rem) {
+@media (min-width: 75rem) {
   .chapter--room,
   .chapter--helpers {
     display: flex;
@@ -2182,7 +2182,7 @@ html {
   }
 }
 
-@media (width < 64rem) {
+@media (width < 75rem) {
   .to-top {
     bottom: calc(var(--pillar-bottom-nav-h) + var(--space-3) + env(safe-area-inset-bottom, 0px));
     width: 44px;

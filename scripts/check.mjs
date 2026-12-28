@@ -363,6 +363,59 @@ function decodeEntities(text) {
     .replace(/&nbsp;/g, " ");
 }
 
+const PILLAR_NAV_ITEMS = [
+  { slug: "sleep", label: "Sleep", aria: "Sleep", tokens: ['id="pillar-nav-moon-mask"', 'mask="url(#pillar-nav-moon-mask)"', 'fill="currentColor"'] },
+  { slug: "movement", label: "Movement", aria: "Movement", tokens: ["M3 13h4l3-7 4 12 3-5h4", 'fill="none"', 'stroke="currentColor"'] },
+  { slug: "hydration", label: "Hydration", aria: "Hydration &amp; Electrolytes", tokens: ["M12 3.2c3.2 4 5.8 7.2 5.8 10.6", 'fill="none"', 'stroke="currentColor"'] },
+  { slug: "foods", label: "Foods", aria: "Foods", tokens: ["M19 5c-6.5 0-12 4.5-12 12 7.5 0 12-5.5 12-12Z", "M5 19l7-7", 'fill="none"', 'stroke="currentColor"'] },
+  { slug: "supplements", label: "Supplements", aria: "Supplements", tokens: ["M9.5 19.5a3.54 3.54 0 0 1-5-5l10-10a3.54 3.54 0 0 1 5 5Z", 'x1="9.5" y1="9.5" x2="14.5" y2="14.5"', 'fill="none"', 'stroke="currentColor"'] },
+  { slug: "avoidants", label: "Avoidants", aria: "Avoidants", tokens: ['cx="12" cy="12" r="7.5"', 'x1="6.7" y1="6.7" x2="17.3" y2="17.3"', 'fill="none"', 'stroke="currentColor"'] }
+];
+
+function assertPillarNav(docHtml, { label, currentIndex = null, isHome = false }) {
+  const headerMatch = docHtml.match(/<header class="site-header">([\s\S]*?)<\/header>/);
+  assert(headerMatch, `${label} site header missing`);
+  equal((headerMatch[1].match(/<a\b/g) ?? []).length, 7, `${label} header link count`);
+  equal((headerMatch[1].match(/<button\b/g) ?? []).length, 1, `${label} header button count`);
+  const navMatches = [...docHtml.matchAll(/<nav class="pillar-nav" aria-label="Pillars">([\s\S]*?)<\/nav>/g)];
+  equal(navMatches.length, 1, `${label} shared pillar navigation count`);
+  const navMarkup = navMatches[0][1];
+  const navItems = [...navMarkup.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)];
+  equal(navItems.length, 6, `${label} shared pillar navigation item count`);
+  const attr = (attrs, name) => attrs.match(new RegExp(`(?:^|\\s)${name}="([^"]*)"`))?.[1] ?? null;
+  navItems.forEach((match, index) => {
+    const expected = PILLAR_NAV_ITEMS[index];
+    const active = !isHome && index === currentIndex;
+    const attrs = match[1];
+    const inner = match[2];
+    const href = isHome ? `${expected.slug}/` : active ? "./" : `../${expected.slug}/`;
+    equal(attr(attrs, "href"), href, `${label} ${expected.label} nav href`);
+    equal(attr(attrs, "class"), active ? "pillar-nav-item is-active" : "pillar-nav-item", `${label} ${expected.label} nav class`);
+    equal(attr(attrs, "aria-current"), active ? "page" : null, `${label} ${expected.label} current state`);
+    const aria = attr(attrs, "aria-label");
+    if (isHome) equal(aria, expected.aria, `${label} ${expected.label} accessible name`);
+    else if (expected.slug === "hydration") equal(aria, "Hydration &amp; Electrolytes", `${label} Hydration accessible name`);
+    else equal(aria, null, `${label} ${expected.label} should not add a redundant aria-label`);
+    assert(
+      inner.includes('class="pillar-nav-icon"') && inner.includes('class="pillar-nav-label"') &&
+        inner.includes(`<span class="pillar-nav-label">${expected.label}</span>`),
+      `${label} ${expected.label} nav item needs an icon and visible label`
+    );
+    equal((inner.match(/<svg\b/g) ?? []).length, 1, `${label} ${expected.label} nav icon count`);
+    assert(
+      inner.includes('<svg class="pillar-nav-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">'),
+      `${label} ${expected.label} nav icon must be 16px, decorative and inline`
+    );
+    equal(decodeEntities(inner.replace(/<[^>]+>/g, "")).trim(), expected.label, `${label} ${expected.label} nav label`);
+    for (const token of expected.tokens) {
+      assert(inner.includes(token), `${label} ${expected.label} nav item missing icon signature ${token}`);
+    }
+  });
+  equal((navMarkup.match(/aria-current="page"/g) ?? []).length, isHome ? 0 : 1, `${label} current nav item count`);
+  equal((navMarkup.match(/class="pillar-nav-item is-active"/g) ?? []).length, isHome ? 0 : 1, `${label} active nav class count`);
+  assert(!/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i.test(navMarkup), `${label} shared nav must not use raw colors`);
+}
+
 const requiredFiles = [
   "index.html",
   "sleep/index.html",
@@ -1073,9 +1126,9 @@ check("index.html renders the icon and label theme toggle", () => {
   assert(/aria-label="Switch to (dark|light) theme"/.test(opening), "theme toggle needs an action aria-label");
   const inner = buttonMatch[1];
   equal((inner.match(/<svg\b/g) ?? []).length, 2, "theme toggle icon count");
-  equal((html.match(/<svg\b/g) ?? []).length, 5, "index.html must contain only the two theme icons and three pillar navigation icons");
+  equal((html.match(/<svg\b/g) ?? []).length, 8, "index.html must contain only the two theme icons and six pillar navigation icons");
   assert(
-    (html.match(/<nav class="pillar-nav"[\s\S]*?<\/nav>/)?.[0].match(/<svg\b/g) ?? []).length === 3,
+    (html.match(/<nav class="pillar-nav"[\s\S]*?<\/nav>/)?.[0].match(/<svg\b/g) ?? []).length === 6,
     "pillar navigation must carry one inline icon per item"
   );
   assert(
@@ -1394,7 +1447,7 @@ check("icon PNG dimensions match their roles", () => {
 const sw = read("sw.js");
 
 check("service worker precaches exactly the Phase 7 shell", () => {
-  assert(sw.includes('const VERSION = "phase7-v1";'), "VERSION must be phase7-v1");
+  assert(sw.includes('const VERSION = "phase7-v2";'), "VERSION must be phase7-v2");
   const block = sw.match(/const PRECACHE = \[([\s\S]*?)\];/);
   assert(block, "PRECACHE array missing");
   const entries = [...block[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]);
@@ -1533,7 +1586,7 @@ check("responsive layout contract is present", () => {
     "reduced motion must cover the nav item, theme toggle and disclosure chevron"
   );
   assert(
-    /:root\s*\{[^}]*--pillar-header-h:\s*3rem[^}]*--pillar-bottom-nav-h:\s*3\.5rem/.test(appCss),
+    /:root\s*\{[^}]*--pillar-header-h:\s*3rem[^}]*--pillar-bottom-nav-h:\s*6rem/.test(appCss),
     "shared header and bottom-bar layout variables missing"
   );
   const skipLinkRule = cssBlockAt(appCss, appCss.indexOf(".skip-link {"));
@@ -1563,21 +1616,40 @@ check("responsive layout contract is present", () => {
   assert(
     navRule.includes("position: fixed") && navRule.includes("left: 0") && navRule.includes("right: 0") &&
       navRule.includes("bottom: 0") && navRule.includes("z-index: 25") &&
-      navRule.includes("justify-content: center") && navRule.includes("gap: var(--space-2)") &&
+      navRule.includes("display: grid") && navRule.includes("grid-template-columns: 22% 43% 35%") &&
+      navRule.includes("column-gap: 0") && navRule.includes("row-gap: 0") &&
       navRule.includes("min-height: calc(var(--pillar-bottom-nav-h) + env(safe-area-inset-bottom, 0px))") &&
       navRule.includes("border-top: 1px solid var(--color-rule)") &&
       navRule.includes("background-color: var(--color-bg)"),
-    "mobile pillar navigation must be a fixed app-style bottom bar with safe-area height"
+    "phone pillar navigation must be a fixed two-row three-column bottom bar with safe-area height"
   );
   assert(
-    navItemRule.includes("flex: 1 1 0") && navItemRule.includes("min-width: 0") &&
-      navItemRule.includes("min-height: calc(var(--pillar-bottom-nav-h) - 1px)") &&
+    navItemRule.includes("min-width: 44px") &&
+      navItemRule.includes("min-height: calc((var(--pillar-bottom-nav-h) - 1px) / 2)") &&
+      navItemRule.includes("padding: 0") &&
       cssBlockAt(appCss, appCss.indexOf('.pillar-nav-item[aria-current="page"] {')).includes("color: var(--color-accent)") &&
       cssBlockAt(appCss, appCss.indexOf('.pillar-nav-item[aria-current="page"]::before {')).includes("background-color: var(--color-accent)") &&
       cssBlockAt(appCss, appCss.indexOf(".pillar-nav-item:focus-visible {")).includes("outline: 2px solid var(--color-accent)") &&
       cssBlockAt(appCss, appCss.indexOf(".pillar-nav-item:focus-visible {")).includes("outline-offset: -2px") &&
-      cssBlockAt(appCss, appCss.indexOf(".pillar-nav-label {")).includes("font-size: 0.75rem"),
-    "mobile pillar nav items must share width, keep a 44px+ target and preserve active/focus cues"
+      cssBlockAt(appCss, appCss.indexOf(".pillar-nav-label {")).includes("font-size: 0.75rem") &&
+      cssBlockAt(appCss, appCss.indexOf(".pillar-nav-label {")).includes("letter-spacing: 0;"),
+    "phone pillar nav items must keep a 44px+ target in two rows and preserve active/focus cues"
+  );
+  const tabletStart = appCss.indexOf("@media (min-width: 48rem)");
+  assert(tabletStart !== -1, "tablet single-row bottom-bar breakpoint missing");
+  const tabletBlock = cssBlockAt(appCss, tabletStart);
+  const tabletRoot = cssBlockAt(tabletBlock, tabletBlock.indexOf(":root {"));
+  const tabletNav = cssBlockAt(tabletBlock, tabletBlock.indexOf(".pillar-nav {"));
+  const tabletNavItem = cssBlockAt(tabletBlock, tabletBlock.indexOf(".pillar-nav-item {"));
+  const tabletLabel = cssBlockAt(tabletBlock, tabletBlock.indexOf(".pillar-nav-label {"));
+  assert(
+    tabletRoot.includes("--pillar-bottom-nav-h: 3.5rem") &&
+      tabletNav.includes("display: flex") && tabletNav.includes("grid-template-columns: none") &&
+      tabletNav.includes("gap: var(--space-1)") &&
+      tabletNavItem.includes("flex: 1 1 auto") && tabletNavItem.includes("min-width: 44px") &&
+      tabletNavItem.includes("min-height: calc(var(--pillar-bottom-nav-h) - 1px)") &&
+      tabletNavItem.includes("padding: 0 var(--space-1)") && tabletLabel.includes("letter-spacing: 0.07em"),
+    "tablet pillar navigation must lay six items in one row at 56px height"
   );
   assert(
     cssBlockAt(appCss, appCss.indexOf(".pillar-nav-item::before {")).includes("height: 2px") &&
@@ -1585,7 +1657,17 @@ check("responsive layout contract is present", () => {
       cssBlockAt(appCss, appCss.indexOf(".pillar-nav-icon {")).includes("height: 1rem"),
     "mobile pillar nav needs its top indicator and 16px icon"
   );
-  const compactFooterStart = appCss.indexOf("@media (width < 64rem)");
+  const phoneOnlyStart = appCss.indexOf("@media (width < 48rem)");
+  assert(phoneOnlyStart !== -1, "phone-only bottom-bar breakpoint missing");
+  const phoneOnlyBlock = cssBlockAt(appCss, phoneOnlyStart);
+  const phoneRow2Start = phoneOnlyBlock.indexOf(".pillar-nav-item:nth-child(n + 4)::before {");
+  assert(phoneRow2Start !== -1, "phone row-2 active indicator rule missing");
+  const phoneRow2Block = cssBlockAt(phoneOnlyBlock, phoneRow2Start);
+  assert(
+    phoneRow2Block.includes("top: auto") && phoneRow2Block.includes("bottom: 0"),
+    "phone row-2 active indicator must anchor to the bottom of its own row inside @media (width < 48rem)"
+  );
+  const compactFooterStart = appCss.indexOf("@media (width < 75rem)");
   assert(compactFooterStart !== -1, "mobile bottom-bar clearance breakpoint missing");
   const compactFooterBlock = cssBlockAt(appCss, compactFooterStart);
   assert(
@@ -1593,7 +1675,7 @@ check("responsive layout contract is present", () => {
       compactFooterBlock.includes("padding-bottom: calc(var(--pillar-bottom-nav-h) + var(--space-4) + env(safe-area-inset-bottom, 0px))"),
     "landing footer must clear the fixed mobile bottom bar"
   );
-  const desktopStart = appCss.indexOf("@media (min-width: 64rem)");
+  const desktopStart = appCss.indexOf("@media (min-width: 75rem)");
   assert(desktopStart !== -1, "desktop top navigation breakpoint missing");
   const desktopBlock = cssBlockAt(appCss, desktopStart);
   const desktopHeader = cssBlockAt(desktopBlock, desktopBlock.indexOf(".site-header {"));
@@ -1601,15 +1683,20 @@ check("responsive layout contract is present", () => {
   const desktopNavItem = cssBlockAt(desktopBlock, desktopBlock.indexOf(".pillar-nav-item {"));
   const desktopActive = cssBlockAt(desktopBlock, desktopBlock.indexOf('.pillar-nav-item[aria-current="page"] {'));
   const desktopBefore = cssBlockAt(desktopBlock, desktopBlock.indexOf(".pillar-nav-item::before {"));
+  const desktopLabel = cssBlockAt(desktopBlock, desktopBlock.indexOf(".pillar-nav-label {"));
+  const desktopToggle = cssBlockAt(desktopBlock, desktopBlock.indexOf(".theme-toggle {"));
   assert(
-    desktopHeader.includes("grid-template-columns: auto auto 1fr") &&
-      desktopNav.includes("position: static") && desktopNav.includes("border-top: 0") &&
+    desktopHeader.includes("grid-template-columns: auto auto minmax(min-content, 1fr)") && desktopHeader.includes("gap: var(--space-2)") &&
+      desktopNav.includes("display: flex") && desktopNav.includes("grid-template-columns: none") &&
+      desktopNav.includes("position: static") && desktopNav.includes("gap: 0") && desktopNav.includes("border-top: 0") &&
       desktopNav.includes("background-color: transparent") &&
       desktopNavItem.includes("flex: none") && desktopNavItem.includes("flex-direction: row") &&
+      desktopNavItem.includes("gap: var(--space-1)") && desktopNavItem.includes("padding: 0 var(--space-1)") &&
       desktopNavItem.includes("min-height: 44px") && desktopNavItem.includes("border-bottom: 2px solid transparent") &&
+      desktopLabel.includes("letter-spacing: 0.03em") && desktopToggle.includes("padding-inline: var(--space-1)") &&
       desktopActive.includes("border-bottom-color: var(--color-accent)") &&
       desktopBefore.includes("content: none"),
-    "desktop pillar navigation must sit inline in the sticky header with an underlined current item"
+    "desktop pillar navigation must sit inline in the sticky header with tightened spacing and an underlined current item"
   );
   for (const [selector, tone] of [
     [".horizon-daily", "--color-accent"],
@@ -1719,25 +1806,10 @@ check("responsive layout contract is present", () => {
   assert(!appCss.includes(".credit"), "footer credit rules must be removed");
 });
 
-check("index.html unifies the three-item pill navigation and six live cards", () => {
+check("index.html unifies the six-item pill navigation and six live cards", () => {
   const header = html.match(/<div class="site-header-wrap">\s*<header class="site-header">([\s\S]*?)<\/header>\s*<\/div>/);
   assert(header, "landing sticky header wrapper missing");
-  const nav = header[1].match(/<nav class="pillar-nav" aria-label="Pillars">([\s\S]*?)<\/nav>/);
-  assert(nav, "unified pillar navigation missing from landing header");
-  const tabs = [...nav[1].matchAll(/<a class="pillar-nav-item"[^>]*>([\s\S]*?)<\/a>/g)];
-  equal(tabs.length, 3, "three unified pillar navigation items exist");
-  assert(tabs[0][0].includes('href="sleep/"') && tabs[1][0].includes('href="movement/"') && tabs[2][0].includes('href="hydration/"'), "nav link hrefs must cover Sleep, Movement and Hydration");
-  assert(tabs.every((tab) => !tab[0].includes("aria-current") && !tab[0].includes("is-active")), "home navigation items are not current on the home page");
-  assert(tabs.every((tab) => tab[1].includes('class="pillar-nav-icon"') && tab[1].includes('class="pillar-nav-label"')), "landing navigation items need icons and labels");
-  assert(
-    tabs[0][0].includes('aria-label="Sleep"') &&
-      tabs[1][0].includes('aria-label="Movement"') &&
-      tabs[2][0].includes('aria-label="Hydration &amp; Electrolytes"'),
-    "landing navigation items need exact accessible names"
-  );
-  equal(decodeEntities(tabs[0][1].replace(/<[^>]+>/g, "")).trim(), "Sleep", "Sleep nav label");
-  equal(decodeEntities(tabs[1][1].replace(/<[^>]+>/g, "")).trim(), "Movement", "Movement nav label");
-  equal(decodeEntities(tabs[2][1].replace(/<[^>]+>/g, "")).trim(), "Hydration", "Hydration nav label");
+  assertPillarNav(html, { label: "Landing", isHome: true });
   assert(!/>Scorecard</.test(html), "no Scorecard tab allowed");
   equal((html.match(/scorecard--live/g) ?? []).length, 6, "exactly six live scorecards");
   const liveSleep = html.match(/<article class="scorecard scorecard--daily scorecard--live" aria-labelledby="card-sleep"[\s\S]*?<\/article>/);
@@ -1839,7 +1911,7 @@ check("Sleep page keeps semantic structure, shared shell and three visible secti
   const headerMatch = sleepHtml.match(/<header class="site-header">([\s\S]*?)<\/header>/);
   assert(headerMatch, "Sleep site header missing");
   const headerMarkup = headerMatch[1];
-  equal((headerMarkup.match(/<a\b/g) ?? []).length, 4, "Sleep header link count");
+  equal((headerMarkup.match(/<a\b/g) ?? []).length, 7, "Sleep header link count");
   equal((headerMarkup.match(/<button\b/g) ?? []).length, 1, "Sleep header button count");
   assert(
     headerMarkup.includes('<a class="wordmark" href="../" aria-label="Macro Longevity — home">Macro Longevity</a>') &&
@@ -1851,42 +1923,8 @@ check("Sleep page keeps semantic structure, shared shell and three visible secti
     !/pillar-tab|chapter-nav|header-actions|menuToggle|header-util|data-motion-toggle|data-open-sources/.test(headerMarkup),
     "Sleep header must not carry chapter nav, utilities or pause controls"
   );
-  const navMatches = [...sleepHtml.matchAll(/<nav\b[^>]*>([\s\S]*?)<\/nav>/g)];
-  equal(navMatches.length, 1, "Sleep page navigation count");
-  assert(
-    navMatches[0][0].startsWith('<nav class="pillar-nav" aria-label="Pillars">'),
-    "responsive shared pillar navigation landmark missing"
-  );
-  const navLinks = [...navMatches[0][1].matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)];
-  equal(navLinks.length, 3, "shared pillar navigation item count");
-  assert(
-    navLinks[0][1].includes('class="pillar-nav-item is-active"') &&
-      navLinks[0][1].includes('href="./"') &&
-      navLinks[0][1].includes('aria-current="page"'),
-    "Sleep navigation link must be current"
-  );
-  equal(decodeEntities(navLinks[0][2].replace(/<[^>]+>/g, "")).trim(), "Sleep", "Sleep navigation label");
-  assert(
-    navLinks[1][1].includes('class="pillar-nav-item"') &&
-      !navLinks[1][1].includes("aria-current") &&
-      navLinks[1][1].includes('href="../movement/"'),
-    "Movement navigation link must be present and non-current on Sleep"
-  );
-  equal(decodeEntities(navLinks[1][2].replace(/<[^>]+>/g, "")).trim(), "Movement", "Movement navigation label");
-  assert(
-    navLinks[2][1].includes('class="pillar-nav-item"') &&
-      !navLinks[2][1].includes("aria-current") &&
-      navLinks[2][1].includes('href="../hydration/"') &&
-      navLinks[2][1].includes('aria-label="Hydration &amp; Electrolytes"'),
-    "Hydration navigation link must be present and non-current on Sleep with its full accessible name"
-  );
-  equal(decodeEntities(navLinks[2][2].replace(/<[^>]+>/g, "")).trim(), "Hydration", "Hydration navigation label");
-  assert(
-    navMatches[0][1].includes('id="pillar-nav-moon-mask"') &&
-      navMatches[0][1].includes('fill="currentColor"') &&
-      navMatches[0][1].includes('mask="url(#pillar-nav-moon-mask)"'),
-    "Sleep navigation icon must use currentColor and a unique mask"
-  );
+  equal((sleepHtml.match(/<nav\b/g) ?? []).length, 1, "Sleep page navigation count");
+  assertPillarNav(sleepHtml, { label: "Sleep", currentIndex: 0 });
   const headerIndex = sleepHtml.indexOf('<header class="site-header">');
   const headerEndIndex = sleepHtml.indexOf("</header>", headerIndex);
   const sleepNavIndex = sleepHtml.indexOf('<nav class="pillar-nav"');
@@ -2272,8 +2310,8 @@ check("Sleep stylesheet and script stay on tokens and meet target and type floor
   );
   assert(
     pillarCss.includes(".pillar-body .pillar-main") && pillarCss.includes(".pillar-body .site-footer") &&
-      /:root\s*\{[^}]*--pillar-header-h:\s*3rem[^}]*--pillar-bottom-nav-h:\s*3\.5rem/.test(appCss) &&
-      !sleepCss.includes("--sleep-") && !pillarCss.includes("--sleep-") && sleepCss.includes("@media (min-width: 64rem)"),
+      /:root\s*\{[^}]*--pillar-header-h:\s*3rem[^}]*--pillar-bottom-nav-h:\s*6rem/.test(appCss) &&
+      !sleepCss.includes("--sleep-") && !pillarCss.includes("--sleep-") && sleepCss.includes("@media (min-width: 75rem)"),
     "Sleep and the shared pillar shell must use shared shell vars, focal staging and footer"
   );
   assert(
@@ -2295,7 +2333,7 @@ check("Sleep stylesheet and script stay on tokens and meet target and type floor
   assert(!sleepCss.includes("scroll-padding-top"), "chapter scroll padding must be removed");
   assert(!sleepCss.includes("@media (min-width: 62rem)") && !sleepCss.includes("60rem"), "old rail widening breakpoints must be removed");
   assert(!/@media \(min-width: 80rem\)/.test(sleepCss) && !/@media \(max-width: 26rem\)/.test(sleepCss), "obsolete header utility breakpoints must be removed");
-  const desktopFullStart = sleepCss.indexOf("@media (min-width: 64rem)");
+  const desktopFullStart = sleepCss.indexOf("@media (min-width: 75rem)");
   const desktopFullBlock = desktopFullStart === -1 ? "" : cssBlockAt(sleepCss, desktopFullStart);
   assert(
     rule(".chapter").includes("padding-inline: max(var(--gutter), env(safe-area-inset-left, 0px))") &&
@@ -2352,16 +2390,16 @@ check("Sleep stylesheet and script stay on tokens and meet target and type floor
   assert(
     cssBlockAt(pillarCss, pillarCss.indexOf(".pillar-body .site-footer {")).includes("calc(var(--pillar-bottom-nav-h) + 4rem + env(safe-area-inset-bottom, 0px))") &&
       /\.night-focal\s*\{[^}]*min-height:\s*calc\(100svh - var\(--pillar-header-h\) - var\(--pillar-bottom-nav-h\) - env\(safe-area-inset-bottom, 0px\)\)/.test(sleepCss) &&
-      /@media \(width < 64rem\)\s*\{[\s\S]*?\.to-top\s*\{[^}]*bottom:\s*calc\(var\(--pillar-bottom-nav-h\) \+ var\(--space-3\) \+ env\(safe-area-inset-bottom, 0px\)\)/.test(sleepCss),
+      /@media \(width < 75rem\)\s*\{[\s\S]*?\.to-top\s*\{[^}]*bottom:\s*calc\(var\(--pillar-bottom-nav-h\) \+ var\(--space-3\) \+ env\(safe-area-inset-bottom, 0px\)\)/.test(sleepCss),
     "mobile bottom nav must clear the Night focal view, footer and Top shortcut"
   );
-  const pillarDesktopStart = pillarCss.indexOf("@media (min-width: 64rem)");
+  const pillarDesktopStart = pillarCss.indexOf("@media (min-width: 75rem)");
   const pillarDesktop = pillarDesktopStart === -1 ? "" : cssBlockAt(pillarCss, pillarDesktopStart);
   assert(
     /\.pillar-body\s+\.site-footer\s*\{[^}]*padding-bottom:\s*max\(5rem,\s*calc\(4\.5rem \+ env\(safe-area-inset-bottom,\s*0px\)\)\)/.test(pillarDesktop),
     "desktop pillar footer must restore compact bottom padding"
   );
-  const sleepDesktopStart = sleepCss.indexOf("@media (min-width: 64rem)");
+  const sleepDesktopStart = sleepCss.indexOf("@media (min-width: 75rem)");
   const sleepDesktopBreak = sleepDesktopStart === -1 ? "" : cssBlockAt(sleepCss, sleepDesktopStart);
   assert(
     /\.night-focal,\s*\.room-focal\s*\{[^}]*position:\s*sticky[^}]*top:\s*var\(--pillar-header-h\)/.test(sleepDesktopBreak),
@@ -2403,7 +2441,7 @@ check("Sleep stylesheet and script stay on tokens and meet target and type floor
     );
   }
   assert(sleepCss.includes(".to-top.is-visible") && sleepCss.includes("env(safe-area-inset-bottom"), "Top button visibility and safe-area rules missing");
-  assert(sleepCss.includes("@media (width < 64rem)") && !sleepCss.includes("63.99rem") && sleepCss.includes(".to-top span"), "Top button must collapse to its 44px icon below 64rem");
+  assert(sleepCss.includes("@media (width < 75rem)") && !sleepCss.includes("63.99rem") && sleepCss.includes(".to-top span"), "Top button must collapse to its 44px icon below 75rem");
   assert(rule(".takeaway").includes("background-color: var(--night-raised)") && rule(".takeaway").includes("border: 1px solid var(--night-hairline)"), "takeaway strip must keep a visible boundary in both themes");
   assert(sleepJs.includes("setSupp(state.supp, true);") && sleepJs.includes("if (id === \"supplements\")"), "Supplements chip must render the pane once with the panel reveal");
   assert(sleepCss.includes(".duration-caveat[open] .duration-caveat-body") && pillarCss.includes(".pillar-body .footer-disclosure[open] .footer-panel"), "Caveat and footer disclosure reveals missing");
@@ -2422,7 +2460,7 @@ check("Sleep dossier shell, reduced motion and charts stay wired", () => {
   const headerMatch = sleepHtml.match(/<header class="site-header">([\s\S]*?)<\/header>/);
   assert(headerMatch, "Sleep site header missing");
   const headerMarkup = headerMatch[1];
-  equal((headerMarkup.match(/<a\b/g) ?? []).length, 4, "Sleep header link count");
+  equal((headerMarkup.match(/<a\b/g) ?? []).length, 7, "Sleep header link count");
   equal((headerMarkup.match(/<button\b/g) ?? []).length, 1, "Sleep header button count");
   assert(
     /<a class="wordmark" href="\.\.\/" aria-label="Macro Longevity — home">Macro Longevity<\/a>/.test(headerMarkup) &&
@@ -2434,37 +2472,7 @@ check("Sleep dossier shell, reduced motion and charts stay wired", () => {
     !/pillar-tab|chapter-nav|header-actions|menuToggle|header-util|data-motion-toggle|data-open-sources/.test(headerMarkup),
     "Sleep header must not carry chapter nav, utilities or pause controls"
   );
-  const navMatch = sleepHtml.match(/<nav class="pillar-nav" aria-label="Pillars">([\s\S]*?)<\/nav>/);
-  assert(navMatch, "responsive shared pillar navigation missing");
-  const navItems = [...navMatch[1].matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)];
-  equal(navItems.length, 3, "shared pillar navigation item count");
-  assert(
-    navItems[0][1].includes('class="pillar-nav-item is-active"') &&
-      navItems[0][1].includes('href="./"') &&
-      navItems[0][1].includes('aria-current="page"'),
-    "Sleep navigation item must link to the pillar and be current"
-  );
-  equal(decodeEntities(navItems[0][2].replace(/<[^>]+>/g, "")).trim(), "Sleep", "Sleep navigation label");
-  assert(
-    navItems[1][1].includes('class="pillar-nav-item"') &&
-      !navItems[1][1].includes("aria-current") &&
-      navItems[1][1].includes('href="../movement/"'),
-    "Movement navigation item must be present and non-current on Sleep"
-  );
-  assert(
-    navItems[2][1].includes('class="pillar-nav-item"') &&
-      !navItems[2][1].includes("aria-current") &&
-      navItems[2][1].includes('href="../hydration/"') &&
-      navItems[2][1].includes('aria-label="Hydration &amp; Electrolytes"'),
-    "Hydration navigation item must be present and non-current on Sleep with its full accessible name"
-  );
-  equal(decodeEntities(navItems[2][2].replace(/<[^>]+>/g, "")).trim(), "Hydration", "Hydration navigation label");
-  assert(
-    navMatch[1].includes('id="pillar-nav-moon-mask"') &&
-      navMatch[1].includes('fill="currentColor"') &&
-      navMatch[1].includes('mask="url(#pillar-nav-moon-mask)"'),
-    "Sleep navigation icon must use currentColor and a unique mask"
-  );
+  assertPillarNav(sleepHtml, { label: "Sleep", currentIndex: 0 });
   equal((sleepHtml.match(/<nav\b/g) ?? []).length, 1, "Sleep page navigation count");
   const headerIndex = sleepHtml.indexOf('<header class="site-header">');
   const headerEndIndex = sleepHtml.indexOf("</header>", headerIndex);
@@ -2552,8 +2560,8 @@ check("shared shell, room popup, sorted supplement rows and long-sleep card stay
   assert(!appCss.includes("min-height: 3.625rem"), "bento tier must not change the shared header height");
   const header = cssBlockAt(appCss, appCss.indexOf(".site-header {"));
   assert(header.includes("min-height: var(--pillar-header-h)"), "shared header must stay a 48px bar");
-  const desktopTop = cssBlockAt(appCss, appCss.indexOf("@media (min-width: 64rem)"));
-  assert(desktopTop.includes("grid-template-columns: auto auto 1fr"), "desktop header must group wordmark and nav left with the theme toggle right");
+  const desktopTop = cssBlockAt(appCss, appCss.indexOf("@media (min-width: 75rem)"));
+  assert(desktopTop.includes("grid-template-columns: auto auto minmax(min-content, 1fr)"), "desktop header must group wordmark and nav left with the theme toggle right without collapsing");
   assert(!header.includes("minmax(0, 1fr) auto auto"), "old header grid must be gone");
   const scene = sleepHtml.indexOf('id="scene"');
   const hot = sleepHtml.indexOf('class="hot"');
@@ -2899,12 +2907,15 @@ check("shared pillar shell stays responsive, token-only and accessible", () => {
   assert(navItemStart !== -1, "app.css mobile nav item rule missing");
   const navItemBlock = cssBlockAt(appCss, navItemStart);
   assert(
-    navItemBlock.includes("flex: 1 1 0") && navItemBlock.includes("min-width: 0"),
-    "shared mobile nav items must flex evenly for three pillars"
+    navItemBlock.includes("min-width: 44px") &&
+      navItemBlock.includes("min-height: calc((var(--pillar-bottom-nav-h) - 1px) / 2)") &&
+      navItemBlock.includes("padding: 0"),
+    "shared phone nav items must form a two-row three-column grid with 44px+ targets"
   );
   assert(
-    /:root\s*\{[^}]*--pillar-header-h:\s*3rem[^}]*--pillar-bottom-nav-h:\s*3\.5rem/.test(appCss),
-    "app.css must define the shared header and bottom-bar variables"
+    /:root\s*\{[^}]*--pillar-header-h:\s*3rem[^}]*--pillar-bottom-nav-h:\s*6rem/.test(appCss) &&
+      /@media \(min-width: 48rem\)\s*\{[\s\S]*?:root\s*\{[^}]*--pillar-bottom-nav-h:\s*3\.5rem/.test(appCss),
+    "app.css must define the shared header and tiered bottom-bar variables"
   );
   assert(
     /\.site-header-wrap\s*\{[^}]*position:\s*sticky[^}]*background-color:\s*var\(--color-bg\)/.test(appCss) &&
@@ -2917,7 +2928,7 @@ check("shared pillar shell stays responsive, token-only and accessible", () => {
     !/\.pillar-header-wrap\b|\.pillar-shell\b|\.pillar-nav\b|\.pillar-nav-item\b|--pillar-rail-w\b/.test(pillarCss),
     "pillar.css must hand header and navigation ownership to app.css"
   );
-  const pillarDesktopStart = pillarCss.indexOf("@media (min-width: 64rem)");
+  const pillarDesktopStart = pillarCss.indexOf("@media (min-width: 75rem)");
   assert(pillarDesktopStart !== -1, "pillar.css desktop footer breakpoint missing");
   assert(cssBlockAt(pillarCss, pillarDesktopStart).includes(".pillar-body .site-footer"), "pillar.css desktop footer clearance missing");
 });
@@ -2956,7 +2967,7 @@ check("movement/index.html keeps semantic structure, shared shell and reference-
   const headerMatch = movementHtml.match(/<header class="site-header">([\s\S]*?)<\/header>/);
   assert(headerMatch, "Movement site header missing");
   const headerMarkup = headerMatch[1];
-  equal((headerMarkup.match(/<a\b/g) ?? []).length, 4, "Movement header link count");
+  equal((headerMarkup.match(/<a\b/g) ?? []).length, 7, "Movement header link count");
   equal((headerMarkup.match(/<button\b/g) ?? []).length, 1, "Movement header button count");
   assert(
     /<a class="wordmark" href="\.\.\/" aria-label="Macro Longevity — home">Macro Longevity<\/a>/.test(headerMarkup) &&
@@ -2972,39 +2983,7 @@ check("movement/index.html keeps semantic structure, shared shell and reference-
   assert(!movementHtml.includes("pillar-shell"), "old pillar shell wrapper must be removed");
   assert(movementHtml.includes('<div class="pillar-content">'), "pillar content wrapper missing");
 
-  const navMatch = movementHtml.match(/<nav class="pillar-nav" aria-label="Pillars">([\s\S]*?)<\/nav>/);
-  assert(navMatch, "responsive shared pillar navigation missing");
-  const navItems = [...navMatch[1].matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)];
-  equal(navItems.length, 3, "shared pillar navigation item count");
-  assert(
-    navItems[0][1].includes('class="pillar-nav-item"') &&
-      !navItems[0][1].includes("aria-current") &&
-      navItems[0][1].includes('href="../sleep/"'),
-    "Sleep navigation item must be present and non-current on Movement"
-  );
-  equal(decodeEntities(navItems[0][2].replace(/<[^>]+>/g, "")).trim(), "Sleep", "Sleep navigation label");
-  assert(
-    navItems[1][1].includes('class="pillar-nav-item is-active"') &&
-      navItems[1][1].includes('href="./"') &&
-      navItems[1][1].includes('aria-current="page"'),
-    "Movement navigation item must link to the pillar and be current"
-  );
-  equal(decodeEntities(navItems[1][2].replace(/<[^>]+>/g, "")).trim(), "Movement", "Movement navigation label");
-  assert(
-    navItems[2][1].includes('class="pillar-nav-item"') &&
-      !navItems[2][1].includes("aria-current") &&
-      navItems[2][1].includes('href="../hydration/"') &&
-      navItems[2][1].includes('aria-label="Hydration &amp; Electrolytes"'),
-    "Hydration navigation item must be present and non-current on Movement with its full accessible name"
-  );
-  equal(decodeEntities(navItems[2][2].replace(/<[^>]+>/g, "")).trim(), "Hydration", "Hydration navigation label");
-  assert(
-    navMatch[1].includes('id="pillar-nav-moon-mask"') &&
-      navMatch[1].includes('mask="url(#pillar-nav-moon-mask)"') &&
-      navMatch[1].includes('stroke="currentColor"') &&
-      navMatch[1].includes("M3 13h4l3-7 4 12 3-5h4"),
-    "Movement navigation icons must use currentColor with unique mask and stride path"
-  );
+  assertPillarNav(movementHtml, { label: "Movement", currentIndex: 1 });
   equal((movementHtml.match(/<nav\b/g) ?? []).length, 1, "Movement page navigation count");
   const headerIndex = movementHtml.indexOf('<header class="site-header">');
   const headerEndIndex = movementHtml.indexOf("</header>", headerIndex);
@@ -3296,7 +3275,7 @@ check("hydration/index.html keeps semantic structure, shared shell and reference
   const headerMatch = hydrationHtml.match(/<header class="site-header">([\s\S]*?)<\/header>/);
   assert(headerMatch, "Hydration site header missing");
   const headerMarkup = headerMatch[1];
-  equal((headerMarkup.match(/<a\b/g) ?? []).length, 4, "Hydration header link count");
+  equal((headerMarkup.match(/<a\b/g) ?? []).length, 7, "Hydration header link count");
   equal((headerMarkup.match(/<button\b/g) ?? []).length, 1, "Hydration header button count");
   assert(
     /<a class="wordmark" href="\.\.\/" aria-label="Macro Longevity — home">Macro Longevity<\/a>/.test(headerMarkup) &&
@@ -3312,39 +3291,7 @@ check("hydration/index.html keeps semantic structure, shared shell and reference
   assert(!hydrationHtml.includes("pillar-shell"), "old pillar shell wrapper must be removed");
   assert(hydrationHtml.includes('<div class="pillar-content">'), "pillar content wrapper missing");
 
-  const navMatch = hydrationHtml.match(/<nav class="pillar-nav" aria-label="Pillars">([\s\S]*?)<\/nav>/);
-  assert(navMatch, "responsive shared pillar navigation missing");
-  const navItems = [...navMatch[1].matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)];
-  equal(navItems.length, 3, "shared pillar navigation item count");
-  assert(
-    navItems[0][1].includes('class="pillar-nav-item"') &&
-      !navItems[0][1].includes("aria-current") &&
-      navItems[0][1].includes('href="../sleep/"'),
-    "Sleep navigation item must be present and non-current on Hydration"
-  );
-  equal(decodeEntities(navItems[0][2].replace(/<[^>]+>/g, "")).trim(), "Sleep", "Sleep navigation label");
-  assert(
-    navItems[1][1].includes('class="pillar-nav-item"') &&
-      !navItems[1][1].includes("aria-current") &&
-      navItems[1][1].includes('href="../movement/"'),
-    "Movement navigation item must be present and non-current on Hydration"
-  );
-  equal(decodeEntities(navItems[1][2].replace(/<[^>]+>/g, "")).trim(), "Movement", "Movement navigation label");
-  assert(
-    navItems[2][1].includes('class="pillar-nav-item is-active"') &&
-      navItems[2][1].includes('href="./"') &&
-      navItems[2][1].includes('aria-current="page"') &&
-      navItems[2][1].includes('aria-label="Hydration &amp; Electrolytes"'),
-    "Hydration navigation item must link to the pillar, be current and carry its full accessible name"
-  );
-  equal(decodeEntities(navItems[2][2].replace(/<[^>]+>/g, "")).trim(), "Hydration", "Hydration navigation label");
-  assert(
-    navMatch[1].includes('id="pillar-nav-moon-mask"') &&
-      navMatch[1].includes('mask="url(#pillar-nav-moon-mask)"') &&
-      navMatch[1].includes("M3 13h4l3-7 4 12 3-5h4") &&
-      navMatch[1].includes("M12 3.2c3.2 4 5.8 7.2 5.8 10.6"),
-    "Hydration navigation icons must cover Sleep, Movement and the droplet"
-  );
+  assertPillarNav(hydrationHtml, { label: "Hydration", currentIndex: 2 });
   equal((hydrationHtml.match(/<nav\b/g) ?? []).length, 1, "Hydration page navigation count");
   const headerIndex = hydrationHtml.indexOf('<header class="site-header">');
   const headerEndIndex = hydrationHtml.indexOf("</header>", headerIndex);
@@ -3625,7 +3572,7 @@ check("foods/index.html keeps semantic structure, shared shell and reference-fir
   const headerMatch = foodsHtml.match(/<header class="site-header">([\s\S]*?)<\/header>/);
   assert(headerMatch, "Foods site header missing");
   const headerMarkup = headerMatch[1];
-  equal((headerMarkup.match(/<a\b/g) ?? []).length, 4, "Foods header link count");
+  equal((headerMarkup.match(/<a\b/g) ?? []).length, 7, "Foods header link count");
   equal((headerMarkup.match(/<button\b/g) ?? []).length, 1, "Foods header button count");
   assert(
     /<a class="wordmark" href="\.\.\/" aria-label="Macro Longevity — home">Macro Longevity<\/a>/.test(headerMarkup) &&
@@ -3641,42 +3588,7 @@ check("foods/index.html keeps semantic structure, shared shell and reference-fir
   assert(!foodsHtml.includes("pillar-shell"), "old pillar shell wrapper must be removed");
   assert(foodsHtml.includes('<div class="pillar-content">'), "pillar content wrapper missing");
 
-  const navMatch = foodsHtml.match(/<nav class="pillar-nav" aria-label="Pillars">([\s\S]*?)<\/nav>/);
-  assert(navMatch, "responsive shared pillar navigation missing");
-  const navItems = [...navMatch[1].matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)];
-  equal(navItems.length, 3, "shared pillar navigation item count");
-  assert(
-    navItems[0][1].includes('class="pillar-nav-item"') &&
-      !navItems[0][1].includes("aria-current") &&
-      !navItems[0][1].includes("is-active") &&
-      navItems[0][1].includes('href="../sleep/"'),
-    "Sleep navigation item must be present and non-current on Foods"
-  );
-  equal(decodeEntities(navItems[0][2].replace(/<[^>]+>/g, "")).trim(), "Sleep", "Sleep navigation label");
-  assert(
-    navItems[1][1].includes('class="pillar-nav-item"') &&
-      !navItems[1][1].includes("aria-current") &&
-      !navItems[1][1].includes("is-active") &&
-      navItems[1][1].includes('href="../movement/"'),
-    "Movement navigation item must be present and non-current on Foods"
-  );
-  equal(decodeEntities(navItems[1][2].replace(/<[^>]+>/g, "")).trim(), "Movement", "Movement navigation label");
-  assert(
-    navItems[2][1].includes('class="pillar-nav-item"') &&
-      !navItems[2][1].includes("aria-current") &&
-      !navItems[2][1].includes("is-active") &&
-      navItems[2][1].includes('href="../hydration/"') &&
-      navItems[2][1].includes('aria-label="Hydration &amp; Electrolytes"'),
-    "Hydration navigation item must be present and non-current on Foods with its full accessible name"
-  );
-  equal(decodeEntities(navItems[2][2].replace(/<[^>]+>/g, "")).trim(), "Hydration", "Hydration navigation label");
-  assert(
-    navMatch[1].includes('id="pillar-nav-moon-mask"') &&
-      navMatch[1].includes('mask="url(#pillar-nav-moon-mask)"') &&
-      navMatch[1].includes("M3 13h4l3-7 4 12 3-5h4") &&
-      navMatch[1].includes("M12 3.2c3.2 4 5.8 7.2 5.8 10.6"),
-    "Foods navigation icons must cover Sleep, Movement and the droplet"
-  );
+  assertPillarNav(foodsHtml, { label: "Foods", currentIndex: 3 });
   equal((foodsHtml.match(/<nav\b/g) ?? []).length, 1, "Foods page navigation count");
   const headerIndex = foodsHtml.indexOf('<header class="site-header">');
   const headerEndIndex = foodsHtml.indexOf("</header>", headerIndex);
@@ -3963,7 +3875,7 @@ check("supplements/index.html keeps semantic structure, shared shell and referen
   const headerMatch = supplementsHtml.match(/<header class="site-header">([\s\S]*?)<\/header>/);
   assert(headerMatch, "Supplements site header missing");
   const headerMarkup = headerMatch[1];
-  equal((headerMarkup.match(/<a\b/g) ?? []).length, 4, "Supplements header link count");
+  equal((headerMarkup.match(/<a\b/g) ?? []).length, 7, "Supplements header link count");
   equal((headerMarkup.match(/<button\b/g) ?? []).length, 1, "Supplements header button count");
   assert(
     /<a class="wordmark" href="\.\.\/" aria-label="Macro Longevity — home">Macro Longevity<\/a>/.test(headerMarkup) &&
@@ -3979,42 +3891,7 @@ check("supplements/index.html keeps semantic structure, shared shell and referen
   assert(!supplementsHtml.includes("pillar-shell"), "old pillar shell wrapper must be removed");
   assert(supplementsHtml.includes('<div class="pillar-content">'), "pillar content wrapper missing");
 
-  const navMatch = supplementsHtml.match(/<nav class="pillar-nav" aria-label="Pillars">([\s\S]*?)<\/nav>/);
-  assert(navMatch, "responsive shared pillar navigation missing");
-  const navItems = [...navMatch[1].matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)];
-  equal(navItems.length, 3, "shared pillar navigation item count");
-  assert(
-    navItems[0][1].includes('class="pillar-nav-item"') &&
-      !navItems[0][1].includes("aria-current") &&
-      !navItems[0][1].includes("is-active") &&
-      navItems[0][1].includes('href="../sleep/"'),
-    "Sleep navigation item must be present and non-current on Supplements"
-  );
-  equal(decodeEntities(navItems[0][2].replace(/<[^>]+>/g, "")).trim(), "Sleep", "Sleep navigation label");
-  assert(
-    navItems[1][1].includes('class="pillar-nav-item"') &&
-      !navItems[1][1].includes("aria-current") &&
-      !navItems[1][1].includes("is-active") &&
-      navItems[1][1].includes('href="../movement/"'),
-    "Movement navigation item must be present and non-current on Supplements"
-  );
-  equal(decodeEntities(navItems[1][2].replace(/<[^>]+>/g, "")).trim(), "Movement", "Movement navigation label");
-  assert(
-    navItems[2][1].includes('class="pillar-nav-item"') &&
-      !navItems[2][1].includes("aria-current") &&
-      !navItems[2][1].includes("is-active") &&
-      navItems[2][1].includes('href="../hydration/"') &&
-      navItems[2][1].includes('aria-label="Hydration &amp; Electrolytes"'),
-    "Hydration navigation item must be present and non-current on Supplements with its full accessible name"
-  );
-  equal(decodeEntities(navItems[2][2].replace(/<[^>]+>/g, "")).trim(), "Hydration", "Hydration navigation label");
-  assert(
-    navMatch[1].includes('id="pillar-nav-moon-mask"') &&
-      navMatch[1].includes('mask="url(#pillar-nav-moon-mask)"') &&
-      navMatch[1].includes("M3 13h4l3-7 4 12 3-5h4") &&
-      navMatch[1].includes("M12 3.2c3.2 4 5.8 7.2 5.8 10.6"),
-    "Supplements navigation icons must cover Sleep, Movement and the droplet"
-  );
+  assertPillarNav(supplementsHtml, { label: "Supplements", currentIndex: 4 });
   equal((supplementsHtml.match(/<nav\b/g) ?? []).length, 1, "Supplements page navigation count");
   const headerIndex = supplementsHtml.indexOf('<header class="site-header">');
   const headerEndIndex = supplementsHtml.indexOf("</header>", headerIndex);
@@ -4323,7 +4200,7 @@ check("avoidants/index.html keeps semantic structure, shared shell and reference
   const headerMatch = avoidantsHtml.match(/<header class="site-header">([\s\S]*?)<\/header>/);
   assert(headerMatch, "Avoidants site header missing");
   const headerMarkup = headerMatch[1];
-  equal((headerMarkup.match(/<a\b/g) ?? []).length, 4, "Avoidants header link count");
+  equal((headerMarkup.match(/<a\b/g) ?? []).length, 7, "Avoidants header link count");
   equal((headerMarkup.match(/<button\b/g) ?? []).length, 1, "Avoidants header button count");
   assert(
     /<a class="wordmark" href="\.\.\/" aria-label="Macro Longevity — home">Macro Longevity<\/a>/.test(headerMarkup) &&
@@ -4339,42 +4216,7 @@ check("avoidants/index.html keeps semantic structure, shared shell and reference
   assert(!avoidantsHtml.includes("pillar-shell"), "old pillar shell wrapper must be removed");
   assert(avoidantsHtml.includes('<div class="pillar-content">'), "pillar content wrapper missing");
 
-  const navMatch = avoidantsHtml.match(/<nav class="pillar-nav" aria-label="Pillars">([\s\S]*?)<\/nav>/);
-  assert(navMatch, "responsive shared pillar navigation missing");
-  const navItems = [...navMatch[1].matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)];
-  equal(navItems.length, 3, "shared pillar navigation item count");
-  assert(
-    navItems[0][1].includes('class="pillar-nav-item"') &&
-      !navItems[0][1].includes("aria-current") &&
-      !navItems[0][1].includes("is-active") &&
-      navItems[0][1].includes('href="../sleep/"'),
-    "Sleep navigation item must be present and non-current on Avoidants"
-  );
-  equal(decodeEntities(navItems[0][2].replace(/<[^>]+>/g, "")).trim(), "Sleep", "Sleep navigation label");
-  assert(
-    navItems[1][1].includes('class="pillar-nav-item"') &&
-      !navItems[1][1].includes("aria-current") &&
-      !navItems[1][1].includes("is-active") &&
-      navItems[1][1].includes('href="../movement/"'),
-    "Movement navigation item must be present and non-current on Avoidants"
-  );
-  equal(decodeEntities(navItems[1][2].replace(/<[^>]+>/g, "")).trim(), "Movement", "Movement navigation label");
-  assert(
-    navItems[2][1].includes('class="pillar-nav-item"') &&
-      !navItems[2][1].includes("aria-current") &&
-      !navItems[2][1].includes("is-active") &&
-      navItems[2][1].includes('href="../hydration/"') &&
-      navItems[2][1].includes('aria-label="Hydration &amp; Electrolytes"'),
-    "Hydration navigation item must be present and non-current on Avoidants with its full accessible name"
-  );
-  equal(decodeEntities(navItems[2][2].replace(/<[^>]+>/g, "")).trim(), "Hydration", "Hydration navigation label");
-  assert(
-    navMatch[1].includes('id="pillar-nav-moon-mask"') &&
-      navMatch[1].includes('mask="url(#pillar-nav-moon-mask)"') &&
-      navMatch[1].includes("M3 13h4l3-7 4 12 3-5h4") &&
-      navMatch[1].includes("M12 3.2c3.2 4 5.8 7.2 5.8 10.6"),
-    "Avoidants navigation icons must cover Sleep, Movement and the droplet"
-  );
+  assertPillarNav(avoidantsHtml, { label: "Avoidants", currentIndex: 5 });
   equal((avoidantsHtml.match(/<nav\b/g) ?? []).length, 1, "Avoidants page navigation count");
   const headerIndex = avoidantsHtml.indexOf('<header class="site-header">');
   const headerEndIndex = avoidantsHtml.indexOf("</header>", headerIndex);
