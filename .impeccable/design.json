@@ -588,6 +588,16 @@
         "name": "ease-out",
         "value": "cubic-bezier(0.2, 0, 0, 1)",
         "purpose": "Quiet deceleration for shared UI transitions and the disclosure chevron."
+      },
+      {
+        "name": "motion-base",
+        "value": "200ms",
+        "purpose": "Standard interactive state changes (Sleep controls, room popup, and shared microinteraction transitions)."
+      },
+      {
+        "name": "motion-reveal",
+        "value": "300ms",
+        "purpose": "Panel and card reveals, disclosure content entry, and the slower end of the shared motion ladder."
       }
     ],
     "breakpoints": [
@@ -620,6 +630,12 @@
         "value": "86rem",
         "query": "@media (min-width: 75rem) and (width < 86rem)",
         "purpose": "Between 75rem and 86rem the centered inline header tightens the wordmark to 1.0625rem, item padding and icon-label gap to 0.125rem and label tracking to 0 while keeping 600-weight uppercase labels, so fallback fonts at 125% still fit within symmetric side tracks with clear tab separation; from 86rem the default wordmark size, item padding/gap and tracking restore."
+      },
+      {
+        "name": "wide-type",
+        "value": "90rem",
+        "query": "@media (min-width: 90rem)",
+        "purpose": "Width-only card and marker typography step for 1440px+ laptops, independent of the 66rem bento height gate."
       },
       {
         "name": "bento",
@@ -710,13 +726,18 @@
         "section": "layout"
       },
       {
+        "name": "The Motion Consistency Rule",
+        "body": "Shared micro-interactions use the `--motion-fast` (140ms), `--motion-base` (200ms) and `--motion-reveal` (300ms) ladder with `--ease-out`; live scorecards add tone-matched `:focus-within` borders, flat `:active` feedback and touch hygiene, pointer hover stays behind `@media (hover: hover)`, static biomarker and lookup cards stay non-interactive, ambient Sleep loops pause offscreen, and every transition or loop stops under `prefers-reduced-motion`.",
+        "section": "layout"
+      },
+      {
         "name": "The Semantic Tone Rule",
         "body": "Evergreen marks daily rhythm and focus, ochre marks inputs, fibre and supplements, oxide marks avoidants, and indigo marks the biomarker scoreboard; each tone tints its card surface and is paired with a text label or shape so colour is never the only signal.",
         "section": "layout"
       },
       {
         "name": "The Lookup Density Rule",
-        "body": "At 1280×720, the three group headers and all seven pillars fit without scrolling at the compact wide tier; from 90rem wide and 66rem tall the bento tier fills the viewport with the footer ending at 1080px on a 1920×1080 display, and density never comes from type below the 12px label floor or 14px focus floor.",
+        "body": "At 1280×720, the three group headers and all seven pillars fit without scrolling at the compact wide tier; from 90rem wide, card and marker typography steps up independently of height so 1440×900 laptops get full-size targets; from 90rem wide and 66rem tall the bento tier fills the viewport with the footer ending at 1080px on a 1920×1080 display, and density never comes from type below the 12px label floor or 14px focus floor.",
         "section": "layout"
       },
       {
@@ -726,7 +747,7 @@
       },
       {
         "name": "The Quiet Disclosure Rule",
-        "body": "The disclaimer, Singapore units and numbered citations stay inside a collapsed native `<details>` disclosure labelled “Sources & notes”; the open page keeps only the scorecards and marker panel.",
+        "body": "The disclaimer, Singapore units and numbered citations stay inside a collapsed native `<details>` disclosure labelled “Sources & notes”; the open page keeps only the scorecards and marker panel plus one quiet panel-header `Sources & notes` link on each reference-first lookup and the biomarker panel that opens the same disclosure.",
         "section": "layout"
       },
       {
@@ -784,7 +805,7 @@
       "Do add a pillar by adding a card and a pillar page, not by redrawing the grid.",
       "Do keep Sleep on one continuous full-width page staged as full-height chapters: keep the shared full-width sticky header with the wordmark, unified pillar navigation and theme toggle, the shared responsive six-item pillar navigation (centered inline in the header from `75rem`, fixed five-visible scrollable bottom rail below), merged night-arc stations, sleep-duration chart with caveat, numbered Room hotspots, helper chips and split-view supplement rows on shared tokens, with `aria-pressed`/`aria-expanded`/`aria-current`, 44px targets and a visible focus ring; keep one supplement selected on wide screens and collapsible inline on phones.",
       "Do verify the selected supplement evidence pane fits without clipping and keep the 7–8 h baseline as the `0%` marker on the sleep-duration chart's zero line, not Goal.",
-      "Do keep progressive reveals, chart draws and press feedback subtle and cancellable by `prefers-reduced-motion`, with every transition, ambient loop and smooth scroll stopping when requested.",
+      "Do keep progressive reveals, chart draws and press feedback subtle and cancellable by `prefers-reduced-motion`, with shared `--motion-fast` / `--motion-base` / `--motion-reveal` + `--ease-out` motion, pointer-only hover gated by `@media (hover: hover)`, static marker/lookup cards non-interactive and every transition, ambient loop and smooth scroll stopping when requested.",
       "Do keep the shared six-item pillar navigation clear of the Sleep night focal view, footer and Top shortcut on Sleep, and of the footer on Movement, Hydration, Foods, Supplements and Avoidants, with safe-area bottom inset on the rail and top safe inset on the sticky header wrapper whenever the device reports one (`viewport-fit=cover` on every page), while `@media (display-mode: standalone)` gates only vertical overscroll suppression.",
       "Do size every Sleep supplement verdict to its cited trial and keep caveats, interactions and legal notes in the collapsed Sources & notes disclosure.",
       "Do keep Movement reference-first: four lookup cells (Steps, Aerobic, Strength, Effort) above the fold, four collapsed native `<details>` expanders, a visible safety check and a four-citation footer, with no page-specific script or chart.",

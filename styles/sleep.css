@@ -282,7 +282,7 @@ html {
   fill: none;
   stroke-width: 1.6;
   opacity: 0;
-  transition: opacity 0.3s ease;
+  transition: opacity var(--motion-base) var(--ease-out);
 }
 
 .node-back {
@@ -291,11 +291,13 @@ html {
 
 .node-core {
   opacity: 0.45;
-  transition: opacity 0.3s ease;
+  transition: opacity var(--motion-base) var(--ease-out);
 }
 
-.arc-node:hover .node-core {
-  opacity: 0.8;
+@media (hover: hover) {
+  .arc-node:hover .node-core {
+    opacity: 0.8;
+  }
 }
 
 .node-text {
@@ -391,17 +393,23 @@ html {
   border-radius: var(--radius-sm);
   color: var(--night-muted);
   text-align: left;
-  transition: background-color 0.2s ease, color 0.2s ease, transform 0.16s ease;
+  transition: background-color var(--motion-base) var(--ease-out), color var(--motion-base) var(--ease-out), transform var(--motion-fast) var(--ease-out);
 }
 
 .station:active {
   transform: scale(0.985);
 }
 
-.station:hover,
 .station.is-active {
   background-color: var(--night-raised);
   color: var(--night-ink);
+}
+
+@media (hover: hover) {
+  .station:hover {
+    background-color: var(--night-raised);
+    color: var(--night-ink);
+  }
 }
 
 .st-dot {
@@ -409,7 +417,7 @@ html {
   width: 0.625rem;
   height: 0.625rem;
   border-radius: var(--radius-round);
-  transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1);
+  transition: transform var(--motion-base) var(--ease-out);
 }
 
 .station.is-active .st-dot {
@@ -474,6 +482,7 @@ html {
   margin-top: 0.42rem;
   border-radius: var(--radius-round);
   background-color: var(--night-signal);
+  transition: background-color var(--motion-fast) var(--ease-out);
 }
 
 .arc-note {
@@ -797,8 +806,10 @@ html {
   transform: translateY(0.125rem) rotate(-135deg);
 }
 
-.duration-summary:hover {
-  color: var(--night-signal);
+@media (hover: hover) {
+  .duration-summary:hover {
+    color: var(--night-signal);
+  }
 }
 
 .duration-summary:focus-visible {
@@ -812,7 +823,7 @@ html {
 }
 
 .duration-caveat[open] .duration-caveat-body {
-  animation: panelReveal 0.3s cubic-bezier(0.2, 0, 0, 1) both;
+  animation: panelReveal var(--motion-reveal) var(--ease-out) both;
 }
 
 @keyframes riseIn {
@@ -1187,7 +1198,7 @@ html {
   font-size: 0.75rem;
   font-weight: 700;
   line-height: 1;
-  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.16s ease;
+  transition: background-color var(--motion-base) var(--ease-out), color var(--motion-base) var(--ease-out), border-color var(--motion-base) var(--ease-out), transform var(--motion-fast) var(--ease-out);
 }
 
 .hot-dot::before {
@@ -1199,11 +1210,18 @@ html {
   animation: pulse 2.6s ease-out infinite;
 }
 
-.hot:hover .hot-dot,
 .hot.is-active .hot-dot {
   border-color: var(--night);
   background-color: var(--night-signal);
   color: var(--night);
+}
+
+@media (hover: hover) {
+  .hot:hover .hot-dot {
+    border-color: var(--night);
+    background-color: var(--night-signal);
+    color: var(--night);
+  }
 }
 
 .hot.is-active .hot-dot::before {
@@ -1273,7 +1291,7 @@ html {
   visibility: hidden;
   pointer-events: none;
   transform: translate(var(--pop-x), var(--pop-y)) scale(0.97);
-  transition: transform 0.34s cubic-bezier(0.2, 0, 0, 1), opacity 0.22s ease, visibility 0s linear 0.34s;
+  transition: transform var(--motion-reveal) var(--ease-out), opacity var(--motion-base) var(--ease-out), visibility 0s linear var(--motion-reveal);
 }
 
 .room-pop[data-side="below"] {
@@ -1301,14 +1319,14 @@ html {
   visibility: visible;
   pointer-events: auto;
   transform: translate(0, 0) scale(1);
-  transition: transform 0.34s cubic-bezier(0.2, 0, 0, 1), opacity 0.2s ease, visibility 0s;
+  transition: transform var(--motion-reveal) var(--ease-out), opacity var(--motion-base) var(--ease-out), visibility 0s;
 }
 
 .room-pop.is-open .rp-val,
 .room-pop.is-open .rp-tag,
 .room-pop.is-open .rp-body,
 .room-pop.is-open .rp-ev {
-  animation: riseIn 0.3s cubic-bezier(0.2, 0, 0, 1) both;
+  animation: riseIn var(--motion-reveal) var(--ease-out) both;
 }
 
 .room-pop.is-open .rp-tag {
@@ -1397,8 +1415,18 @@ html {
   color: var(--tone, var(--color-accent));
 }
 
-.rp-close:hover {
-  background-color: color-mix(in srgb, var(--tone, var(--color-accent)) 12%, transparent);
+.rp-close {
+  transition: background-color var(--motion-base) var(--ease-out), transform var(--motion-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .rp-close:hover {
+    background-color: color-mix(in srgb, var(--tone, var(--color-accent)) 12%, transparent);
+  }
+}
+
+.rp-close:active {
+  transform: scale(0.94);
 }
 
 .rp-close::before,
@@ -1515,12 +1543,14 @@ html {
   font-weight: 600;
   line-height: 1.25;
   white-space: nowrap;
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.16s ease;
+  transition: background-color var(--motion-base) var(--ease-out), border-color var(--motion-base) var(--ease-out), color var(--motion-base) var(--ease-out), transform var(--motion-fast) var(--ease-out);
 }
 
-.cfchip:hover {
-  border-color: var(--color-text-muted);
-  color: var(--color-text);
+@media (hover: hover) {
+  .cfchip:hover {
+    border-color: var(--color-text-muted);
+    color: var(--color-text);
+  }
 }
 
 .cfchip:active {
@@ -1544,15 +1574,6 @@ html {
   border: 1px solid var(--tone);
   border-radius: var(--radius-md);
   background-color: var(--tone-bg);
-}
-
-.cf-detail .cf-main,
-.cf-detail .cf-copy {
-  animation: riseIn 0.3s cubic-bezier(0.2, 0, 0, 1) both;
-}
-
-.cf-detail .cf-copy {
-  animation-delay: 0.05s;
 }
 
 .cf-name {
@@ -1661,7 +1682,7 @@ html {
   text-align: left;
   cursor: pointer;
   overflow: hidden;
-  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.16s ease;
+  transition: background-color var(--motion-base) var(--ease-out), border-color var(--motion-base) var(--ease-out), transform var(--motion-fast) var(--ease-out);
 }
 
 .supp-row::before {
@@ -1673,16 +1694,21 @@ html {
   width: 0.1875rem;
   background-color: var(--tone, var(--color-accent));
   transform: scaleY(0);
-  transition: transform 0.24s cubic-bezier(0.2, 0, 0, 1);
+  transition: transform var(--motion-base) var(--ease-out);
 }
 
-.supp-row:hover {
-  border-color: var(--tone, var(--color-text-muted));
-}
-
-.supp-row:hover::before,
 .supp-row.is-active::before {
   transform: scaleY(1);
+}
+
+@media (hover: hover) {
+  .supp-row:hover {
+    border-color: var(--tone, var(--color-text-muted));
+  }
+
+  .supp-row:hover::before {
+    transform: scaleY(1);
+  }
 }
 
 .supp-row.is-active {
@@ -1795,11 +1821,13 @@ html {
   margin: -0.5rem -0.5rem -0.5rem 0;
   border-radius: var(--radius-round);
   color: var(--tone, var(--color-accent));
-  transition: background-color 0.2s ease, transform 0.16s ease;
+  transition: background-color var(--motion-base) var(--ease-out), transform var(--motion-fast) var(--ease-out);
 }
 
-.supp-close:hover {
-  background-color: color-mix(in srgb, var(--tone, var(--color-accent)) 12%, transparent);
+@media (hover: hover) {
+  .supp-close:hover {
+    background-color: color-mix(in srgb, var(--tone, var(--color-accent)) 12%, transparent);
+  }
 }
 
 .supp-close:active {
@@ -1950,13 +1978,6 @@ html {
   stroke-dasharray: 2 7;
   stroke-linecap: round;
   opacity: 0.55;
-  animation: dash 2.4s linear infinite;
-}
-
-@keyframes dash {
-  to {
-    stroke-dashoffset: -24;
-  }
 }
 
 .cbt-labels {
@@ -2037,7 +2058,7 @@ html {
   visibility: hidden;
   pointer-events: none;
   transform: translateY(0.5rem) scale(0.94);
-  transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.2, 0, 0, 1), visibility 0s linear 0.24s, background-color 0.2s ease, border-color 0.2s ease;
+  transition: opacity var(--motion-base) var(--ease-out), transform var(--motion-base) var(--ease-out), visibility 0s linear var(--motion-base), background-color var(--motion-base) var(--ease-out), border-color var(--motion-base) var(--ease-out);
 }
 
 .to-top.is-visible {
@@ -2045,12 +2066,14 @@ html {
   visibility: visible;
   pointer-events: auto;
   transform: translate(0, 0) scale(1);
-  transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.2, 0, 0, 1), visibility 0s, background-color 0.2s ease, border-color 0.2s ease;
+  transition: opacity var(--motion-base) var(--ease-out), transform var(--motion-base) var(--ease-out), visibility 0s, background-color var(--motion-base) var(--ease-out), border-color var(--motion-base) var(--ease-out);
 }
 
-.to-top:hover {
-  border-color: var(--color-accent);
-  background-color: var(--color-surface);
+@media (hover: hover) {
+  .to-top:hover {
+    border-color: var(--color-accent);
+    background-color: var(--color-surface);
+  }
 }
 
 .to-top:active {
@@ -2074,7 +2097,7 @@ html {
   :root.has-sleep-motion [data-reveal] {
     opacity: 0;
     transform: translateY(1.1rem);
-    transition: opacity 0.6s cubic-bezier(0.2, 0, 0, 1), transform 0.7s cubic-bezier(0.2, 0, 0, 1);
+    transition: opacity 0.6s var(--ease-out), transform 0.7s var(--ease-out);
   }
 
   :root.has-sleep-motion [data-reveal].is-revealed {
@@ -2286,6 +2309,33 @@ html {
   }
 }
 
+.chapter--night.is-ambient-paused .star,
+.chapter--night.is-ambient-paused .fan,
+.chapter--night.is-ambient-paused .air path,
+.chapter--night.is-ambient-paused .r-glow,
+.chapter--night.is-ambient-paused .r-star,
+.chapter--night.is-ambient-paused .hot-dot::before,
+.chapter--room.is-ambient-paused .star,
+.chapter--room.is-ambient-paused .fan,
+.chapter--room.is-ambient-paused .air path,
+.chapter--room.is-ambient-paused .r-glow,
+.chapter--room.is-ambient-paused .r-star,
+.chapter--room.is-ambient-paused .hot-dot::before {
+  animation-play-state: paused;
+}
+
+.station,
+.hot,
+.rp-close,
+.cfchip,
+.supp-row,
+.supp-close,
+.to-top,
+.duration-summary {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .star,
   .r-star,
@@ -2298,9 +2348,7 @@ html {
   .room-pop.is-open .rp-tag,
   .room-pop.is-open .rp-body,
   .room-pop.is-open .rp-ev,
-  .duration-caveat[open] .duration-caveat-body,
-  .cf-detail .cf-main,
-  .cf-detail .cf-copy {
+  .duration-caveat[open] .duration-caveat-body {
     animation: none;
   }
 
@@ -2312,15 +2360,15 @@ html {
   .st-dot,
   .hot-dot,
   .cfchip,
-  .cf-detail,
+  .rp-close,
   .supp-row,
   .supp-row::before,
-  .supp-detail,
   .supp-close,
   .scene,
   .to-top,
   .to-top.is-visible,
-  .duration-summary::after {
+  .duration-summary::after,
+  .moment-dot {
     transition: none;
   }
 
@@ -2331,6 +2379,7 @@ html {
   .station:active,
   .station.is-active .st-dot,
   .cfchip:active,
+  .rp-close:active,
   .supp-row:active,
   .supp-close:active,
   .to-top:active,

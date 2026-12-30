@@ -586,8 +586,13 @@
       renderRoom(null);
       if (trigger && document.body.contains(trigger)) trigger.focus();
     });
+    var resizeFrame = 0;
     window.addEventListener("resize", function () {
-      if (state.room) placeRoom($("#roomPop"), state.room);
+      if (!state.room || resizeFrame) return;
+      resizeFrame = requestAnimationFrame(function () {
+        resizeFrame = 0;
+        if (state.room) placeRoom($("#roomPop"), state.room);
+      });
     });
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(function () {
@@ -685,7 +690,7 @@
         + Math.abs(gap - 4) * 4
         + align * 0.35;
       if (!best || score < best.score) {
-        best = { x: x, y: y, side: side, score: score };
+        best = { x: x, y: y, side: side, score: score, overlap: overlap };
       }
     }
 
@@ -694,14 +699,17 @@
     consider(clampValue(active.left - pw - 4, minX, maxX), clampValue(ay - ph / 2, minY, maxY));
     consider(clampValue(active.right + 4, minX, maxX), clampValue(ay - ph / 2, minY, maxY));
 
-    var xs = [];
-    var ys = [];
-    for (var xv = minX; xv <= maxX; xv += 2) xs.push(xv);
-    if (!xs.length || xs[xs.length - 1] < maxX) xs.push(maxX);
-    for (var yv = minY; yv <= maxY; yv += 2) ys.push(yv);
-    if (!ys.length || ys[ys.length - 1] < maxY) ys.push(maxY);
-    for (var yi = 0; yi < ys.length; yi += 1) {
-      for (var xi = 0; xi < xs.length; xi += 1) consider(xs[xi], ys[yi]);
+    if (!best || best.overlap > 0) {
+      var step = 16;
+      var xs = [];
+      var ys = [];
+      for (var xv = minX; xv <= maxX; xv += step) xs.push(xv);
+      if (!xs.length || xs[xs.length - 1] < maxX) xs.push(maxX);
+      for (var yv = minY; yv <= maxY; yv += step) ys.push(yv);
+      if (!ys.length || ys[ys.length - 1] < maxY) ys.push(maxY);
+      for (var yi = 0; yi < ys.length; yi += 1) {
+        for (var xi = 0; xi < xs.length; xi += 1) consider(xs[xi], ys[yi]);
+      }
     }
 
     if (!best) best = { x: minX, y: minY, side: preferred };
@@ -719,7 +727,6 @@
   }
 
   function renderRoom(id) {
-    var wasOpen = !!state.room;
     state.room = id;
     syncRoomButtons(id);
     var pop = $("#roomPop");
@@ -731,6 +738,8 @@
       pop.inert = true;
       var closing = $(".rp-close", pop);
       if (closing) closing.tabIndex = -1;
+      var closedLive = $("#roomLive", pop);
+      if (closedLive) closedLive.textContent = "";
       return;
     }
     var R = ROOMS[id];
@@ -748,15 +757,18 @@
     placeRoom(pop, id);
     if (!systemReduced()) void pop.offsetWidth;
     pop.classList.add("is-open");
-    if (!wasOpen) {
-      requestAnimationFrame(function () {
-        if (state.room !== id) return;
-        var live = $("#roomLive", pop);
-        if (!live) return;
-        var markup = live.innerHTML;
-        live.innerHTML = markup;
-      });
-    }
+    requestAnimationFrame(function () {
+      if (state.room !== id) return;
+      var live = $("#roomLive", pop);
+      if (!live) return;
+      live.textContent = [
+        R.k,
+        $("#rpVal", pop).textContent,
+        R.tag,
+        $("#rpBody", pop).textContent,
+        R.ev
+      ].join(". ");
+    });
   }
 
   function toggleRoom(id, trigger) {
@@ -1121,6 +1133,20 @@
     }
   }
 
+  function buildAmbientObserver() {
+    if (!("IntersectionObserver" in window) || systemReduced()) return;
+    var chapters = $$(".chapter--night, .chapter--room");
+    if (!chapters.length) return;
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        entry.target.classList.toggle("is-ambient-paused", !entry.isIntersecting);
+      });
+    }, { threshold: 0.01 });
+    chapters.forEach(function (chapter) {
+      observer.observe(chapter);
+    });
+  }
+
   /* ---------- Reveals and scroll helpers ---------- */
   function scrollTopAndFocus() {
     window.scrollTo({ top: 0, left: 0, behavior: systemReduced() ? "auto" : "smooth" });
@@ -1215,6 +1241,7 @@
   setStation(state.station, true);
   buildRoom();
   renderRoom(state.room);
+  buildAmbientObserver();
   buildHelpers();
   selectFirst(state.first, true);
   setSupp(state.supp, true);

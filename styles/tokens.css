@@ -186,6 +186,8 @@
 
   /* Motion */
   --motion-fast: 140ms;
+  --motion-base: 200ms;
+  --motion-reveal: 300ms;
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
 
   /* Layout */
@@ -251,6 +253,50 @@
     --tracking-marker-target-dual: -0.01em;
 
     --text-marker-desc: 0.875rem;
+    --leading-marker-desc: 1.35;
+    --weight-marker-desc: 400;
+    --tracking-marker-desc: 0em;
+  }
+}
+
+@media (min-width: 90rem) {
+  :root {
+    --text-card-title: 1.25rem;
+    --leading-card-title: 1.16;
+    --weight-card-title: 600;
+    --tracking-card-title: -0.012em;
+
+    --text-card-value: 3rem;
+    --leading-card-value: 1.06;
+    --weight-card-value: 500;
+    --tracking-card-value: -0.02em;
+
+    --text-card-note: 0.90625rem;
+    --leading-card-note: 1.4;
+    --weight-card-note: 400;
+    --tracking-card-note: 0em;
+
+    --text-panel-title: 1.5rem;
+    --leading-panel-title: 1.06;
+    --weight-panel-title: 600;
+    --tracking-panel-title: -0.015em;
+
+    --text-marker-name: 1.5rem;
+    --leading-marker-name: 1.06;
+    --weight-marker-name: 600;
+    --tracking-marker-name: -0.012em;
+
+    --text-marker-target: 2.25rem;
+    --leading-marker-target: 1.07;
+    --weight-marker-target: 500;
+    --tracking-marker-target: -0.02em;
+
+    --text-marker-target-dual: 1.25rem;
+    --leading-marker-target-dual: 1.15;
+    --weight-marker-target-dual: 500;
+    --tracking-marker-target-dual: -0.01em;
+
+    --text-marker-desc: 0.9375rem;
     --leading-marker-desc: 1.35;
     --weight-marker-desc: 400;
     --tracking-marker-desc: 0em;

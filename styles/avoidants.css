@@ -47,7 +47,16 @@
 }
 
 .av-lookup-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
   margin-bottom: var(--space-4);
+}
+
+.av-lookup-head > div {
+  min-width: 0;
 }
 
 .av-kicker {
@@ -81,6 +90,7 @@
 .av-cell {
   display: flex;
   flex-direction: column;
+  overflow-wrap: anywhere;
   gap: 0.125rem;
   padding: var(--space-3) var(--space-4) var(--space-4);
   border: 1px solid var(--color-rule);
@@ -100,6 +110,7 @@
 
 .av-value {
   color: var(--color-text);
+  overflow-wrap: anywhere;
   font-family: var(--font-serif);
   font-size: clamp(2rem, 5vw, 2.75rem);
   font-weight: 500;
@@ -204,8 +215,10 @@
   transform: translateY(0.125rem) rotate(-135deg);
 }
 
-.av-expander summary:hover {
-  color: var(--color-oxide);
+@media (hover: hover) {
+  .av-expander summary:hover {
+    color: var(--color-oxide);
+  }
 }
 
 .av-expander summary:focus-visible {
@@ -219,7 +232,7 @@
 }
 
 .av-expander[open] .av-expander-body {
-  animation: panelReveal 0.3s var(--ease-out) both;
+  animation: panelReveal var(--motion-reveal) var(--ease-out) both;
 }
 
 .av-expander-body p {

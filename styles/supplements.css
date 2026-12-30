@@ -41,18 +41,27 @@
 
 .sp-lookup-panel {
   padding: clamp(1.1rem, 2.5vw, 1.75rem);
-  border: 1px solid color-mix(in srgb, var(--color-accent) 26%, var(--color-rule));
+  border: 1px solid color-mix(in srgb, var(--color-ochre) 26%, var(--color-rule));
   border-radius: var(--radius-lg);
-  background-color: var(--color-card-signal);
+  background-color: var(--color-card-ochre);
 }
 
 .sp-lookup-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
   margin-bottom: var(--space-4);
+}
+
+.sp-lookup-head > div {
+  min-width: 0;
 }
 
 .sp-kicker {
   margin-bottom: var(--space-1);
-  color: var(--color-accent);
+  color: var(--color-ochre);
   font-family: var(--font-sans);
   font-size: 0.75rem;
   font-weight: 600;
@@ -81,6 +90,7 @@
 .sp-cell {
   display: flex;
   flex-direction: column;
+  overflow-wrap: anywhere;
   gap: 0.125rem;
   padding: var(--space-3) var(--space-4) var(--space-4);
   border: 1px solid var(--color-rule);
@@ -100,6 +110,7 @@
 
 .sp-value {
   color: var(--color-text);
+  overflow-wrap: anywhere;
   font-family: var(--font-serif);
   font-size: clamp(2rem, 5vw, 2.75rem);
   font-weight: 500;
@@ -109,7 +120,7 @@
 }
 
 .sp-unit {
-  color: var(--color-accent);
+  color: var(--color-ochre);
   font-family: var(--font-sans);
   font-size: 0.75rem;
   font-weight: 600;
@@ -157,7 +168,7 @@
 }
 
 .sp-expander[open] {
-  border-color: color-mix(in srgb, var(--color-accent) 34%, var(--color-rule));
+  border-color: color-mix(in srgb, var(--color-ochre) 34%, var(--color-rule));
 }
 
 .sp-expander summary {
@@ -204,12 +215,14 @@
   transform: translateY(0.125rem) rotate(-135deg);
 }
 
-.sp-expander summary:hover {
-  color: var(--color-accent);
+@media (hover: hover) {
+  .sp-expander summary:hover {
+    color: var(--color-ochre);
+  }
 }
 
 .sp-expander summary:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-ochre);
   outline-offset: -2px;
   border-radius: var(--radius-xs);
 }
@@ -219,7 +232,7 @@
 }
 
 .sp-expander[open] .sp-expander-body {
-  animation: panelReveal 0.3s cubic-bezier(0.2, 0, 0, 1) both;
+  animation: panelReveal var(--motion-reveal) var(--ease-out) both;
 }
 
 .sp-expander-body p {

@@ -129,6 +129,19 @@
       });
     }
 
+    var openSourcesDisclosure = function () {
+      var disclosure = document.querySelector(".footer-disclosure");
+      if (disclosure && !disclosure.open) disclosure.open = true;
+    };
+    document.addEventListener("click", function (event) {
+      var link = event.target && event.target.closest ? event.target.closest('a[href="#sources"]') : null;
+      if (link) openSourcesDisclosure();
+    });
+    if (window.location.hash === "#sources") openSourcesDisclosure();
+    window.addEventListener("hashchange", function () {
+      if (window.location.hash === "#sources") openSourcesDisclosure();
+    });
+
     revealCurrentNavItem();
     window.addEventListener("load", revealCurrentNavItem);
     window.addEventListener("resize", revealNavOnWidthChange);
