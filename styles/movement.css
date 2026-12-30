@@ -305,17 +305,15 @@
     max-width: none;
   }
 
-  .mv-safety-card {
-    display: grid;
-    grid-template-columns: max-content minmax(0, 68ch);
-    justify-content: center;
-    align-items: baseline;
+  .mv-safety-card p:last-child {
+    max-width: none;
+    columns: 2;
     column-gap: clamp(var(--space-6), 3vw, var(--space-10));
-    font-size: 0.9375rem;
   }
 
-  .mv-safety-kicker {
-    margin-bottom: 0;
+  .mv-safety-card p:last-child > span {
+    display: block;
+    break-inside: avoid;
   }
 }
 

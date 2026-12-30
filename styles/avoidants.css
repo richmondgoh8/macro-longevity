@@ -305,17 +305,21 @@
     max-width: none;
   }
 
-  .av-safety-card {
-    display: grid;
-    grid-template-columns: max-content minmax(0, 68ch);
-    justify-content: center;
-    align-items: baseline;
+  .av-safety-card p:last-child {
+    max-width: none;
+    columns: 2;
     column-gap: clamp(var(--space-6), 3vw, var(--space-10));
-    font-size: 0.9375rem;
   }
 
-  .av-safety-kicker {
-    margin-bottom: 0;
+  .av-safety-card p:last-child > span {
+    display: block;
+    break-inside: avoid;
+  }
+}
+
+@media (min-width: 80rem) {
+  .av-safety-card p:last-child {
+    columns: 3;
   }
 }
 
