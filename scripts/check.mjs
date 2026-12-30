@@ -129,49 +129,64 @@ function cssBlockAt(css, start) {
   throw new Error("unterminated CSS block");
 }
 
-function assertReflowProse(css, prefix, label, { safety96 }) {
+function assertReflowProse(css, prefix, label, { threeCol96 = false } = {}) {
   const requireRule = (source, selector) => {
     const start = source.indexOf(`${selector} {`);
     assert(start !== -1, `${label} missing ${selector} rule`);
     return cssBlockAt(source, start);
   };
-  assert(requireRule(css, `.${prefix}-expander-body p`).includes("max-width: 68ch"), `${label} base expander prose must keep the 68ch measure`);
-  assert(requireRule(css, `.${prefix}-safety-card p:last-child`).includes("max-width: 68ch"), `${label} base safety prose must keep the 68ch measure`);
+  assert(requireRule(css, `.${prefix}-expander-body p`).includes("max-width: 68ch;"), `${label} base expander prose must keep the 68ch measure`);
+  assert(requireRule(css, `.${prefix}-safety-card p:last-child`).includes("max-width: 68ch;"), `${label} base safety prose must keep the 68ch measure`);
   const wideStart = css.indexOf("@media (min-width: 64rem)");
   assert(wideStart !== -1, `${label} 64rem breakpoint missing`);
   const wide = cssBlockAt(css, wideStart);
   const bodyRule = requireRule(wide, `.${prefix}-expander-body`);
-  const firstRule = requireRule(wide, `.${prefix}-expander-body > :first-child`);
   const pRule = requireRule(wide, `.${prefix}-expander-body p`);
-  const safetyRule = requireRule(wide, `.${prefix}-safety-card p:last-child`);
+  const cardRule = requireRule(wide, `.${prefix}-safety-card`);
+  const kickerRule = requireRule(wide, `.${prefix}-safety-kicker`);
   const gap = "column-gap: clamp(var(--space-6), 3vw, var(--space-10));";
   assert(
-    bodyRule.includes("padding-top: var(--space-3);") && bodyRule.includes("columns: 2;") && bodyRule.includes(gap) &&
-      firstRule.includes("margin-top: 0;") &&
-      pRule.includes("max-width: none;") && pRule.includes("orphans: 1;") && pRule.includes("widows: 1;"),
-    `${label} must switch expander prose to two balanced token-spaced columns from 64rem`
+    bodyRule.includes("display: grid;") &&
+      bodyRule.includes("grid-template-columns: repeat(2, minmax(0, 68ch));") &&
+      bodyRule.includes("justify-content: center;") &&
+      bodyRule.includes(gap) &&
+      bodyRule.includes("row-gap: var(--space-3);") &&
+      bodyRule.includes("align-items: start;") &&
+      bodyRule.includes("padding-top: var(--space-3);") &&
+      bodyRule.includes("font-size: 0.9375rem;") &&
+      pRule.includes("margin-top: 0;") &&
+      pRule.includes("max-width: none;") &&
+      !wide.includes(`.${prefix}-expander-body > :first-child`),
+    `${label} must pair expander paragraphs in a centered two-column grid from 64rem`
   );
   assert(
-    safetyRule.includes("max-width: none;") && safetyRule.includes("columns: 2;") && safetyRule.includes(gap) &&
-      safetyRule.includes("orphans: 1;") && safetyRule.includes("widows: 1;"),
-    `${label} safety copy must use two balanced token-spaced columns from 64rem`
+    cardRule.includes("display: grid;") &&
+      cardRule.includes("grid-template-columns: max-content minmax(0, 68ch);") &&
+      cardRule.includes("justify-content: center;") &&
+      cardRule.includes("align-items: baseline;") &&
+      cardRule.includes(gap) &&
+      cardRule.includes("font-size: 0.9375rem;") &&
+      kickerRule.includes("margin-bottom: 0;") &&
+      !wide.includes(`.${prefix}-safety-card p:last-child`),
+    `${label} safety card must pair its kicker with a single 68ch paragraph column from 64rem`
   );
-  const ultraStart = css.indexOf("@media (min-width: 96rem)");
-  assert(ultraStart !== -1, `${label} 96rem breakpoint missing`);
-  const ultra = cssBlockAt(css, ultraStart);
-  const bodyUltraStart = ultra.indexOf(`.${prefix}-expander-body`);
-  assert(bodyUltraStart !== -1, `${label} missing 96rem expander rule`);
-  const bodyUltra = cssBlockAt(ultra, bodyUltraStart);
-  assert(bodyUltra.includes("columns: 3;"), `${label} expander prose must use three columns from 96rem`);
-  if (safety96 === 3) {
+  assert(
+    !/(?:^|[;{\s])(?:columns|column-count|orphans|widows)\s*:/.test(css) && !/break-inside\s*:\s*avoid/.test(css),
+    `${label} must not split prose with CSS multi-column properties`
+  );
+  if (threeCol96) {
+    const ultraStart = css.indexOf("@media (min-width: 96rem)");
+    assert(ultraStart !== -1, `${label} 96rem breakpoint missing`);
+    const ultra = cssBlockAt(css, ultraStart);
     assert(
-      bodyUltra.includes(`.${prefix}-safety-card p:last-child {`) && bodyUltra.includes("columns: 3;"),
-      `${label} safety prose must join the three-column 96rem rule`
+      ultra.includes(`.${prefix}-expander-body:has(> p:nth-child(3):last-child) {`) &&
+        ultra.includes("grid-template-columns: repeat(3, minmax(0, 68ch));") &&
+        !ultra.includes(`.${prefix}-safety-card`),
+      `${label} must only expand three-paragraph answers to three bounded columns from 96rem`
     );
   } else {
-    assert(!ultra.includes(`.${prefix}-safety-card`), `${label} safety prose must stay capped at two columns from 96rem`);
+    assert(!css.includes("@media (min-width: 96rem)"), `${label} must keep two paragraph columns without a 96rem breakpoint`);
   }
-  assert(!/break-inside\s*:\s*avoid/.test(css), `${label} must let columns balance without break-inside: avoid`);
 }
 
 function assertIconMarkup(markup, label) {
@@ -1492,7 +1507,7 @@ check("icon PNG dimensions match their roles", () => {
 const sw = read("sw.js");
 
 check("service worker precaches exactly the Phase 7 shell", () => {
-  assert(sw.includes('const VERSION = "phase7-v4";'), "VERSION must be phase7-v4");
+  assert(sw.includes('const VERSION = "phase7-v5";'), "VERSION must be phase7-v5");
   const block = sw.match(/const PRECACHE = \[([\s\S]*?)\];/);
   assert(block, "PRECACHE array missing");
   const entries = [...block[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]);
@@ -1616,6 +1631,12 @@ check("responsive layout contract is present", () => {
       sourcesBlock.includes("grid-template-columns: minmax(0, 1fr)") &&
       sourcesBlock.includes("counter-reset: source"),
     "source citations must stay a single-column numbered list"
+  );
+  assert(
+    cssBlockAt(appCss, appCss.indexOf(".footer-notes p {")).includes("max-width: 72ch;") &&
+      cssBlockAt(appCss, appCss.indexOf(".footer-note {")).includes("max-width: 72ch;") &&
+      cssBlockAt(appCss, appCss.indexOf(".sources li {")).includes("max-width: 72ch;"),
+    "footer notes and citations must keep a readable 72ch line measure"
   );
   const mdStart = appCss.indexOf("@media (min-width: 48rem)");
   const mdBlock = cssBlockAt(appCss, mdStart);
@@ -2368,6 +2389,15 @@ check("Sleep stylesheet and script stay on tokens and meet target and type floor
   assert(rule(".to-top").includes("min-width: 44px") && rule(".to-top").includes("min-height: 44px"), ".to-top must keep a 44px+ target");
   assert(rule(".rp-close").includes("width: 44px") && rule(".rp-close").includes("height: 44px"), ".rp-close must keep a 44px target");
   assert(rule(".hot").includes("width: 44px") && rule(".hot").includes("height: 44px"), ".hot must keep a 44px target");
+  assert(
+    rule(".read--dark").includes("border-color: var(--night-hairline)") &&
+      rule(".read--dark").includes("background-color: var(--night-raised)") &&
+      rule(".read--dark").includes("color: var(--night-muted)"),
+    ".read--dark must restyle the Night read pill on night tokens"
+  );
+  for (const selector of [".duration-copy", ".cf-body", ".cf-note", ".sp-body", ".sp-note"]) {
+    assert(rule(selector).includes("max-width: 68ch;"), `${selector} must keep a 68ch prose measure`);
+  }
   const reducedStart = sleepCss.indexOf("@media (prefers-reduced-motion: reduce)");
   assert(reducedStart !== -1, "sleep.css reduced-motion rule missing");
   const reducedBlock = cssBlockAt(sleepCss, reducedStart);
@@ -2498,8 +2528,12 @@ check("Sleep stylesheet and script stay on tokens and meet target and type floor
   assert(narrowStart !== -1, "narrow phone breakpoint missing");
   const narrowBlock = cssBlockAt(sleepCss, narrowStart);
   assert(
-    narrowBlock.includes(".room-pop {") && !narrowBlock.includes(".rchip"),
-    "narrow phone styles must fit the Room popup without chip rules"
+    narrowBlock.includes(".room-pop {") &&
+      narrowBlock.includes("width: min(17rem, calc(100% - 1.5rem));") &&
+      narrowBlock.includes(".scene.has-pop {") &&
+      narrowBlock.includes("min-height: 24rem;") &&
+      !narrowBlock.includes(".rchip"),
+    "narrow phone styles must widen the Room popup without chip rules"
   );
   const wideStart = sleepCss.indexOf("@media (min-width: 48rem)");
   assert(
@@ -3306,7 +3340,8 @@ check("Movement stylesheet stays token-only, responsive and reduced-motion safe"
   assert(mdStart !== -1 && cssBlockAt(movementCss, mdStart).includes("repeat(2, minmax(0, 1fr))"), "lookup grid must use two columns from 36rem");
   const wideStart = movementCss.indexOf("@media (min-width: 64rem)");
   assert(wideStart !== -1 && cssBlockAt(movementCss, wideStart).includes("repeat(4, minmax(0, 1fr))"), "lookup grid must use four columns from 64rem");
-  assertReflowProse(movementCss, "mv", "movement.css", { safety96: 2 });
+  assert(rule(".mv-value").includes("font-size: clamp(2rem, 5vw, 2.75rem)") && cssBlockAt(movementCss, wideStart).includes("font-size: clamp(1.625rem, 2.6vw, 2.75rem);"), "Movement lookup values must scale with the sibling pillars from 64rem");
+  assertReflowProse(movementCss, "mv", "movement.css");
   assert(/\.mv-expander\[open\] \.mv-expander-body\s*\{[^}]*animation:\s*panelReveal/.test(movementCss), "expander reveal animation missing");
   const reducedStart = movementCss.indexOf("@media (prefers-reduced-motion: reduce)");
   assert(reducedStart !== -1, "movement.css reduced-motion rule missing");
@@ -3604,7 +3639,7 @@ check("Hydration stylesheet stays token-only, responsive and reduced-motion safe
   assert(mdStart !== -1 && cssBlockAt(hydrationCss, mdStart).includes("repeat(2, minmax(0, 1fr))"), "lookup grid must use two columns from 36rem");
   const wideStart = hydrationCss.indexOf("@media (min-width: 64rem)");
   assert(wideStart !== -1 && cssBlockAt(hydrationCss, wideStart).includes("repeat(4, minmax(0, 1fr))"), "lookup grid must use four columns from 64rem");
-  assertReflowProse(hydrationCss, "hy", "hydration.css", { safety96: 3 });
+  assertReflowProse(hydrationCss, "hy", "hydration.css");
   assert(/\.hy-expander\[open\] \.hy-expander-body\s*\{[^}]*animation:\s*panelReveal/.test(hydrationCss), "expander reveal animation missing");
   const reducedStart = hydrationCss.indexOf("@media (prefers-reduced-motion: reduce)");
   assert(reducedStart !== -1, "hydration.css reduced-motion rule missing");
@@ -3907,7 +3942,7 @@ check("Foods stylesheet stays token-only, responsive and reduced-motion safe", (
   assert(mdStart !== -1 && cssBlockAt(foodsCss, mdStart).includes("repeat(2, minmax(0, 1fr))"), "lookup grid must use two columns from 36rem");
   const wideStart = foodsCss.indexOf("@media (min-width: 64rem)");
   assert(wideStart !== -1 && cssBlockAt(foodsCss, wideStart).includes("repeat(4, minmax(0, 1fr))"), "lookup grid must use four columns from 64rem");
-  assertReflowProse(foodsCss, "fd", "foods.css", { safety96: 3 });
+  assertReflowProse(foodsCss, "fd", "foods.css");
   assert(/\.fd-expander\[open\] \.fd-expander-body\s*\{[^}]*animation:\s*panelReveal/.test(foodsCss), "expander reveal animation missing");
   const reducedStart = foodsCss.indexOf("@media (prefers-reduced-motion: reduce)");
   assert(reducedStart !== -1, "foods.css reduced-motion rule missing");
@@ -4234,7 +4269,7 @@ check("Supplements stylesheet stays token-only, responsive and reduced-motion sa
   assert(mdStart !== -1 && cssBlockAt(supplementsCss, mdStart).includes("repeat(2, minmax(0, 1fr))"), "lookup grid must use two columns from 36rem");
   const wideStart = supplementsCss.indexOf("@media (min-width: 64rem)");
   assert(wideStart !== -1 && cssBlockAt(supplementsCss, wideStart).includes("repeat(4, minmax(0, 1fr))"), "lookup grid must use four columns from 64rem");
-  assertReflowProse(supplementsCss, "sp", "supplements.css", { safety96: 3 });
+  assertReflowProse(supplementsCss, "sp", "supplements.css");
   assert(/\.sp-expander\[open\] \.sp-expander-body\s*\{[^}]*animation:\s*panelReveal/.test(supplementsCss), "expander reveal animation missing");
   const reducedStart = supplementsCss.indexOf("@media (prefers-reduced-motion: reduce)");
   assert(reducedStart !== -1, "supplements.css reduced-motion rule missing");
@@ -4594,7 +4629,7 @@ check("Avoidants stylesheet stays token-only, oxide-toned, responsive and reduce
   assert(mdStart !== -1 && cssBlockAt(avoidantsCss, mdStart).includes("repeat(2, minmax(0, 1fr))"), "lookup grid must use two columns from 36rem");
   const wideStart = avoidantsCss.indexOf("@media (min-width: 64rem)");
   assert(wideStart !== -1 && cssBlockAt(avoidantsCss, wideStart).includes("repeat(4, minmax(0, 1fr))"), "lookup grid must use four columns from 64rem");
-  assertReflowProse(avoidantsCss, "av", "avoidants.css", { safety96: 3 });
+  assertReflowProse(avoidantsCss, "av", "avoidants.css", { threeCol96: true });
   assert(rule(".av-expander[open] .av-expander-body").includes("animation: panelReveal 0.3s var(--ease-out) both"), "expander reveal animation must use the --ease-out motion token");
   assert(!/cubic-bezier\(/.test(avoidantsCss), "avoidants.css must not hardcode an easing curve");
   const reducedStart = avoidantsCss.indexOf("@media (prefers-reduced-motion: reduce)");

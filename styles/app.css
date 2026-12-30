@@ -806,6 +806,11 @@ h1 em {
 
 .footer-notes p {
   margin: 0;
+  max-width: 72ch;
+}
+
+.footer-note {
+  max-width: 72ch;
 }
 
 .site-footer a {
@@ -830,6 +835,7 @@ h1 em {
 .sources li {
   position: relative;
   min-width: 0;
+  max-width: 72ch;
   padding-left: 1.25rem;
   counter-increment: source;
 }

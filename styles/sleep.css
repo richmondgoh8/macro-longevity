@@ -97,6 +97,12 @@ html {
   white-space: nowrap;
 }
 
+.read--dark {
+  border-color: var(--night-hairline);
+  background-color: var(--night-raised);
+  color: var(--night-muted);
+}
+
 /* ---------- Night arc ---------- */
 .nightcard {
   position: relative;
@@ -836,6 +842,7 @@ html {
   font-family: var(--font-sans);
   font-size: 0.8125rem;
   line-height: 1.5;
+  max-width: 68ch;
 }
 
 /* ---------- Room ---------- */
@@ -1575,6 +1582,7 @@ html {
   font-family: var(--font-sans);
   font-size: 0.875rem;
   line-height: 1.45;
+  max-width: 68ch;
 }
 
 .cf-note {
@@ -1584,6 +1592,7 @@ html {
   font-size: 0.75rem;
   line-height: 1.45;
   opacity: 0.9;
+  max-width: 68ch;
 }
 
 .cf-body sub,
@@ -1759,6 +1768,7 @@ html {
   font-family: var(--font-sans);
   font-size: 0.875rem;
   line-height: 1.45;
+  max-width: 68ch;
 }
 
 .sp-note {
@@ -1767,6 +1777,7 @@ html {
   font-family: var(--font-sans);
   font-size: 0.8125rem;
   line-height: 1.45;
+  max-width: 68ch;
 }
 
 .sp-body sub,
@@ -2219,11 +2230,11 @@ html {
   }
 
   .scene.has-pop {
-    min-height: 28rem;
+    min-height: 24rem;
   }
 
   .room-pop {
-    width: 10.5rem;
+    width: min(17rem, calc(100% - 1.5rem));
     padding: 0.4375rem 0.5rem 0.5625rem;
   }
 
