@@ -129,78 +129,21 @@ function cssBlockAt(css, start) {
   throw new Error("unterminated CSS block");
 }
 
-function assertReflowProse(css, prefix, label, { safety80 = false, expander96 = false } = {}) {
-  const requireRule = (source, selector) => {
-    const start = source.indexOf(`${selector} {`);
-    assert(start !== -1, `${label} missing ${selector} rule`);
-    return cssBlockAt(source, start);
-  };
-  assert(requireRule(css, `.${prefix}-expander-body p`).includes("max-width: 68ch;"), `${label} base expander prose must keep the 68ch measure`);
-  assert(requireRule(css, `.${prefix}-safety-card p:last-child`).includes("max-width: 68ch;"), `${label} base safety prose must keep the 68ch measure`);
-  const wideStart = css.indexOf("@media (min-width: 64rem)");
-  assert(wideStart !== -1, `${label} 64rem breakpoint missing`);
-  const wide = cssBlockAt(css, wideStart);
-  const bodyRule = requireRule(wide, `.${prefix}-expander-body`);
-  const pRule = requireRule(wide, `.${prefix}-expander-body p`);
-  const safetyRule = requireRule(wide, `.${prefix}-safety-card p:last-child`);
-  const safetySpanRule = requireRule(wide, `.${prefix}-safety-card p:last-child > span`);
-  const gap = "column-gap: clamp(var(--space-6), 3vw, var(--space-10));";
-  assert(
-    bodyRule.includes("display: grid;") &&
-      bodyRule.includes("grid-template-columns: repeat(2, minmax(0, 68ch));") &&
-      bodyRule.includes("justify-content: center;") &&
-      bodyRule.includes(gap) &&
-      bodyRule.includes("row-gap: var(--space-3);") &&
-      bodyRule.includes("align-items: start;") &&
-      bodyRule.includes("padding-top: var(--space-3);") &&
-      bodyRule.includes("font-size: 0.9375rem;") &&
-      pRule.includes("margin-top: 0;") &&
-      pRule.includes("max-width: none;") &&
-      !wide.includes(`.${prefix}-expander-body > :first-child`),
-    `${label} must pair expander paragraphs in a centered two-column grid from 64rem`
-  );
-  assert(
-    safetyRule.includes("max-width: none;") &&
-      safetyRule.includes("columns: 2;") &&
-      safetyRule.includes(gap) &&
-      safetySpanRule.includes("display: block;") &&
-      safetySpanRule.includes("break-inside: avoid;") &&
-      !wide.includes(`.${prefix}-safety-card {`) &&
-      !wide.includes(`.${prefix}-safety-kicker {`),
-    `${label} safety copy must fill full-width intact-sentence columns from 64rem`
-  );
-  assert(!/column-count\s*:|orphans\s*:|widows\s*:/.test(css), `${label} must not use column-count, orphans or widows`);
-  const columnRules = [...css.matchAll(/(?:^|[;{\s])columns\s*:/g)].length;
-  assert(columnRules === (safety80 ? 2 : 1), `${label} multi-column rules must be limited to the safety copy (${columnRules})`);
-  if (safety80) {
-    const safetyWideStart = css.indexOf("@media (min-width: 80rem)");
-    assert(safetyWideStart !== -1, `${label} 80rem breakpoint missing`);
-    const safetyWide = cssBlockAt(css, safetyWideStart);
-    const safetyWideRule = requireRule(safetyWide, `.${prefix}-safety-card p:last-child`);
-    assert(
-      safetyWideRule.includes("columns: 3;") && !safetyWide.includes(`.${prefix}-expander-body`),
-      `${label} must widen multi-sentence safety copy to three columns from 80rem`
-    );
-  } else {
-    assert(!css.includes("@media (min-width: 80rem)"), `${label} must keep safety copy at two columns without an 80rem breakpoint`);
-  }
-  if (expander96) {
-    const ultraStart = css.indexOf("@media (min-width: 96rem)");
-    assert(ultraStart !== -1, `${label} 96rem breakpoint missing`);
-    const ultra = cssBlockAt(css, ultraStart);
-    assert(
-      ultra.includes(`.${prefix}-expander-body:has(> p:nth-child(3):last-child) {`) &&
-        ultra.includes("grid-template-columns: repeat(3, minmax(0, 68ch));") &&
-        !ultra.includes(`.${prefix}-safety-card`),
-      `${label} must only expand three-paragraph answers to three bounded columns from 96rem`
-    );
-  } else {
-    assert(!css.includes("@media (min-width: 96rem)"), `${label} must keep two paragraph columns without a 96rem breakpoint`);
-  }
+function assertToneStylesheet(css, body, tone, card, label) {
+  assert(!/#[0-9a-f]{3,8}\b/i.test(css), `${label} contains a raw hex color`);
+  assert(!/\brgba?\(|\bhsla?\(/i.test(css), `${label} contains a raw rgb/hsl color`);
+  assert(!/gradient\(/i.test(css), `${label} contains a CSS gradient`);
+  assert(!/box-shadow|text-shadow/i.test(css), `${label} contains a shadow`);
+  assert(!/overflow-x\s*:\s*hidden/i.test(css), `${label} must not hide overflow`);
+  const block = cssBlockAt(css, css.indexOf(`.${body} {`));
+  assert(block.includes(`--pillar-tone: var(--color-${tone});`), `${label} must bind --pillar-tone`);
+  assert(block.includes(`--pillar-tone-soft: var(--color-${tone}-soft);`), `${label} must bind --pillar-tone-soft`);
+  assert(block.includes(`--pillar-card-bg: var(--color-card-${card});`), `${label} must bind --pillar-card-bg`);
+  equal((css.match(/\{/g) ?? []).length, 1, `${label} must contain only its tone binding`);
 }
 
 function assertSafetySpans(html, prefix, count, label) {
-  const block = html.match(new RegExp(`<div class="${prefix}-safety-card">[\\s\\S]*?<\\/div>`))?.[0] ?? "";
+  const block = html.match(new RegExp(`<div class="[^"]*${prefix}-safety-card[^"]*">[\\s\\S]*?<\\/div>`))?.[0] ?? "";
   const spans = block.match(/<span>/g) ?? [];
   assert(spans.length === count, `${label} safety copy must keep ${count} intact sentence spans`);
   assert(!/<p>[^<]/.test(block), `${label} safety copy must not leave raw text outside sentence spans`);
@@ -617,7 +560,7 @@ check("tokens.css structure", () => {
 });
 
 check("colors match DESIGN.md frontmatter", () => {
-  equal(Object.keys(frontmatter.colors).length, 34, "color count");
+  equal(Object.keys(frontmatter.colors).length, 35, "color count");
   for (const [name, value] of Object.entries(frontmatter.colors)) {
     equal(
       String(baseVars[`--${name}`]).toLowerCase(),
@@ -646,6 +589,8 @@ check("semantic tone tokens use light-dark()", () => {
     "--color-card-ochre",
     "--color-card-oxide",
     "--color-card-indigo",
+    "--color-panel-collapsed",
+    "--color-panel-open",
     "--color-selection-bg",
     "--color-selection-text"
   ];
@@ -981,6 +926,12 @@ check("palette contrast pairs meet WCAG AA", () => {
     ["ink-muted", "paper", 4.5],
     ["ink", "paper-deep", 4.5],
     ["ink-muted", "paper-deep", 4.5],
+    ["ink", "paper-raised", 4.5],
+    ["ink-muted", "paper-raised", 4.5],
+    ["signal", "paper-raised", 4.5],
+    ["ochre", "paper-raised", 4.5],
+    ["oxide", "paper-raised", 4.5],
+    ["indigo", "paper-raised", 4.5],
     ["signal", "paper", 4.5],
     ["signal", "paper-deep", 4.5],
     ["ink", "signal-wash", 4.5],
@@ -1537,7 +1488,7 @@ check("icon PNG dimensions match their roles", () => {
 const sw = read("sw.js");
 
 check("service worker precaches exactly the Phase 7 shell", () => {
-  assert(sw.includes('const VERSION = "phase7-v7";'), "VERSION must be phase7-v7");
+  assert(sw.includes('const VERSION = "phase7-v8";'), "VERSION must be phase7-v8");
   const block = sw.match(/const PRECACHE = \[([\s\S]*?)\];/);
   assert(block, "PRECACHE array missing");
   const entries = [...block[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]);
@@ -1992,8 +1943,8 @@ check("index.html unifies the six-item pill navigation and six live cards", () =
     "live scorecards must derive border and underline tones from per-card variables and precede the live cascade"
   );
   assert(
-    html.includes('<a class="provenance-link" href="#sources">Sources &amp; notes</a>') &&
-      /<header class="bio-head">\s*<div>[\s\S]*?<\/div>\s*<a class="provenance-link" href="#sources">Sources &amp; notes<\/a>/.test(html),
+    html.includes('<a class="provenance-link" href="#sources" aria-controls="sourcesDisclosure">Sources &amp; notes</a>') &&
+      /<header class="bio-head">\s*<div>[\s\S]*?<\/div>\s*<a class="provenance-link" href="#sources" aria-controls="sourcesDisclosure">Sources &amp; notes<\/a>/.test(html),
     "biomarker panel needs a quiet panel-header Sources & notes link"
   );
   const cards = [...html.matchAll(/<article class="scorecard[\s\S]*?<\/article>/g)].map((match) => match[0]);
@@ -2450,7 +2401,7 @@ check("Sleep stylesheet and script stay on tokens and meet target and type floor
   const reducedStart = sleepCss.indexOf("@media (prefers-reduced-motion: reduce)");
   assert(reducedStart !== -1, "sleep.css reduced-motion rule missing");
   const reducedBlock = cssBlockAt(sleepCss, reducedStart);
-  for (const selector of [".star", ".r-star", ".fan", ".air path", ".hot-dot::before", ".cbt-path", ".room-pop", ".room-pop.is-open", ".scene", ".supp-row", ".rp-close", ".moment-dot", ".to-top", ".duration-summary::after"]) {
+  for (const selector of [".star", ".r-star", ".fan", ".air path", ".hot-dot::before", ".cbt-path", ".room-pop", ".room-pop.is-open", ".scene", ".supp-row", ".rp-close", ".moment-dot", ".to-top", ".duration-summary", ".duration-toggle", ".duration-toggle::after"]) {
     assert(reducedBlock.includes(selector), `reduced motion must cover ${selector}`);
   }
   assert(
@@ -2507,7 +2458,7 @@ check("Sleep stylesheet and script stay on tokens and meet target and type floor
   );
   assert(
     rule(".duration-summary:focus-visible").includes("outline: 2px solid var(--night-signal)") &&
-      rule(".duration-caveat[open] .duration-summary::after").includes("rotate(-135deg)"),
+      rule(".duration-caveat[open] .duration-toggle::after").includes("rotate(-135deg)"),
     "duration caveat needs a visible focus ring and open state"
   );
   assert(rule(".arc-band").includes("stroke-opacity: 0.24"), "active station segment band must stay subtle");
@@ -2833,7 +2784,10 @@ check("shared shell, room popup, sorted supplement rows and long-sleep card stay
   assert(!sleepHtml.includes('id="longCard"') && !sleepHtml.includes("Regular night") && !sleepHtml.includes("Time the light."), "separate Regular night and long-sleep cards must be removed");
   assert(sleepHtml.includes('<details class="duration-caveat">'), "sleep-duration caveat must use a native details disclosure");
   assert(!/<details class="duration-caveat"[^>]*\sopen\b/.test(sleepHtml), "duration caveat must start collapsed");
-  assert(sleepHtml.includes('<summary class="duration-summary">Caveat</summary>'), "duration caveat summary missing");
+  assert(
+    /<summary class="duration-summary">\s*<span>Caveat<\/span>\s*<span class="duration-toggle" aria-hidden="true"><\/span>\s*<\/summary>/.test(sleepHtml),
+    "duration caveat summary missing"
+  );
   assert(sleepHtml.includes('<div class="duration-caveat-body">'), "duration caveat body missing");
   assert(sleepHtml.includes("34% higher all-cause mortality") && sleepHtml.includes("not proof that extra sleep causes harm"), "duration association caveat missing");
   assert(sleepHtml.includes("If your sleep time is rising, or you still feel tired after 7–8 h, ask a clinician."), "duration caveat clinician line missing");
@@ -3081,16 +3035,20 @@ check("shared pillar shell stays responsive, token-only and accessible", () => {
       !navItemBlock.includes("scroll-snap-align"),
     "shared rail nav items must show five per viewport with unclipped labels and 44px+ targets"
   );
-  for (const [name, css, body] of [
-    ["movement", movementCss, "movement-body"],
-    ["hydration", hydrationCss, "hydration-body"],
-    ["foods", foodsCss, "foods-body"],
-    ["supplements", supplementsCss, "supplements-body"],
-    ["avoidants", avoidantsCss, "avoidants-body"]
-  ]) {
-    const block = cssBlockAt(css, css.indexOf(`.${body} .pillar-content {`));
-    assert(block.includes("min-height: calc(100svh - var(--pillar-header-total-h))"), `${name} pillar content min-height must subtract the full safe-area header`);
-  }
+  const contentBlock = cssBlockAt(pillarCss, pillarCss.indexOf(".pillar-body .pillar-content {"));
+  assert(
+    contentBlock.includes("display: flex;") &&
+      contentBlock.includes("flex-direction: column;") &&
+      contentBlock.includes("min-height: calc(100svh - var(--pillar-header-total-h));"),
+    "shared pillar content shell must dock the footer and subtract the full safe-area header"
+  );
+  const refMainBlock = cssBlockAt(pillarCss, pillarCss.indexOf(".pillar-body .pillar-main.pillar-ref {"));
+  assert(
+    refMainBlock.includes("width: 100%;") &&
+      refMainBlock.includes("max-width: calc(var(--pillar-max) + 2 * var(--gutter));") &&
+      refMainBlock.includes("margin-inline: auto;"),
+    "reference-first pillar content must center at the shared comfortable measure"
+  );
   assert(
     /:root\s*\{[^}]*--safe-top:\s*env\(safe-area-inset-top, 0px\)[^}]*--pillar-header-h:\s*3rem[^}]*--pillar-header-total-h:\s*calc\(var\(--pillar-header-h\) \+ var\(--safe-top\)\)[^}]*--pillar-bottom-nav-h:\s*3\.5rem/.test(appCss),
     "app.css must define the shared safe-area header and single-height bottom rail variables"
@@ -3172,26 +3130,26 @@ check("movement/index.html keeps semantic structure, shared shell and reference-
     "Movement navigation must sit inside the sticky header before the pillar content"
   );
 
-  const lookupMatch = movementHtml.match(/<section class="mv-lookup"[\s\S]*?<\/section>/);
+  const lookupMatch = movementHtml.match(/<section class="mv-lookup pillar-lookup"[\s\S]*?<\/section>/);
   assert(lookupMatch, "Movement lookup section missing");
-  assert(lookupMatch[0].includes('<div class="mv-lookup-panel">'), "lookup panel wrapper missing");
-  equal((lookupMatch[0].match(/<article class="mv-cell">/g) ?? []).length, 4, "lookup cell count");
-  const cellTitles = [...lookupMatch[0].matchAll(/<h3 class="mv-cell-title">([^<]+)<\/h3>/g)].map((match) => match[1]);
+  assert(lookupMatch[0].includes('<div class="mv-lookup-panel pillar-lookup-panel">'), "lookup panel wrapper missing");
+  equal((lookupMatch[0].match(/<article class="mv-cell pillar-cell">/g) ?? []).length, 4, "lookup cell count");
+  const cellTitles = [...lookupMatch[0].matchAll(/<h3 class="mv-cell-title pillar-cell-title">([^<]+)<\/h3>/g)].map((match) => match[1]);
   equal(cellTitles.join(","), "Steps,Aerobic,Strength,Effort", "lookup cell order");
   for (const text of ["5–7k", "steps / day", "150 / 75", "90–119", "min / week", "About 3 × 30–40 min. Build gradually.", "RPE", "perceived exertion", "A daily floor, not a 10,000 target.", "Moderate: you can talk, but not sing."]) {
     assert(lookupMatch[0].includes(text), `Movement lookup copy missing: ${text}`);
   }
 
-  const detailsMatches = [...movementHtml.matchAll(/<details class="mv-expander">/g)];
+  const detailsMatches = [...movementHtml.matchAll(/<details class="mv-expander ev-card" name="mv-evidence">/g)];
   equal(detailsMatches.length, 4, "Movement expander count");
-  assert(!/<details class="mv-expander"[^>]*\sopen\b/.test(movementHtml), "Movement expanders must start collapsed");
-  const summaries = [...movementHtml.matchAll(/<summary>([^<]+)<\/summary>/g)].map((match) => match[1]);
+  assert(!/<details class="mv-expander ev-card"[^>]*\sopen\b/.test(movementHtml), "Movement expanders must start collapsed");
+  const summaries = [...movementHtml.matchAll(/<span class="ev-title">([^<]+)<\/span>/g)].map((match) => match[1]);
   equal(
     summaries.join("|"),
     "Why steps are the base.|Strength that travels.|Fitting it into a Singapore day.|What counts as enough?",
     "Movement expander summaries"
   );
-  equal((movementHtml.match(/<div class="mv-expander-body">/g) ?? []).length, 4, "Movement expander body count");
+  equal((movementHtml.match(/<div class="mv-expander-body ev-body">/g) ?? []).length, 4, "Movement expander body count");
   for (const text of [
     "5,000–7,000 daily steps",
     "90–119 minutes a week",
@@ -3215,7 +3173,7 @@ check("movement/index.html keeps semantic structure, shared shell and reference-
   ]) {
     assert(movementHtml.includes(text), `Movement evidence copy missing: ${text}`);
   }
-  const singaporeExpander = movementHtml.match(/<summary>Fitting it into a Singapore day\.<\/summary>[\s\S]*?<\/details>/)?.[0] ?? "";
+  const singaporeExpander = movementHtml.match(/<span class="ev-title">Fitting it into a Singapore day\.<\/span>[\s\S]*?<\/details>/)?.[0] ?? "";
   assert(
     singaporeExpander.includes("walk to the MRT or bus stop") &&
       singaporeExpander.includes("bodyweight squats, push-ups, wall sits, planks or resistance bands") &&
@@ -3224,15 +3182,15 @@ check("movement/index.html keeps semantic structure, shared shell and reference-
   );
   assert(!/meta-analysis/i.test(movementHtml), "Movement must describe the BJSM study as a prospective cohort study, not a meta-analysis");
   assert(
-    movementHtml.includes('<aside class="mv-safety" aria-label="Safety check">') &&
-      movementHtml.includes('<p class="mv-safety-kicker">Safety check</p>'),
+    movementHtml.includes('<aside class="mv-safety pillar-safety" aria-label="Safety check">') &&
+      movementHtml.includes('<p class="mv-safety-kicker pillar-safety-kicker">Safety check</p>'),
     "visible Movement safety check missing"
   );
   assertSafetySpans(movementHtml, "mv", 2, "Movement");
-  assert(movementHtml.indexOf('class="mv-hero"') < movementHtml.indexOf('class="mv-lookup"') &&
-    movementHtml.indexOf('class="mv-lookup"') < movementHtml.indexOf('class="mv-details"') &&
-    movementHtml.indexOf('class="mv-details"') < movementHtml.indexOf('class="mv-safety"') &&
-    movementHtml.indexOf('class="mv-safety"') < movementHtml.indexOf("<footer"), "Movement section order");
+  assert(movementHtml.indexOf('class="mv-hero pillar-hero"') < movementHtml.indexOf('class="mv-lookup pillar-lookup"') &&
+    movementHtml.indexOf('class="mv-lookup pillar-lookup"') < movementHtml.indexOf('class="mv-details pillar-details"') &&
+    movementHtml.indexOf('class="mv-details pillar-details"') < movementHtml.indexOf('class="mv-safety pillar-safety"') &&
+    movementHtml.indexOf('class="mv-safety pillar-safety"') < movementHtml.indexOf("<footer"), "Movement section order");
   assert(!/movement\.js|d3-sleep|data-reveal|id="toTop"|to-top/i.test(movementHtml), "Movement must not load page-specific JS, charts or a Top shortcut");
 });
 
@@ -3362,39 +3320,8 @@ check("Movement footer keeps notes and citations inside a collapsed disclosure",
   assert(!/ACC\/AHA Scientific Statement/i.test(movementHtml), "ACC statement must not be misattributed as ACC/AHA");
 });
 
-check("Movement stylesheet stays token-only, responsive and reduced-motion safe", () => {
-  assert(!/#[0-9a-f]{3,8}\b/i.test(movementCss), "movement.css contains a raw hex color");
-  assert(!/\brgba?\(|\bhsla?\(/i.test(movementCss), "movement.css contains a raw rgb/hsl color");
-  assert(!/gradient\(/i.test(movementCss), "movement.css contains a CSS gradient");
-  assert(!/box-shadow|text-shadow/i.test(movementCss), "movement.css contains a shadow");
-  assert(!/overflow-x\s*:\s*hidden/i.test(movementCss), "movement.css must not hide overflow");
-  for (const match of movementCss.matchAll(/font-family\s*:\s*([^;]+);/g)) {
-    assert(/^var\(--font-(serif|sans)\)$/.test(match[1].trim()), `movement.css has a raw font-family: ${match[1].trim()}`);
-  }
-  const rule = (selector) => {
-    const start = movementCss.indexOf(`${selector} {`);
-    assert(start !== -1, `movement.css missing ${selector} rule`);
-    return cssBlockAt(movementCss, start);
-  };
-  assert(rule(".mv-lookup-panel").includes("background-color: var(--color-card-signal)"), "lookup panel must use the signal card tint");
-  assert(rule(".mv-safety-kicker").includes("color: var(--color-oxide)"), "safety kicker must use the oxide tone");
-  assert(rule(".mv-expander summary").includes("min-height: 56px"), "expander summary must keep a 44px+ target");
-  assert(rule(".mv-expander summary:focus-visible").includes("outline: 2px solid var(--color-accent)"), "expander summary needs a visible focus ring");
-  assert(rule(".mv-expander summary::after").includes("border-right: 1.5px solid currentColor"), "expander chevron missing");
-  assert(rule(".movement-body .pillar-content").includes("display: flex") && rule(".movement-body .site-footer").includes("margin-top: auto"), "Movement footer must dock with a flex column");
-  assert(rule(".mv-grid").includes("grid-template-columns: minmax(0, 1fr)"), "lookup grid must start single-column");
-  const mdStart = movementCss.indexOf("@media (min-width: 36rem)");
-  assert(mdStart !== -1 && cssBlockAt(movementCss, mdStart).includes("repeat(2, minmax(0, 1fr))"), "lookup grid must use two columns from 36rem");
-  const wideStart = movementCss.indexOf("@media (min-width: 64rem)");
-  assert(wideStart !== -1 && cssBlockAt(movementCss, wideStart).includes("repeat(4, minmax(0, 1fr))"), "lookup grid must use four columns from 64rem");
-  assert(rule(".mv-value").includes("font-size: clamp(2rem, 5vw, 2.75rem)") && cssBlockAt(movementCss, wideStart).includes("font-size: clamp(1.625rem, 2.6vw, 2.75rem);"), "Movement lookup values must scale with the sibling pillars from 64rem");
-  assertReflowProse(movementCss, "mv", "movement.css");
-  assert(/\.mv-expander\[open\] \.mv-expander-body\s*\{[^}]*animation:\s*panelReveal/.test(movementCss), "expander reveal animation missing");
-  const reducedStart = movementCss.indexOf("@media (prefers-reduced-motion: reduce)");
-  assert(reducedStart !== -1, "movement.css reduced-motion rule missing");
-  const reduced = cssBlockAt(movementCss, reducedStart);
-  assert(reduced.includes(".mv-expander summary::after") && reduced.includes("transition: none"), "reduced motion must stop the expander chevron transition");
-  assert(reduced.includes(".mv-expander[open] .mv-expander-body") && reduced.includes("animation: none"), "reduced motion must stop the expander reveal animation");
+check("Movement stylesheet stays a thin token-only tone binding", () => {
+  assertToneStylesheet(movementCss, "movement-body", "accent", "signal", "movement.css");
 });
 
 check("bundled fonts cover every rendered glyph in Movement", () => {
@@ -3483,26 +3410,26 @@ check("hydration/index.html keeps semantic structure, shared shell and reference
     "Hydration navigation must sit inside the sticky header before the pillar content"
   );
 
-  const lookupMatch = hydrationHtml.match(/<section class="hy-lookup"[\s\S]*?<\/section>/);
+  const lookupMatch = hydrationHtml.match(/<section class="hy-lookup pillar-lookup"[\s\S]*?<\/section>/);
   assert(lookupMatch, "Hydration lookup section missing");
-  assert(lookupMatch[0].includes('<div class="hy-lookup-panel">'), "lookup panel wrapper missing");
-  equal((lookupMatch[0].match(/<article class="hy-cell">/g) ?? []).length, 4, "lookup cell count");
-  const cellTitles = [...lookupMatch[0].matchAll(/<h3 class="hy-cell-title">([^<]+)<\/h3>/g)].map((match) => match[1]);
+  assert(lookupMatch[0].includes('<div class="hy-lookup-panel pillar-lookup-panel">'), "lookup panel wrapper missing");
+  equal((lookupMatch[0].match(/<article class="hy-cell pillar-cell">/g) ?? []).length, 4, "lookup cell count");
+  const cellTitles = [...lookupMatch[0].matchAll(/<h3 class="hy-cell-title pillar-cell-title">([^<]+)<\/h3>/g)].map((match) => match[1]);
   equal(cellTitles.join(","), "Fluids,Sodium,Sweat days,Sick days", "lookup cell order");
   for (const text of ["2–3 L", "total water / day", "&lt;2,000 mg", "sodium / day", "Sip + salt", "long, hot sessions", "ORS", "diarrhoea or vomiting", "Upper limit, not a target", "Oral rehydration salts"]) {
     assert(lookupMatch[0].includes(text), `Hydration lookup copy missing: ${text}`);
   }
 
-  const detailsMatches = [...hydrationHtml.matchAll(/<details class="hy-expander">/g)];
+  const detailsMatches = [...hydrationHtml.matchAll(/<details class="hy-expander ev-card" name="hy-evidence">/g)];
   equal(detailsMatches.length, 4, "Hydration expander count");
-  assert(!/<details class="hy-expander"[^>]*\sopen\b/.test(hydrationHtml), "Hydration expanders must start collapsed");
-  const summaries = [...hydrationHtml.matchAll(/<summary>([^<]+)<\/summary>/g)].map((match) => match[1]);
+  assert(!/<details class="hy-expander ev-card"[^>]*\sopen\b/.test(hydrationHtml), "Hydration expanders must start collapsed");
+  const summaries = [...hydrationHtml.matchAll(/<span class="ev-title">([^<]+)<\/span>/g)].map((match) => match[1]);
   equal(
     summaries.join("|"),
     "How much fluid do you really need?|What counts as fluid?|Electrolytes: sodium first.|Heat, exercise and sick days.",
     "Hydration expander summaries"
   );
-  equal((hydrationHtml.match(/<div class="hy-expander-body">/g) ?? []).length, 4, "Hydration expander body count");
+  equal((hydrationHtml.match(/<div class="hy-expander-body ev-body">/g) ?? []).length, 4, "Hydration expander body count");
   for (const text of [
     "2.0 L a day for women",
     "2.5 L a day for men",
@@ -3528,16 +3455,16 @@ check("hydration/index.html keeps semantic structure, shared shell and reference
   }
   assert(!/dehydration is caused by|coffee.*dehydrat/i.test(hydrationHtml), "Hydration must not repeat the coffee diuretic myth");
   assert(
-    hydrationHtml.includes('<aside class="hy-safety" aria-label="Safety check">') &&
-      hydrationHtml.includes('<p class="hy-safety-kicker">Safety check</p>'),
+    hydrationHtml.includes('<aside class="hy-safety pillar-safety" aria-label="Safety check">') &&
+      hydrationHtml.includes('<p class="hy-safety-kicker pillar-safety-kicker">Safety check</p>'),
     "visible Hydration safety check missing"
   );
   assertSafetySpans(hydrationHtml, "hy", 3, "Hydration");
   assert(hydrationHtml.includes("do not force fluids past thirst") && hydrationHtml.includes("dilute blood sodium"), "Hydration safety card must include overdrinking guidance");
-  assert(hydrationHtml.indexOf('class="hy-hero"') < hydrationHtml.indexOf('class="hy-lookup"') &&
-    hydrationHtml.indexOf('class="hy-lookup"') < hydrationHtml.indexOf('class="hy-details"') &&
-    hydrationHtml.indexOf('class="hy-details"') < hydrationHtml.indexOf('class="hy-safety"') &&
-    hydrationHtml.indexOf('class="hy-safety"') < hydrationHtml.indexOf("<footer"), "Hydration section order");
+  assert(hydrationHtml.indexOf('class="hy-hero pillar-hero"') < hydrationHtml.indexOf('class="hy-lookup pillar-lookup"') &&
+    hydrationHtml.indexOf('class="hy-lookup pillar-lookup"') < hydrationHtml.indexOf('class="hy-details pillar-details"') &&
+    hydrationHtml.indexOf('class="hy-details pillar-details"') < hydrationHtml.indexOf('class="hy-safety pillar-safety"') &&
+    hydrationHtml.indexOf('class="hy-safety pillar-safety"') < hydrationHtml.indexOf("<footer"), "Hydration section order");
   assert(!/hydration\.js|d3-sleep|data-reveal|id="toTop"|to-top/i.test(hydrationHtml), "Hydration must not load page-specific JS, charts or a Top shortcut");
 });
 
@@ -3662,38 +3589,8 @@ check("Hydration footer keeps notes and citations inside a collapsed disclosure"
   }
 });
 
-check("Hydration stylesheet stays token-only, responsive and reduced-motion safe", () => {
-  assert(!/#[0-9a-f]{3,8}\b/i.test(hydrationCss), "hydration.css contains a raw hex color");
-  assert(!/\brgba?\(|\bhsla?\(/i.test(hydrationCss), "hydration.css contains a raw rgb/hsl color");
-  assert(!/gradient\(/i.test(hydrationCss), "hydration.css contains a CSS gradient");
-  assert(!/box-shadow|text-shadow/i.test(hydrationCss), "hydration.css contains a shadow");
-  assert(!/overflow-x\s*:\s*hidden/i.test(hydrationCss), "hydration.css must not hide overflow");
-  for (const match of hydrationCss.matchAll(/font-family\s*:\s*([^;]+);/g)) {
-    assert(/^var\(--font-(serif|sans)\)$/.test(match[1].trim()), `hydration.css has a raw font-family: ${match[1].trim()}`);
-  }
-  const rule = (selector) => {
-    const start = hydrationCss.indexOf(`${selector} {`);
-    assert(start !== -1, `hydration.css missing ${selector} rule`);
-    return cssBlockAt(hydrationCss, start);
-  };
-  assert(rule(".hy-lookup-panel").includes("background-color: var(--color-card-signal)"), "lookup panel must use the signal card tint");
-  assert(rule(".hy-safety-kicker").includes("color: var(--color-oxide)"), "safety kicker must use the oxide tone");
-  assert(rule(".hy-expander summary").includes("min-height: 56px"), "expander summary must keep a 44px+ target");
-  assert(rule(".hy-expander summary:focus-visible").includes("outline: 2px solid var(--color-accent)"), "expander summary needs a visible focus ring");
-  assert(rule(".hy-expander summary::after").includes("border-right: 1.5px solid currentColor"), "expander chevron missing");
-  assert(rule(".hydration-body .pillar-content").includes("display: flex") && rule(".hydration-body .site-footer").includes("margin-top: auto"), "Hydration footer must dock with a flex column");
-  assert(rule(".hy-grid").includes("grid-template-columns: minmax(0, 1fr)"), "lookup grid must start single-column");
-  const mdStart = hydrationCss.indexOf("@media (min-width: 36rem)");
-  assert(mdStart !== -1 && cssBlockAt(hydrationCss, mdStart).includes("repeat(2, minmax(0, 1fr))"), "lookup grid must use two columns from 36rem");
-  const wideStart = hydrationCss.indexOf("@media (min-width: 64rem)");
-  assert(wideStart !== -1 && cssBlockAt(hydrationCss, wideStart).includes("repeat(4, minmax(0, 1fr))"), "lookup grid must use four columns from 64rem");
-  assertReflowProse(hydrationCss, "hy", "hydration.css", { safety80: true });
-  assert(/\.hy-expander\[open\] \.hy-expander-body\s*\{[^}]*animation:\s*panelReveal/.test(hydrationCss), "expander reveal animation missing");
-  const reducedStart = hydrationCss.indexOf("@media (prefers-reduced-motion: reduce)");
-  assert(reducedStart !== -1, "hydration.css reduced-motion rule missing");
-  const reduced = cssBlockAt(hydrationCss, reducedStart);
-  assert(reduced.includes(".hy-expander summary::after") && reduced.includes("transition: none"), "reduced motion must stop the expander chevron transition");
-  assert(reduced.includes(".hy-expander[open] .hy-expander-body") && reduced.includes("animation: none"), "reduced motion must stop the expander reveal animation");
+check("Hydration stylesheet stays a thin token-only tone binding", () => {
+  assertToneStylesheet(hydrationCss, "hydration-body", "accent", "signal", "hydration.css");
 });
 
 check("bundled fonts cover every rendered glyph in Hydration", () => {
@@ -3782,26 +3679,26 @@ check("foods/index.html keeps semantic structure, shared shell and reference-fir
     "Foods navigation must sit inside the sticky header before the pillar content"
   );
 
-  const lookupMatch = foodsHtml.match(/<section class="fd-lookup"[\s\S]*?<\/section>/);
+  const lookupMatch = foodsHtml.match(/<section class="fd-lookup pillar-lookup"[\s\S]*?<\/section>/);
   assert(lookupMatch, "Foods lookup section missing");
-  assert(lookupMatch[0].includes('<div class="fd-lookup-panel">'), "lookup panel wrapper missing");
-  equal((lookupMatch[0].match(/<article class="fd-cell">/g) ?? []).length, 4, "lookup cell count");
-  const cellTitles = [...lookupMatch[0].matchAll(/<h3 class="fd-cell-title">([^<]+)<\/h3>/g)].map((match) => match[1]);
+  assert(lookupMatch[0].includes('<div class="fd-lookup-panel pillar-lookup-panel">'), "lookup panel wrapper missing");
+  equal((lookupMatch[0].match(/<article class="fd-cell pillar-cell">/g) ?? []).length, 4, "lookup cell count");
+  const cellTitles = [...lookupMatch[0].matchAll(/<h3 class="fd-cell-title pillar-cell-title">([^<]+)<\/h3>/g)].map((match) => match[1]);
   equal(cellTitles.join(","), "Fibre,Produce,Protein,Fermented", "lookup cell order");
   for (const text of ["25 g+", "fibre / day", "WHO adult floor", "400 g+", "veg &amp; fruit / day", "1.0–1.2", "g/kg / day, older adults", "Regularly", "if tolerated", "observational"]) {
     assert(lookupMatch[0].includes(text), `Foods lookup copy missing: ${text}`);
   }
 
-  const detailsMatches = [...foodsHtml.matchAll(/<details class="fd-expander">/g)];
+  const detailsMatches = [...foodsHtml.matchAll(/<details class="fd-expander ev-card" name="fd-evidence">/g)];
   equal(detailsMatches.length, 4, "Foods expander count");
-  assert(!/<details class="fd-expander"[^>]*\sopen\b/.test(foodsHtml), "Foods expanders must start collapsed");
-  const summaries = [...foodsHtml.matchAll(/<summary>([^<]+)<\/summary>/g)].map((match) => match[1]);
+  assert(!/<details class="fd-expander ev-card"[^>]*\sopen\b/.test(foodsHtml), "Foods expanders must start collapsed");
+  const summaries = [...foodsHtml.matchAll(/<span class="ev-title">([^<]+)<\/span>/g)].map((match) => match[1]);
   equal(
     summaries.join("|"),
     "How much fibre do you need?|What are core foods for a Singapore plate?|Protein: how much is enough?|Do fermented foods help the gut?",
     "Foods expander summaries"
   );
-  equal((foodsHtml.match(/<div class="fd-expander-body">/g) ?? []).length, 4, "Foods expander body count");
+  equal((foodsHtml.match(/<div class="fd-expander-body ev-body">/g) ?? []).length, 4, "Foods expander body count");
   for (const text of [
     "at least 25 g a day of naturally occurring dietary fibre as consumed in foods",
     "20 g a day for women and 26 g a day for men",
@@ -3829,8 +3726,8 @@ check("foods/index.html keeps semantic structure, shared shell and reference-fir
     assert(foodsHtml.includes(text), `Foods evidence copy missing: ${text}`);
   }
   assert(
-    foodsHtml.includes('<aside class="fd-safety" aria-label="Safety check">') &&
-      foodsHtml.includes('<p class="fd-safety-kicker">Safety check</p>'),
+    foodsHtml.includes('<aside class="fd-safety pillar-safety" aria-label="Safety check">') &&
+      foodsHtml.includes('<p class="fd-safety-kicker pillar-safety-kicker">Safety check</p>'),
     "visible Foods safety check missing"
   );
   assertSafetySpans(foodsHtml, "fd", 3, "Foods");
@@ -3843,10 +3740,10 @@ check("foods/index.html keeps semantic structure, shared shell and reference-fir
   ]) {
     assert(foodsHtml.includes(text), `Foods safety copy missing: ${text}`);
   }
-  assert(foodsHtml.indexOf('class="fd-hero"') < foodsHtml.indexOf('class="fd-lookup"') &&
-    foodsHtml.indexOf('class="fd-lookup"') < foodsHtml.indexOf('class="fd-details"') &&
-    foodsHtml.indexOf('class="fd-details"') < foodsHtml.indexOf('class="fd-safety"') &&
-    foodsHtml.indexOf('class="fd-safety"') < foodsHtml.indexOf("<footer"), "Foods section order");
+  assert(foodsHtml.indexOf('class="fd-hero pillar-hero"') < foodsHtml.indexOf('class="fd-lookup pillar-lookup"') &&
+    foodsHtml.indexOf('class="fd-lookup pillar-lookup"') < foodsHtml.indexOf('class="fd-details pillar-details"') &&
+    foodsHtml.indexOf('class="fd-details pillar-details"') < foodsHtml.indexOf('class="fd-safety pillar-safety"') &&
+    foodsHtml.indexOf('class="fd-safety pillar-safety"') < foodsHtml.indexOf("<footer"), "Foods section order");
   assert(!/foods\.js|d3-sleep|data-reveal|id="toTop"|to-top/i.test(foodsHtml), "Foods must not load page-specific JS, charts or a Top shortcut");
 });
 
@@ -3966,38 +3863,8 @@ check("Foods footer keeps notes and citations inside a collapsed disclosure", ()
   }
 });
 
-check("Foods stylesheet stays token-only, responsive and reduced-motion safe", () => {
-  assert(!/#[0-9a-f]{3,8}\b/i.test(foodsCss), "foods.css contains a raw hex color");
-  assert(!/\brgba?\(|\bhsla?\(/i.test(foodsCss), "foods.css contains a raw rgb/hsl color");
-  assert(!/gradient\(/i.test(foodsCss), "foods.css contains a CSS gradient");
-  assert(!/box-shadow|text-shadow/i.test(foodsCss), "foods.css contains a shadow");
-  assert(!/overflow-x\s*:\s*hidden/i.test(foodsCss), "foods.css must not hide overflow");
-  for (const match of foodsCss.matchAll(/font-family\s*:\s*([^;]+);/g)) {
-    assert(/^var\(--font-(serif|sans)\)$/.test(match[1].trim()), `foods.css has a raw font-family: ${match[1].trim()}`);
-  }
-  const rule = (selector) => {
-    const start = foodsCss.indexOf(`${selector} {`);
-    assert(start !== -1, `foods.css missing ${selector} rule`);
-    return cssBlockAt(foodsCss, start);
-  };
-  assert(rule(".fd-lookup-panel").includes("background-color: var(--color-card-ochre)") && rule(".fd-kicker").includes("color: var(--color-ochre)") && rule(".fd-unit").includes("color: var(--color-ochre)"), "Foods lookup panel must use the ochre card tint");
-  assert(rule(".fd-safety-kicker").includes("color: var(--color-oxide)"), "safety kicker must use the oxide tone");
-  assert(rule(".fd-expander summary").includes("min-height: 56px"), "expander summary must keep a 44px+ target");
-  assert(rule(".fd-expander summary:focus-visible").includes("outline: 2px solid var(--color-ochre)"), "expander summary needs a visible ochre focus ring");
-  assert(rule(".fd-expander summary::after").includes("border-right: 1.5px solid currentColor"), "expander chevron missing");
-  assert(rule(".foods-body .pillar-content").includes("display: flex") && rule(".foods-body .site-footer").includes("margin-top: auto"), "Foods footer must dock with a flex column");
-  assert(rule(".fd-grid").includes("grid-template-columns: minmax(0, 1fr)"), "lookup grid must start single-column");
-  const mdStart = foodsCss.indexOf("@media (min-width: 36rem)");
-  assert(mdStart !== -1 && cssBlockAt(foodsCss, mdStart).includes("repeat(2, minmax(0, 1fr))"), "lookup grid must use two columns from 36rem");
-  const wideStart = foodsCss.indexOf("@media (min-width: 64rem)");
-  assert(wideStart !== -1 && cssBlockAt(foodsCss, wideStart).includes("repeat(4, minmax(0, 1fr))"), "lookup grid must use four columns from 64rem");
-  assertReflowProse(foodsCss, "fd", "foods.css", { safety80: true });
-  assert(/\.fd-expander\[open\] \.fd-expander-body\s*\{[^}]*animation:\s*panelReveal/.test(foodsCss), "expander reveal animation missing");
-  const reducedStart = foodsCss.indexOf("@media (prefers-reduced-motion: reduce)");
-  assert(reducedStart !== -1, "foods.css reduced-motion rule missing");
-  const reduced = cssBlockAt(foodsCss, reducedStart);
-  assert(reduced.includes(".fd-expander summary::after") && reduced.includes("transition: none"), "reduced motion must stop the expander chevron transition");
-  assert(reduced.includes(".fd-expander[open] .fd-expander-body") && reduced.includes("animation: none"), "reduced motion must stop the expander reveal animation");
+check("Foods stylesheet stays a thin token-only tone binding", () => {
+  assertToneStylesheet(foodsCss, "foods-body", "ochre", "ochre", "foods.css");
 });
 
 check("bundled fonts cover every rendered glyph in Foods", () => {
@@ -4087,11 +3954,11 @@ check("supplements/index.html keeps semantic structure, shared shell and referen
     "Supplements navigation must sit inside the sticky header before the pillar content"
   );
 
-  const lookupMatch = supplementsHtml.match(/<section class="sp-lookup"[\s\S]*?<\/section>/);
+  const lookupMatch = supplementsHtml.match(/<section class="sp-lookup pillar-lookup"[\s\S]*?<\/section>/);
   assert(lookupMatch, "Supplements lookup section missing");
-  assert(lookupMatch[0].includes('<div class="sp-lookup-panel">'), "lookup panel wrapper missing");
-  equal((lookupMatch[0].match(/<article class="sp-cell">/g) ?? []).length, 4, "lookup cell count");
-  const cellTitles = [...lookupMatch[0].matchAll(/<h3 class="sp-cell-title">([^<]+)<\/h3>/g)].map((match) => match[1]);
+  assert(lookupMatch[0].includes('<div class="sp-lookup-panel pillar-lookup-panel">'), "lookup panel wrapper missing");
+  equal((lookupMatch[0].match(/<article class="sp-cell pillar-cell">/g) ?? []).length, 4, "lookup cell count");
+  const cellTitles = [...lookupMatch[0].matchAll(/<h3 class="sp-cell-title pillar-cell-title">([^<]+)<\/h3>/g)].map((match) => match[1]);
   equal(cellTitles.join(","), "Omega-3,Creatine,Vitamin D + K2,Magnesium glycinate", "lookup cell order");
   for (const text of [
     "Fish first", "EPA + DHA", "3–5 g", "monohydrate / day", "600–800 IU", "D3 / day", "250 mg", "elemental Mg / day",
@@ -4101,16 +3968,16 @@ check("supplements/index.html keeps semantic structure, shared shell and referen
     assert(lookupMatch[0].includes(text), `Supplements lookup copy missing: ${text}`);
   }
 
-  const detailsMatches = [...supplementsHtml.matchAll(/<details class="sp-expander">/g)];
+  const detailsMatches = [...supplementsHtml.matchAll(/<details class="sp-expander ev-card" name="sp-evidence">/g)];
   equal(detailsMatches.length, 4, "Supplements expander count");
-  assert(!/<details class="sp-expander"[^>]*\sopen\b/.test(supplementsHtml), "Supplements expanders must start collapsed");
-  const summaries = [...supplementsHtml.matchAll(/<summary>([^<]+)<\/summary>/g)].map((match) => match[1]);
+  assert(!/<details class="sp-expander ev-card"[^>]*\sopen\b/.test(supplementsHtml), "Supplements expanders must start collapsed");
+  const summaries = [...supplementsHtml.matchAll(/<span class="ev-title">([^<]+)<\/span>/g)].map((match) => match[1]);
   equal(
     summaries.join("|"),
     "Omega-3: food first.|Creatine: strength, not longevity.|Vitamin D: the dose ceiling.|Magnesium and the skip list.",
     "Supplements expander summaries"
   );
-  equal((supplementsHtml.match(/<div class="sp-expander-body">/g) ?? []).length, 4, "Supplements expander body count");
+  equal((supplementsHtml.match(/<div class="sp-expander-body ev-body">/g) ?? []).length, 4, "Supplements expander body count");
   for (const text of [
     "86 randomised trials with 162,796 people",
     "little or no effect on deaths or cardiovascular events",
@@ -4145,8 +4012,8 @@ check("supplements/index.html keeps semantic structure, shared shell and referen
     assert(supplementsHtml.includes(text), `Supplements evidence copy missing: ${text}`);
   }
   assert(
-    supplementsHtml.includes('<aside class="sp-safety" aria-label="Safety check">') &&
-      supplementsHtml.includes('<p class="sp-safety-kicker">Safety check</p>'),
+    supplementsHtml.includes('<aside class="sp-safety pillar-safety" aria-label="Safety check">') &&
+      supplementsHtml.includes('<p class="sp-safety-kicker pillar-safety-kicker">Safety check</p>'),
     "visible Supplements safety check missing"
   );
   assertSafetySpans(supplementsHtml, "sp", 7, "Supplements");
@@ -4162,10 +4029,10 @@ check("supplements/index.html keeps semantic structure, shared shell and referen
   ]) {
     assert(supplementsHtml.includes(text), `Supplements safety copy missing: ${text}`);
   }
-  assert(supplementsHtml.indexOf('class="sp-hero"') < supplementsHtml.indexOf('class="sp-lookup"') &&
-    supplementsHtml.indexOf('class="sp-lookup"') < supplementsHtml.indexOf('class="sp-details"') &&
-    supplementsHtml.indexOf('class="sp-details"') < supplementsHtml.indexOf('class="sp-safety"') &&
-    supplementsHtml.indexOf('class="sp-safety"') < supplementsHtml.indexOf("<footer"), "Supplements section order");
+  assert(supplementsHtml.indexOf('class="sp-hero pillar-hero"') < supplementsHtml.indexOf('class="sp-lookup pillar-lookup"') &&
+    supplementsHtml.indexOf('class="sp-lookup pillar-lookup"') < supplementsHtml.indexOf('class="sp-details pillar-details"') &&
+    supplementsHtml.indexOf('class="sp-details pillar-details"') < supplementsHtml.indexOf('class="sp-safety pillar-safety"') &&
+    supplementsHtml.indexOf('class="sp-safety pillar-safety"') < supplementsHtml.indexOf("<footer"), "Supplements section order");
   assert(!/supplements\.js|d3-sleep|data-reveal|id="toTop"|to-top/i.test(supplementsHtml), "Supplements must not load page-specific JS, charts or a Top shortcut");
 });
 
@@ -4294,38 +4161,8 @@ check("Supplements footer keeps notes and citations inside a collapsed disclosur
   }
 });
 
-check("Supplements stylesheet stays token-only, responsive and reduced-motion safe", () => {
-  assert(!/#[0-9a-f]{3,8}\b/i.test(supplementsCss), "supplements.css contains a raw hex color");
-  assert(!/\brgba?\(|\bhsla?\(/i.test(supplementsCss), "supplements.css contains a raw rgb/hsl color");
-  assert(!/gradient\(/i.test(supplementsCss), "supplements.css contains a CSS gradient");
-  assert(!/box-shadow|text-shadow/i.test(supplementsCss), "supplements.css contains a shadow");
-  assert(!/overflow-x\s*:\s*hidden/i.test(supplementsCss), "supplements.css must not hide overflow");
-  for (const match of supplementsCss.matchAll(/font-family\s*:\s*([^;]+);/g)) {
-    assert(/^var\(--font-(serif|sans)\)$/.test(match[1].trim()), `supplements.css has a raw font-family: ${match[1].trim()}`);
-  }
-  const rule = (selector) => {
-    const start = supplementsCss.indexOf(`${selector} {`);
-    assert(start !== -1, `supplements.css missing ${selector} rule`);
-    return cssBlockAt(supplementsCss, start);
-  };
-  assert(rule(".sp-lookup-panel").includes("background-color: var(--color-card-ochre)") && rule(".sp-kicker").includes("color: var(--color-ochre)") && rule(".sp-unit").includes("color: var(--color-ochre)"), "Supplements lookup panel must use the ochre card tint");
-  assert(rule(".sp-safety-kicker").includes("color: var(--color-oxide)"), "safety kicker must use the oxide tone");
-  assert(rule(".sp-expander summary").includes("min-height: 56px"), "expander summary must keep a 44px+ target");
-  assert(rule(".sp-expander summary:focus-visible").includes("outline: 2px solid var(--color-ochre)"), "expander summary needs a visible ochre focus ring");
-  assert(rule(".sp-expander summary::after").includes("border-right: 1.5px solid currentColor"), "expander chevron missing");
-  assert(rule(".supplements-body .pillar-content").includes("display: flex") && rule(".supplements-body .site-footer").includes("margin-top: auto"), "Supplements footer must dock with a flex column");
-  assert(rule(".sp-grid").includes("grid-template-columns: minmax(0, 1fr)"), "lookup grid must start single-column");
-  const mdStart = supplementsCss.indexOf("@media (min-width: 36rem)");
-  assert(mdStart !== -1 && cssBlockAt(supplementsCss, mdStart).includes("repeat(2, minmax(0, 1fr))"), "lookup grid must use two columns from 36rem");
-  const wideStart = supplementsCss.indexOf("@media (min-width: 64rem)");
-  assert(wideStart !== -1 && cssBlockAt(supplementsCss, wideStart).includes("repeat(4, minmax(0, 1fr))"), "lookup grid must use four columns from 64rem");
-  assertReflowProse(supplementsCss, "sp", "supplements.css", { safety80: true });
-  assert(/\.sp-expander\[open\] \.sp-expander-body\s*\{[^}]*animation:\s*panelReveal/.test(supplementsCss), "expander reveal animation missing");
-  const reducedStart = supplementsCss.indexOf("@media (prefers-reduced-motion: reduce)");
-  assert(reducedStart !== -1, "supplements.css reduced-motion rule missing");
-  const reduced = cssBlockAt(supplementsCss, reducedStart);
-  assert(reduced.includes(".sp-expander summary::after") && reduced.includes("transition: none"), "reduced motion must stop the expander chevron transition");
-  assert(reduced.includes(".sp-expander[open] .sp-expander-body") && reduced.includes("animation: none"), "reduced motion must stop the expander reveal animation");
+check("Supplements stylesheet stays a thin token-only tone binding", () => {
+  assertToneStylesheet(supplementsCss, "supplements-body", "ochre", "ochre", "supplements.css");
 });
 
 check("bundled fonts cover every rendered glyph in Supplements", () => {
@@ -4414,11 +4251,11 @@ check("avoidants/index.html keeps semantic structure, shared shell and reference
     "Avoidants navigation must sit inside the sticky header before the pillar content"
   );
 
-  const lookupMatch = avoidantsHtml.match(/<section class="av-lookup"[\s\S]*?<\/section>/);
+  const lookupMatch = avoidantsHtml.match(/<section class="av-lookup pillar-lookup"[\s\S]*?<\/section>/);
   assert(lookupMatch, "Avoidants lookup section missing");
-  assert(lookupMatch[0].includes('<div class="av-lookup-panel">'), "lookup panel wrapper missing");
-  equal((lookupMatch[0].match(/<article class="av-cell">/g) ?? []).length, 4, "lookup cell count");
-  const cellTitles = [...lookupMatch[0].matchAll(/<h3 class="av-cell-title">([^<]+)<\/h3>/g)].map((match) => match[1]);
+  assert(lookupMatch[0].includes('<div class="av-lookup-panel pillar-lookup-panel">'), "lookup panel wrapper missing");
+  equal((lookupMatch[0].match(/<article class="av-cell pillar-cell">/g) ?? []).length, 4, "lookup cell count");
+  const cellTitles = [...lookupMatch[0].matchAll(/<h3 class="av-cell-title pillar-cell-title">([^<]+)<\/h3>/g)].map((match) => match[1]);
   equal(cellTitles.join(","), "Tobacco,Alcohol,Ultra-processed,Fats &amp; oils", "lookup cell order");
   for (const text of [
     "Quit", "no safe level", "None", "safest amount", "Less", "whole foods first", "Fresh", "no PHO, no reuse",
@@ -4428,16 +4265,16 @@ check("avoidants/index.html keeps semantic structure, shared shell and reference
     assert(lookupMatch[0].includes(text), `Avoidants lookup copy missing: ${text}`);
   }
 
-  const detailsMatches = [...avoidantsHtml.matchAll(/<details class="av-expander">/g)];
+  const detailsMatches = [...avoidantsHtml.matchAll(/<details class="av-expander ev-card" name="av-evidence">/g)];
   equal(detailsMatches.length, 4, "Avoidants expander count");
-  assert(!/<details class="av-expander"[^>]*\sopen\b/.test(avoidantsHtml), "Avoidants expanders must start collapsed");
-  const summaries = [...avoidantsHtml.matchAll(/<summary>([^<]+)<\/summary>/g)].map((match) => match[1]);
+  assert(!/<details class="av-expander ev-card"[^>]*\sopen\b/.test(avoidantsHtml), "Avoidants expanders must start collapsed");
+  const summaries = [...avoidantsHtml.matchAll(/<span class="ev-title">([^<]+)<\/span>/g)].map((match) => match[1]);
   equal(
     summaries.join("|"),
     "Does tobacco have a safe dose?|Can any alcohol be healthy?|What counts as ultra-processed — and how strong is the link?|Trans fats and reheated oils: what should I actually avoid?",
     "Avoidants expander summaries"
   );
-  equal((avoidantsHtml.match(/<div class="av-expander-body">/g) ?? []).length, 4, "Avoidants expander body count");
+  equal((avoidantsHtml.match(/<div class="av-expander-body ev-body">/g) ?? []).length, 4, "Avoidants expander body count");
   for (const text of [
     "no safe level of exposure",
     "more than 7 million people a year",
@@ -4491,8 +4328,8 @@ check("avoidants/index.html keeps semantic structure, shared shell and reference
     assert(avoidantsHtml.includes(text), `Avoidants evidence copy missing: ${text}`);
   }
   assert(
-    avoidantsHtml.includes('<aside class="av-safety" aria-label="Safety check">') &&
-      avoidantsHtml.includes('<p class="av-safety-kicker">Safety check</p>'),
+    avoidantsHtml.includes('<aside class="av-safety pillar-safety" aria-label="Safety check">') &&
+      avoidantsHtml.includes('<p class="av-safety-kicker pillar-safety-kicker">Safety check</p>'),
     "visible Avoidants safety check missing"
   );
   assertSafetySpans(avoidantsHtml, "av", 5, "Avoidants");
@@ -4508,10 +4345,10 @@ check("avoidants/index.html keeps semantic structure, shared shell and reference
   ]) {
     assert(avoidantsHtml.includes(text), `Avoidants safety copy missing: ${text}`);
   }
-  assert(avoidantsHtml.indexOf('class="av-hero"') < avoidantsHtml.indexOf('class="av-lookup"') &&
-    avoidantsHtml.indexOf('class="av-lookup"') < avoidantsHtml.indexOf('class="av-details"') &&
-    avoidantsHtml.indexOf('class="av-details"') < avoidantsHtml.indexOf('class="av-safety"') &&
-    avoidantsHtml.indexOf('class="av-safety"') < avoidantsHtml.indexOf("<footer"), "Avoidants section order");
+  assert(avoidantsHtml.indexOf('class="av-hero pillar-hero"') < avoidantsHtml.indexOf('class="av-lookup pillar-lookup"') &&
+    avoidantsHtml.indexOf('class="av-lookup pillar-lookup"') < avoidantsHtml.indexOf('class="av-details pillar-details"') &&
+    avoidantsHtml.indexOf('class="av-details pillar-details"') < avoidantsHtml.indexOf('class="av-safety pillar-safety"') &&
+    avoidantsHtml.indexOf('class="av-safety pillar-safety"') < avoidantsHtml.indexOf("<footer"), "Avoidants section order");
   assert(!/avoidants\.js|d3-sleep|data-reveal|id="toTop"|to-top/i.test(avoidantsHtml), "Avoidants must not load page-specific JS, charts or a Top shortcut");
 });
 
@@ -4647,47 +4484,8 @@ check("Avoidants footer keeps notes and citations inside a collapsed disclosure"
   }
 });
 
-check("Avoidants stylesheet stays token-only, oxide-toned, responsive and reduced-motion safe", () => {
-  assert(!/#[0-9a-f]{3,8}\b/i.test(avoidantsCss), "avoidants.css contains a raw hex color");
-  assert(!/\brgba?\(|\bhsla?\(/i.test(avoidantsCss), "avoidants.css contains a raw rgb/hsl color");
-  assert(!/gradient\(/i.test(avoidantsCss), "avoidants.css contains a CSS gradient");
-  assert(!/box-shadow|text-shadow/i.test(avoidantsCss), "avoidants.css contains a shadow");
-  assert(!/overflow-x\s*:\s*hidden/i.test(avoidantsCss), "avoidants.css must not hide overflow");
-  for (const match of avoidantsCss.matchAll(/font-family\s*:\s*([^;]+);/g)) {
-    assert(/^var\(--font-(serif|sans)\)$/.test(match[1].trim()), `avoidants.css has a raw font-family: ${match[1].trim()}`);
-  }
-  assert(!avoidantsCss.includes("--color-card-signal") && !avoidantsCss.includes("--color-accent"), "avoidants.css must use the oxide tone, not signal or accent");
-  const rule = (selector) => {
-    const start = avoidantsCss.indexOf(`${selector} {`);
-    assert(start !== -1, `avoidants.css missing ${selector} rule`);
-    return cssBlockAt(avoidantsCss, start);
-  };
-  const panel = rule(".av-lookup-panel");
-  assert(panel.includes("background-color: var(--color-card-oxide)"), "lookup panel must use the oxide card tint");
-  assert(panel.includes("border: 1px solid color-mix(in srgb, var(--color-oxide) 26%, var(--color-rule))"), "lookup panel border must use oxide mix");
-  assert(rule(".av-kicker").includes("color: var(--color-oxide)"), "lookup kicker must use the oxide tone");
-  assert(rule(".av-unit").includes("color: var(--color-oxide)"), "lookup unit must use the oxide tone");
-  assert(rule(".av-expander[open]").includes("border-color: color-mix(in srgb, var(--color-oxide) 34%, var(--color-rule))"), "open expander border must use oxide mix");
-  assert(rule(".av-expander summary:hover").includes("color: var(--color-oxide)"), "expander hover must use the oxide tone");
-  assert(rule(".av-expander summary").includes("min-height: 56px"), "expander summary must keep a 44px+ target");
-  assert(rule(".av-expander summary:focus-visible").includes("outline: 2px solid var(--color-oxide)"), "expander summary needs a visible oxide focus ring");
-  assert(rule(".av-expander summary::after").includes("border-right: 1.5px solid currentColor"), "expander chevron missing");
-  assert(rule(".av-safety-kicker").includes("color: var(--color-oxide)"), "safety kicker must use the oxide tone");
-  assert(rule(".av-safety-card").includes("border: 1px solid color-mix(in srgb, var(--color-oxide) 34%, var(--color-rule))"), "safety card border must use oxide mix");
-  assert(rule(".avoidants-body .pillar-content").includes("display: flex") && rule(".avoidants-body .site-footer").includes("margin-top: auto"), "Avoidants footer must dock with a flex column");
-  assert(rule(".av-grid").includes("grid-template-columns: minmax(0, 1fr)"), "lookup grid must start single-column");
-  const mdStart = avoidantsCss.indexOf("@media (min-width: 36rem)");
-  assert(mdStart !== -1 && cssBlockAt(avoidantsCss, mdStart).includes("repeat(2, minmax(0, 1fr))"), "lookup grid must use two columns from 36rem");
-  const wideStart = avoidantsCss.indexOf("@media (min-width: 64rem)");
-  assert(wideStart !== -1 && cssBlockAt(avoidantsCss, wideStart).includes("repeat(4, minmax(0, 1fr))"), "lookup grid must use four columns from 64rem");
-  assertReflowProse(avoidantsCss, "av", "avoidants.css", { safety80: true, expander96: true });
-  assert(rule(".av-expander[open] .av-expander-body").includes("animation: panelReveal var(--motion-reveal) var(--ease-out) both"), "expander reveal animation must use the motion tokens");
-  assert(!/cubic-bezier\(/.test(avoidantsCss), "avoidants.css must not hardcode an easing curve");
-  const reducedStart = avoidantsCss.indexOf("@media (prefers-reduced-motion: reduce)");
-  assert(reducedStart !== -1, "avoidants.css reduced-motion rule missing");
-  const reduced = cssBlockAt(avoidantsCss, reducedStart);
-  assert(reduced.includes(".av-expander summary::after") && reduced.includes("transition: none"), "reduced motion must stop the expander chevron transition");
-  assert(reduced.includes(".av-expander[open] .av-expander-body") && reduced.includes("animation: none"), "reduced motion must stop the expander reveal animation");
+check("Avoidants stylesheet stays a thin token-only tone binding", () => {
+  assertToneStylesheet(avoidantsCss, "avoidants-body", "oxide", "oxide", "avoidants.css");
 });
 
 check("bundled fonts cover every rendered glyph in Avoidants", () => {
@@ -4785,8 +4583,7 @@ check("metric-card and microinteraction follow-up contracts hold", () => {
     assert(!css.includes("cubic-bezier("), `${name} must use --ease-out rather than a raw cubic-bezier`);
   }
   for (const [name, css] of [
-    ["app.css", appCss], ["movement.css", movementCss], ["hydration.css", hydrationCss],
-    ["foods.css", foodsCss], ["supplements.css", supplementsCss], ["avoidants.css", avoidantsCss], ["sleep.css", sleepCss]
+    ["app.css", appCss], ["pillar.css", pillarCss], ["sleep.css", sleepCss]
   ]) {
     assert(css.includes("@media (hover: hover)"), `${name} must gate pointer hover rules`);
   }
@@ -4794,7 +4591,8 @@ check("metric-card and microinteraction follow-up contracts hold", () => {
     appCss.includes("@keyframes panelReveal") &&
       appCss.includes(".footer-disclosure[open] .footer-panel") &&
       appCss.includes("animation: panelReveal var(--motion-reveal) var(--ease-out) both;") &&
-      !pillarCss.includes("panelReveal") && !pillarCss.includes("#sources"),
+      pillarCss.includes("animation: panelReveal var(--motion-reveal) var(--ease-out) both;") &&
+      !pillarCss.includes("#sources"),
     "shared footer reveal and #sources scroll margin must live in app.css"
   );
   const provenanceRule = cssBlockAt(appCss, appCss.indexOf(".provenance-link {"));
@@ -4825,26 +4623,24 @@ check("metric-card and microinteraction follow-up contracts hold", () => {
     "card lists and marker targets must wrap safely under text zoom"
   );
   assert(!appCss.includes(".marker-card:hover") && !appCss.includes(".marker-card:active"), "static biomarker cards must not gain hover or active states");
+  assert(
+    cssBlockAt(pillarCss, pillarCss.indexOf(".pillar-ref .pillar-cell {")).includes("overflow-wrap: anywhere") &&
+      cssBlockAt(pillarCss, pillarCss.indexOf(".pillar-ref .pillar-value {")).includes("overflow-wrap: anywhere") &&
+      cssBlockAt(pillarCss, pillarCss.indexOf(".pillar-ref .pillar-lookup-head {")).includes("flex-wrap: wrap;"),
+    "shared lookup cells and values must wrap and lookup heads must wrap provenance links under large text"
+  );
   for (const [name, css, pre] of [
     ["movement", movementCss, "mv"], ["hydration", hydrationCss, "hy"], ["foods", foodsCss, "fd"],
     ["supplements", supplementsCss, "sp"], ["avoidants", avoidantsCss, "av"]
   ]) {
-    assert(cssBlockAt(css, css.indexOf(`.${pre}-cell {`)).includes("overflow-wrap: anywhere"), `${name} lookup cells must wrap under large text`);
-    assert(cssBlockAt(css, css.indexOf(`.${pre}-value {`)).includes("overflow-wrap: anywhere"), `${name} lookup values must wrap under large text`);
-  }
-  for (const [name, css, pre] of [
-    ["movement", movementCss, "mv"], ["hydration", hydrationCss, "hy"], ["foods", foodsCss, "fd"],
-    ["supplements", supplementsCss, "sp"], ["avoidants", avoidantsCss, "av"]
-  ]) {
-    assert(!css.includes(`.${pre}-cell:hover`) && !css.includes(`.${pre}-cell:active`), `${name} lookup readouts must stay static`);
-    assert(cssBlockAt(css, css.indexOf(`.${pre}-lookup-head {`)).includes("flex-wrap: wrap;"), `${name} lookup head must wrap provenance links under large text`);
+    assert(!css.includes(`.${pre}-cell:hover`) && !css.includes(`.${pre}-cell:active`) && !pillarCss.includes(".pillar-cell:hover") && !pillarCss.includes(".pillar-cell:active"), `${name} lookup readouts must stay static`);
   }
   for (const [name, page, pre] of [
     ["movement", movementHtml, "mv"], ["hydration", hydrationHtml, "hy"], ["foods", foodsHtml, "fd"],
     ["supplements", supplementsHtml, "sp"], ["avoidants", avoidantsHtml, "av"]
   ]) {
-    const lookup = page.match(new RegExp(`<section class="${pre}-lookup"[\\s\\S]*?</section>`));
-    assert(lookup && lookup[0].includes('<a class="provenance-link" href="#sources">Sources &amp; notes</a>'), `${name} lookup needs a quiet provenance link`);
+    const lookup = page.match(new RegExp(`<section class="${pre}-lookup pillar-lookup"[\\s\\S]*?</section>`));
+    assert(lookup && lookup[0].includes('<a class="provenance-link" href="#sources" aria-controls="sourcesDisclosure">Sources &amp; notes</a>'), `${name} lookup needs a quiet provenance link`);
     assert(page.includes('<footer class="site-footer" id="sources">') && page.includes('id="sourcesDisclosure"'), `${name} footer needs #sources targets`);
   }
   assert(html.includes('<footer class="site-footer" id="sources">') && html.includes('id="sourcesDisclosure"'), "landing footer needs #sources targets");
@@ -4878,6 +4674,152 @@ check("metric-card and microinteraction follow-up contracts hold", () => {
     sleepCss.includes(".station,\n.hot,\n.rp-close") && sleepCss.includes("touch-action: manipulation") &&
       sleepCss.includes(".supp-close:active") && sleepCss.includes(".rp-close:active"),
     "Sleep interactive controls need consistent touch hygiene and press feedback"
+  );
+});
+
+check("reference-first pillars share exclusive evidence cards, data layouts and compact safety callouts", () => {
+  const evCard = cssBlockAt(pillarCss, pillarCss.indexOf(".pillar-ref .ev-card {"));
+  const evOpen = cssBlockAt(pillarCss, pillarCss.indexOf(".pillar-ref .ev-card[open] {"));
+  const evBar = cssBlockAt(pillarCss, pillarCss.indexOf(".pillar-ref .ev-card::before {"));
+  const evOpenBar = cssBlockAt(pillarCss, pillarCss.indexOf(".pillar-ref .ev-card[open]::before {"));
+  const evSummary = cssBlockAt(pillarCss, pillarCss.indexOf(".pillar-ref .ev-summary {"));
+  const evToggle = cssBlockAt(pillarCss, pillarCss.indexOf(".pillar-ref .ev-toggle {"));
+  const evToggleMark = cssBlockAt(pillarCss, pillarCss.indexOf(".pillar-ref .ev-toggle::after {"));
+  const evOpenToggle = cssBlockAt(pillarCss, pillarCss.indexOf(".pillar-ref .ev-card[open] > .ev-summary .ev-toggle {"));
+  const evBody = cssBlockAt(pillarCss, pillarCss.indexOf(".pillar-ref .ev-body {"));
+  const safetyCard = cssBlockAt(pillarCss, pillarCss.indexOf(".pillar-ref .pillar-safety-card {"));
+  const safetyCopy = cssBlockAt(pillarCss, pillarCss.indexOf(".pillar-ref .pillar-safety-card > p:last-child {"));
+  const meterBar = cssBlockAt(pillarCss, pillarCss.indexOf(".pillar-ref .ev-meter-bar {"));
+  const widerStart = pillarCss.indexOf("@media (min-width: 64rem) {");
+  const wider = cssBlockAt(pillarCss, widerStart);
+  const narrowStart = pillarCss.indexOf("@media (min-width: 36rem) {");
+  const narrow = cssBlockAt(pillarCss, narrowStart);
+  const reduced = cssBlockAt(pillarCss, pillarCss.indexOf("@media (prefers-reduced-motion: reduce)"));
+  assert(
+    evCard.includes("background-color: var(--color-panel-collapsed);") &&
+      evCard.includes("border: 1px solid var(--color-rule);") &&
+      evOpen.includes("background-color: var(--color-panel-open);") &&
+      evOpen.includes("border-color: color-mix(in srgb, var(--pillar-tone) 42%, var(--color-rule));") &&
+      evBar.includes("width: 4px;") && evBar.includes("background-color: var(--pillar-tone);") &&
+      evBar.includes("opacity: 0;") && evOpenBar.includes("opacity: 1;"),
+    "accordion cards need muted collapsed vs raised open surfaces and a non-shifting left accent bar"
+  );
+  assert(
+    evSummary.includes("min-height: 60px;") && evSummary.includes("padding: var(--space-3) var(--space-4);") &&
+      evSummary.includes("touch-action: manipulation;") &&
+      cssBlockAt(pillarCss, pillarCss.indexOf(".pillar-ref .ev-summary:focus-visible {")).includes("outline: 2px solid var(--pillar-tone);") &&
+      evToggle.includes("width: 2rem;") && evToggle.includes("height: 2rem;") &&
+      evToggle.includes("border-radius: var(--radius-round);") &&
+      evToggleMark.includes("border-right: 1.6px solid currentColor;") &&
+      evOpenToggle.includes("background-color: var(--pillar-tone);") && evOpenToggle.includes("color: var(--color-bg);"),
+    "accordion summaries need 44px+ targets, focus rings and circular 32px toggles with open/closed states"
+  );
+  assert(
+    pillarCss.includes("@media (hover: hover) {") &&
+      pillarCss.includes(".pillar-ref .ev-card:not([open]) > .ev-summary:hover {") &&
+      pillarCss.includes(".pillar-ref .ev-summary:hover .ev-toggle {"),
+    "accordion hover states must be pointer-only"
+  );
+  assert(
+    evBody.includes("grid-template-columns: minmax(0, 1fr);") &&
+      evBody.includes("padding: var(--space-4) var(--space-4) var(--space-5);") &&
+      narrow.includes(".pillar-ref .ev-summary {") && narrow.includes("padding: var(--space-4) var(--space-5);") &&
+      narrow.includes(".pillar-ref .ev-body {") && narrow.includes("padding: var(--space-4) var(--space-5) var(--space-5);") &&
+      wider.includes("grid-template-columns: repeat(2, minmax(0, 1fr));") &&
+      wider.includes(".pillar-ref .ev-col + .ev-col {") &&
+      cssBlockAt(pillarCss, pillarCss.indexOf(".pillar-ref .ev-col + .ev-col {")).includes("border-top: 1px solid var(--color-rule);"),
+    "expanded answers must align padding with the header and split into two columns for The data / In practice"
+  );
+  assert(
+    safetyCard.includes("max-width: 64rem;") && safetyCard.includes("margin-inline: auto;") &&
+      safetyCard.includes("border-left: 4px solid var(--color-oxide);") &&
+      safetyCard.includes("background-color: color-mix(in srgb, var(--color-oxide-soft) 34%, var(--color-surface));") &&
+      safetyCopy.includes("display: grid;") && safetyCopy.includes("grid-template-columns: minmax(0, 1fr);") &&
+      wider.includes(".pillar-ref .pillar-safety-card > p:last-child {") &&
+      wider.includes("grid-template-columns: repeat(2, minmax(0, 1fr));") &&
+      !pillarCss.includes("columns: 2;") && !pillarCss.includes("columns: 3;"),
+    "safety callout must be compact, centered at 64rem and use a 2-column sentence grid, not multi-column voids"
+  );
+  assert(
+    meterBar.includes("appearance: none;") && meterBar.includes("height: 0.375rem;") &&
+      pillarCss.includes(".pillar-ref .ev-meter-bar::-webkit-progress-value") &&
+      pillarCss.includes("background-color: var(--pillar-tone);") &&
+      pillarCss.includes(".pillar-ref .ev-meter-bar::-moz-progress-bar"),
+    "inline data meters must use native progress styling driven by the page tone"
+  );
+  assert(
+    reduced.includes(".pillar-ref .ev-card") && reduced.includes(".pillar-ref .ev-summary") &&
+      reduced.includes(".pillar-ref .ev-toggle") && reduced.includes(".pillar-ref .ev-card[open] > .ev-body") &&
+      reduced.includes("animation: none;") && reduced.includes("transition: none;"),
+    "reduced motion must stop accordion transitions and reveal animations"
+  );
+
+  const pillars = [
+    { name: "Movement", html: movementHtml, prefix: "mv", meters: 2 },
+    { name: "Hydration", html: hydrationHtml, prefix: "hy", meters: 1 },
+    { name: "Foods", html: foodsHtml, prefix: "fd", meters: 1 },
+    { name: "Supplements", html: supplementsHtml, prefix: "sp", meters: 0 },
+    { name: "Avoidants", html: avoidantsHtml, prefix: "av", meters: 5 }
+  ];
+  for (const page of pillars) {
+    const { name, html: pageHtml, prefix, meters } = page;
+    const group = `${prefix}-evidence`;
+    assert(pageHtml.includes(`<main class="page pillar-main pillar-ref" id="${prefix === "mv" ? "movement" : prefix === "hy" ? "hydration" : prefix === "fd" ? "foods" : prefix === "sp" ? "supplements" : "avoidants"}-main">`), `${name} main must carry the shared pillar-ref class`);
+    for (const shared of ["pillar-hero", "pillar-lookup", "pillar-details", "pillar-safety"]) {
+      assert(pageHtml.includes(shared), `${name} missing shared component class ${shared}`);
+    }
+    assert(pageHtml.includes(`<div class="${prefix}-expanders accordion-group">`), `${name} expanders need the shared accordion group class`);
+    equal((pageHtml.match(new RegExp(`<details class="${prefix}-expander ev-card" name="${group}">`, "g")) ?? []).length, 4, `${name} exclusive accordion count`);
+    assert(!new RegExp(`<details class="${prefix}-expander ev-card"[^>]*\\sopen\\b`).test(pageHtml), `${name} accordions must start collapsed`);
+    equal((pageHtml.match(/<summary class="ev-summary">/g) ?? []).length, 4, `${name} accordion summary count`);
+    equal((pageHtml.match(/<span class="ev-title">/g) ?? []).length, 4, `${name} accordion title count`);
+    equal((pageHtml.match(/<span class="ev-tag">/g) ?? []).length, 4, `${name} evidence tag count`);
+    equal((pageHtml.match(/<span class="ev-toggle" aria-hidden="true"><\/span>/g) ?? []).length, 4, `${name} circular toggle count`);
+    equal((pageHtml.match(/<p class="ev-col-label">The data<\/p>/g) ?? []).length, 4, `${name} data label count`);
+    equal((pageHtml.match(/<p class="ev-col-label">In practice<\/p>/g) ?? []).length, 4, `${name} practice label count`);
+    equal((pageHtml.match(/<div class="ev-col">/g) ?? []).length, 8, `${name} answer column count`);
+    const meterMatches = [...pageHtml.matchAll(/<progress class="ev-meter-bar" value="([\d.]+)" max="([\d.]+)" aria-hidden="true"><\/progress>/g)];
+    equal(meterMatches.length, meters, `${name} data meter count`);
+    for (const match of meterMatches) {
+      const value = Number(match[1]);
+      const max = Number(match[2]);
+      assert(Number.isFinite(value) && Number.isFinite(max) && value > 0 && value <= max, `${name} invalid progress value/max`);
+    }
+    assert(pageHtml.includes(`<a class="provenance-link" href="#sources" aria-controls="sourcesDisclosure">Sources &amp; notes</a>`), `${name} provenance link must reference the sources disclosure`);
+    assert(pageHtml.includes(`<div class="${prefix}-safety-card pillar-safety-card">`) && pageHtml.includes(`<p class="${prefix}-safety-kicker pillar-safety-kicker">Safety check</p>`), `${name} safety callout must use shared classes`);
+    for (const match of pageHtml.matchAll(/class="([^"]+)"/g)) {
+      const tokens = match[1].split(/\s+/);
+      equal(new Set(tokens).size, tokens.length, `${name} duplicate class token in "${match[1]}"`);
+    }
+  }
+  const appSource = read("js/app.js");
+  assert(
+    appSource.includes("setupExclusiveAccordions") &&
+      appSource.includes('document.querySelectorAll("details[name]")') &&
+      appSource.includes('other.getAttribute("name") === group') &&
+      appSource.includes("other.open = false"),
+    "shared app.js must keep a JS fallback for exclusive details[name] accordions"
+  );
+  const sleepNight = sleepCss.slice(sleepCss.indexOf(".chapter--night .nightcard,"), sleepCss.indexOf("}", sleepCss.indexOf(".chapter--night .nightcard,")) + 1);
+  assert(
+    sleepNight.includes("max-width: var(--pillar-max);") && sleepNight.includes("margin-inline: auto;"),
+    "Sleep chapter content must center at the shared pillar measure while backgrounds stay full-bleed"
+  );
+  const sleepCaveat = cssBlockAt(sleepCss, sleepCss.indexOf(".duration-caveat {"));
+  assert(
+    sleepCaveat.includes("border-radius: var(--radius-md);") &&
+      cssBlockAt(sleepCss, sleepCss.indexOf(".duration-caveat[open] {")).includes("background-color: var(--night-raised);") &&
+      sleepCss.includes(".duration-toggle {") && sleepCss.includes(".duration-toggle::after {") &&
+      cssBlockAt(sleepCss, sleepCss.indexOf(".duration-caveat[open] .duration-toggle {")).includes("background-color: var(--night-signal);") &&
+      sleepCss.includes(".duration-toggle::after,"),
+    "Sleep caveat must share the accordion surface, left accent and circular toggle treatment on night tokens"
+  );
+  const htmlRule = cssBlockAt(appCss, appCss.indexOf("html {"));
+  assert(
+    htmlRule.includes("scroll-padding-top: calc(var(--pillar-header-total-h) + var(--space-2));") &&
+      /#pillars\s*\{[^}]*scroll-margin-top:\s*calc\(var\(--pillar-header-total-h\) \+ var\(--space-2\)\)/.test(appCss) &&
+      /#sources\s*\{[^}]*scroll-margin-top:\s*calc\(var\(--pillar-header-total-h\) \+ 0\.5rem\)/.test(appCss),
+    "sticky-header anchor clearance must cover global anchors, #pillars and #sources"
   );
 });
 

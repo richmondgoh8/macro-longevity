@@ -34,6 +34,7 @@
   /* Primitive colors */
   --paper: #F4F0E8;
   --paper-deep: #ECE7DD;
+  --paper-raised: #FCF9F3;
   --ink: #1E2523;
   --ink-muted: #5A625E;
   --hairline: #D7D0C4;
@@ -70,6 +71,8 @@
   /* Semantic colors: one declaration covers both themes */
   --color-bg: light-dark(var(--paper), var(--night));
   --color-surface: light-dark(var(--paper-deep), var(--night-raised));
+  --color-panel-collapsed: light-dark(var(--paper-deep), var(--night));
+  --color-panel-open: light-dark(var(--paper-raised), var(--night-raised));
   --color-text: light-dark(var(--ink), var(--night-ink));
   --color-text-muted: light-dark(var(--ink-muted), var(--night-muted));
   --color-rule: light-dark(var(--hairline), var(--night-hairline));
@@ -192,6 +195,7 @@
 
   /* Layout */
   --layout-max: 90rem;
+  --pillar-max: 72rem;
   --gutter: clamp(var(--space-4), 4vw, var(--space-10));
 }
 

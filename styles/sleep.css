@@ -34,14 +34,12 @@ html {
   border-top: 1px solid var(--color-rule);
 }
 
+.chapter--night .nightcard,
 .chapter--room > *,
 .chapter--helpers > * {
   width: 100%;
-}
-
-.chapter--night .nightcard {
-  width: 100%;
-  margin-inline: 0;
+  max-width: var(--pillar-max);
+  margin-inline: auto;
 }
 
 /* ---------- Section headers ---------- */
@@ -764,9 +762,37 @@ html {
 }
 
 .duration-caveat {
+  position: relative;
   min-width: 0;
   margin-top: 0.25rem;
-  border-top: 1px solid var(--night-hairline);
+  overflow: hidden;
+  border: 1px solid var(--night-hairline);
+  border-radius: var(--radius-md);
+  background-color: var(--night);
+  transition:
+    background-color var(--motion-base) var(--ease-out),
+    border-color var(--motion-base) var(--ease-out);
+}
+
+.duration-caveat::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  border-radius: var(--radius-md) 0 0 var(--radius-md);
+  background-color: var(--night-signal);
+  opacity: 0;
+  transition: opacity var(--motion-base) var(--ease-out);
+  pointer-events: none;
+}
+
+.duration-caveat[open] {
+  border-color: color-mix(in srgb, var(--night-signal) 42%, var(--night-hairline));
+  background-color: var(--night-raised);
+}
+
+.duration-caveat[open]::before {
+  opacity: 1;
 }
 
 .duration-summary {
@@ -775,6 +801,8 @@ html {
   justify-content: space-between;
   gap: var(--space-2);
   min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid transparent;
   color: var(--night-ink);
   font-family: var(--font-sans);
   font-size: 0.75rem;
@@ -784,42 +812,84 @@ html {
   text-transform: uppercase;
   list-style: none;
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--motion-base) var(--ease-out),
+    border-color var(--motion-base) var(--ease-out);
+}
+
+.duration-caveat[open] .duration-summary {
+  border-bottom-color: var(--night-hairline);
 }
 
 .duration-summary::-webkit-details-marker {
   display: none;
 }
 
-.duration-summary::after {
+.duration-summary::marker {
   content: "";
+}
+
+.duration-toggle {
+  position: relative;
   flex: none;
-  width: 0.5rem;
-  height: 0.5rem;
-  margin-right: 0.25rem;
-  border-right: 2px solid var(--night-signal);
-  border-bottom: 2px solid var(--night-signal);
-  transform: translateY(-0.125rem) rotate(45deg);
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid color-mix(in srgb, var(--night-signal) 40%, var(--night-hairline));
+  border-radius: var(--radius-round);
+  background-color: var(--night-raised);
+  color: var(--night-ink);
+  transition:
+    background-color var(--motion-fast) var(--ease-out),
+    border-color var(--motion-fast) var(--ease-out),
+    color var(--motion-fast) var(--ease-out);
+}
+
+.duration-toggle::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0.36rem;
+  height: 0.36rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translate(-50%, -62%) rotate(45deg);
   transition: transform var(--motion-fast) var(--ease-out);
 }
 
-.duration-caveat[open] .duration-summary::after {
-  transform: translateY(0.125rem) rotate(-135deg);
+.duration-caveat[open] .duration-toggle {
+  border-color: var(--night-signal);
+  background-color: var(--night-signal);
+  color: var(--night);
+}
+
+.duration-caveat[open] .duration-toggle::after {
+  transform: translate(-50%, -38%) rotate(-135deg);
 }
 
 @media (hover: hover) {
   .duration-summary:hover {
+    background-color: color-mix(in srgb, var(--night-signal) 12%, var(--night));
     color: var(--night-signal);
+  }
+
+  .duration-summary:hover .duration-toggle {
+    border-color: var(--night-signal);
+    background-color: var(--night-signal);
+    color: var(--night);
   }
 }
 
 .duration-summary:focus-visible {
   outline: 2px solid var(--night-signal);
-  outline-offset: 3px;
-  border-radius: var(--radius-sm);
+  outline-offset: -2px;
+  border-radius: var(--radius-xs);
 }
 
 .duration-caveat-body {
-  padding: 0.125rem 0 0.25rem;
+  padding: var(--space-3) var(--space-3) var(--space-4);
 }
 
 .duration-caveat[open] .duration-caveat-body {
@@ -2367,8 +2437,15 @@ html {
   .scene,
   .to-top,
   .to-top.is-visible,
-  .duration-summary::after,
+  .duration-summary,
+  .duration-toggle,
+  .duration-toggle::after,
   .moment-dot {
+    transition: none;
+  }
+
+  .duration-caveat,
+  .duration-caveat::before {
     transition: none;
   }
 

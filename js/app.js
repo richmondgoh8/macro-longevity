@@ -129,6 +129,23 @@
       });
     }
 
+    var setupExclusiveAccordions = function () {
+      var cards = document.querySelectorAll("details[name]");
+      for (var i = 0; i < cards.length; i += 1) {
+        cards[i].addEventListener("toggle", function () {
+          if (!this.open) return;
+          var group = this.getAttribute("name");
+          for (var j = 0; j < cards.length; j += 1) {
+            var other = cards[j];
+            if (other !== this && other.open && other.getAttribute("name") === group) {
+              other.open = false;
+            }
+          }
+        });
+      }
+    };
+    setupExclusiveAccordions();
+
     var openSourcesDisclosure = function () {
       var disclosure = document.querySelector(".footer-disclosure");
       if (disclosure && !disclosure.open) disclosure.open = true;

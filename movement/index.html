@@ -55,96 +55,163 @@
     </div>
 
     <div class="pillar-content">
-        <main class="page pillar-main" id="movement-main">
-          <section class="mv-hero" aria-labelledby="movement-title">
+        <main class="page pillar-main pillar-ref" id="movement-main">
+          <section class="mv-hero pillar-hero" aria-labelledby="movement-title">
             <p class="eyebrow">Daily Rhythm · Movement</p>
             <h1 id="movement-title">Move daily. <em>Stay strong</em>.</h1>
             <p class="lede">Five-second look: daily steps, aerobic minutes, strength minutes and effort — then open a question below for the evidence behind each number.</p>
           </section>
 
-          <section class="mv-lookup" aria-labelledby="lookup-title">
-            <div class="mv-lookup-panel">
-              <div class="mv-lookup-head">
+          <section class="mv-lookup pillar-lookup" aria-labelledby="lookup-title">
+            <div class="mv-lookup-panel pillar-lookup-panel">
+              <div class="mv-lookup-head pillar-lookup-head">
                 <div>
-                  <p class="mv-kicker">Lookup</p>
-                  <h2 class="mv-lookup-title" id="lookup-title">The daily anchors</h2>
+                  <p class="mv-kicker pillar-kicker">Lookup</p>
+                  <h2 class="mv-lookup-title pillar-lookup-title" id="lookup-title">The daily anchors</h2>
                 </div>
-                <a class="provenance-link" href="#sources">Sources &amp; notes</a>
+                <a class="provenance-link" href="#sources" aria-controls="sourcesDisclosure">Sources &amp; notes</a>
               </div>
-              <div class="mv-grid">
-                <article class="mv-cell">
-                  <h3 class="mv-cell-title">Steps</h3>
-                  <p class="mv-value">5–7k</p>
-                  <p class="mv-unit">steps / day</p>
-                  <p class="mv-note">A daily floor, not a 10,000 target.</p>
+              <div class="mv-grid pillar-grid">
+                <article class="mv-cell pillar-cell">
+                  <h3 class="mv-cell-title pillar-cell-title">Steps</h3>
+                  <p class="mv-value pillar-value">5–7k</p>
+                  <p class="mv-unit pillar-unit">steps / day</p>
+                  <p class="mv-note pillar-note">A daily floor, not a 10,000 target.</p>
                 </article>
-                <article class="mv-cell">
-                  <h3 class="mv-cell-title">Aerobic</h3>
-                  <p class="mv-value">150 / 75</p>
-                  <p class="mv-unit">min / week</p>
-                  <p class="mv-note">Moderate minutes, or vigorous for half the time.</p>
+                <article class="mv-cell pillar-cell">
+                  <h3 class="mv-cell-title pillar-cell-title">Aerobic</h3>
+                  <p class="mv-value pillar-value">150 / 75</p>
+                  <p class="mv-unit pillar-unit">min / week</p>
+                  <p class="mv-note pillar-note">Moderate minutes, or vigorous for half the time.</p>
                 </article>
-                <article class="mv-cell">
-                  <h3 class="mv-cell-title">Strength</h3>
-                  <p class="mv-value">90–119</p>
-                  <p class="mv-unit">min / week</p>
-                  <p class="mv-note">About 3 × 30–40 min. Build gradually.</p>
+                <article class="mv-cell pillar-cell">
+                  <h3 class="mv-cell-title pillar-cell-title">Strength</h3>
+                  <p class="mv-value pillar-value">90–119</p>
+                  <p class="mv-unit pillar-unit">min / week</p>
+                  <p class="mv-note pillar-note">About 3 × 30–40 min. Build gradually.</p>
                 </article>
-                <article class="mv-cell">
-                  <h3 class="mv-cell-title">Effort</h3>
-                  <p class="mv-value">RPE</p>
-                  <p class="mv-unit">perceived exertion</p>
-                  <p class="mv-note">Moderate: you can talk, but not sing.</p>
+                <article class="mv-cell pillar-cell">
+                  <h3 class="mv-cell-title pillar-cell-title">Effort</h3>
+                  <p class="mv-value pillar-value">RPE</p>
+                  <p class="mv-unit pillar-unit">perceived exertion</p>
+                  <p class="mv-note pillar-note">Moderate: you can talk, but not sing.</p>
                 </article>
               </div>
             </div>
           </section>
 
-          <section class="mv-details" aria-labelledby="details-title">
-            <div class="mv-details-head">
-              <p class="mv-kicker">The evidence</p>
-              <h2 class="mv-section-title" id="details-title">Open the question you have.</h2>
-              <p class="mv-details-lede">Four short answers, sized to the study each figure comes from.</p>
+          <section class="mv-details pillar-details" aria-labelledby="details-title">
+            <div class="mv-details-head pillar-details-head">
+              <p class="mv-kicker pillar-kicker">The evidence</p>
+              <h2 class="mv-section-title pillar-section-title" id="details-title">Open the question you have.</h2>
+              <p class="mv-details-lede pillar-details-lede">Four short answers, sized to the study each figure comes from.</p>
             </div>
 
-            <div class="mv-expanders">
-              <details class="mv-expander">
-                <summary>Why steps are the base.</summary>
-                <div class="mv-expander-body">
-                  <p>The 2026 ACC Scientific Statement puts meaningful cardiovascular benefit well below 10,000 steps a day: roughly <strong>5,000–7,000 daily steps</strong> are associated with lower cardiovascular and all-cause mortality for many adults. That is an observational association, not a guarantee — but it makes a daily walk the easiest base to build on.</p>
-                  <p>Steps need no equipment, no gym and no recovery day. Add a few minutes to an existing walk, take the stairs or split the total into short blocks; the goal is a repeatable floor, not a perfect streak.</p>
+            <div class="mv-expanders accordion-group">
+              <details class="mv-expander ev-card" name="mv-evidence">
+                <summary class="ev-summary">
+                  <span class="ev-summary-main">
+                    <span class="ev-title">Why steps are the base.</span>
+                    <span class="ev-tag">5–7k steps</span>
+                  </span>
+                  <span class="ev-toggle" aria-hidden="true"></span>
+                </summary>
+                <div class="mv-expander-body ev-body">
+                  <div class="ev-col">
+                    <p class="ev-col-label">The data</p>
+                    <p>The 2026 ACC Scientific Statement puts meaningful cardiovascular benefit well below 10,000 steps a day: roughly <strong>5,000–7,000 daily steps</strong> are associated with lower cardiovascular and all-cause mortality for many adults. That is an observational association, not a guarantee — but it makes a daily walk the easiest base to build on.</p>
+                  </div>
+                  <div class="ev-col">
+                    <p class="ev-col-label">In practice</p>
+                    <p>Steps need no equipment, no gym and no recovery day. Add a few minutes to an existing walk, take the stairs or split the total into short blocks; the goal is a repeatable floor, not a perfect streak.</p>
+                  </div>
                 </div>
               </details>
 
-              <details class="mv-expander">
-                <summary>Strength that travels.</summary>
-                <div class="mv-expander-body">
-                  <p>The 2026 ACC statement says resistance training should complement aerobic exercise for most adults. A 2026 British Journal of Sports Medicine prospective cohort study of 147,374 US health professionals in three cohorts, followed for up to 30 years (observational), found <strong>90–119 minutes a week</strong> of resistance training associated with 13% lower all-cause mortality (HR 0.87, 95% CI 0.81–0.95) and 19% lower cardiovascular mortality, with no extra benefit above 120 minutes a week.</p>
-                  <p>That is roughly three 30–40 minute sessions. Build gradually with bodyweight squats, push-ups, wall sits, planks or resistance bands. The same statement notes that older adults without frailty can aim for moderate aerobic activity on most days, while frailty prioritises strength, balance and mobility first. The mortality figures are associations, not proof of cause.</p>
+              <details class="mv-expander ev-card" name="mv-evidence">
+                <summary class="ev-summary">
+                  <span class="ev-summary-main">
+                    <span class="ev-title">Strength that travels.</span>
+                    <span class="ev-tag">90–119 min / week</span>
+                  </span>
+                  <span class="ev-toggle" aria-hidden="true"></span>
+                </summary>
+                <div class="mv-expander-body ev-body">
+                  <div class="ev-col">
+                    <p class="ev-col-label">The data</p>
+                    <p>The 2026 ACC statement says resistance training should complement aerobic exercise for most adults. A 2026 British Journal of Sports Medicine prospective cohort study of 147,374 US health professionals in three cohorts, followed for up to 30 years (observational), found <strong>90–119 minutes a week</strong> of resistance training associated with 13% lower all-cause mortality (HR 0.87, 95% CI 0.81–0.95) and 19% lower cardiovascular mortality, with no extra benefit above 120 minutes a week.</p>
+                    <p>The same statement notes that older adults without frailty can aim for moderate aerobic activity on most days, while frailty prioritises strength, balance and mobility first. The mortality figures are associations, not proof of cause.</p>
+                  </div>
+                  <div class="ev-col">
+                    <p class="ev-col-label">In practice</p>
+                    <p>That is roughly three 30–40 minute sessions. Build gradually with bodyweight squats, push-ups, wall sits, planks or resistance bands.</p>
+                  </div>
                 </div>
               </details>
 
-              <details class="mv-expander">
-                <summary>Fitting it into a Singapore day.</summary>
-                <div class="mv-expander-body">
-                  <p>Singapore is already moving more: the 2025 National Population Health Survey reports <strong>87.3%</strong> of residents aged 18–74 meet the aerobic guideline (150 minutes moderate or 75 minutes vigorous a week), but only <strong>37.6%</strong> do enough muscle-strengthening (major muscle groups on 2 or more days a week).</p>
-                  <p>Practical ways to fit both in: walk to the MRT or bus stop a stop early, use park connectors and covered walkways in the cooler morning or evening, and take the stairs for everyday movement. Then add muscle-strengthening work — bodyweight squats, push-ups, wall sits, planks or resistance bands — on 2 or more days a week, starting with two short sessions and building gradually. Break activity into 10-minute blocks when the day is hot or full; the weekly total is what counts.</p>
+              <details class="mv-expander ev-card" name="mv-evidence">
+                <summary class="ev-summary">
+                  <span class="ev-summary-main">
+                    <span class="ev-title">Fitting it into a Singapore day.</span>
+                    <span class="ev-tag">87.3% active</span>
+                  </span>
+                  <span class="ev-toggle" aria-hidden="true"></span>
+                </summary>
+                <div class="mv-expander-body ev-body">
+                  <div class="ev-col">
+                    <p class="ev-col-label">The data</p>
+                    <div class="ev-meters" role="group" aria-label="2025 National Population Health Survey activity">
+                      <div class="ev-meter">
+                        <div class="ev-meter-head">
+                          <span class="ev-meter-value">87.3%</span>
+                          <span class="ev-meter-label">Aerobic guideline</span>
+                        </div>
+                        <progress class="ev-meter-bar" value="87.3" max="100" aria-hidden="true"></progress>
+                      </div>
+                      <div class="ev-meter">
+                        <div class="ev-meter-head">
+                          <span class="ev-meter-value">37.6%</span>
+                          <span class="ev-meter-label">Muscle-strengthening</span>
+                        </div>
+                        <progress class="ev-meter-bar" value="37.6" max="100" aria-hidden="true"></progress>
+                      </div>
+                    </div>
+                    <p>Singapore is already moving more: the 2025 National Population Health Survey reports <strong>87.3%</strong> of residents aged 18–74 meet the aerobic guideline (150 minutes moderate or 75 minutes vigorous a week), but only <strong>37.6%</strong> do enough muscle-strengthening (major muscle groups on 2 or more days a week).</p>
+                  </div>
+                  <div class="ev-col">
+                    <p class="ev-col-label">In practice</p>
+                    <p>Practical ways to fit both in: walk to the MRT or bus stop a stop early, use park connectors and covered walkways in the cooler morning or evening, and take the stairs for everyday movement. Then add muscle-strengthening work — bodyweight squats, push-ups, wall sits, planks or resistance bands — on 2 or more days a week, starting with two short sessions and building gradually. Break activity into 10-minute blocks when the day is hot or full; the weekly total is what counts.</p>
+                  </div>
                 </div>
               </details>
 
-              <details class="mv-expander">
-                <summary>What counts as enough?</summary>
-                <div class="mv-expander-body">
-                  <p>The 2026 ACC statement sets the aerobic floor at <strong>at least 150 minutes a week of moderate</strong> activity or <strong>75 minutes a week of vigorous</strong> activity — the two are interchangeable halves, so vigorous counts for twice the moderate time. Intensity can be set by heart rate, workload (METs), perceived exertion (RPE), symptoms or a lab test, so a simple talk test is a reasonable everyday guide: moderate effort lets you talk but not sing.</p>
-                  <p>For context, a 2025 ACC expert analysis of 4,137 adults followed for 24 years found each 1-MET increment in cardiorespiratory fitness associated with 11.6% lower all-cause, 16.1% lower cardiovascular and 14.0% lower cancer mortality (observational). Fitness is not a weekly target; the aerobic and strength anchors are.</p>
+              <details class="mv-expander ev-card" name="mv-evidence">
+                <summary class="ev-summary">
+                  <span class="ev-summary-main">
+                    <span class="ev-title">What counts as enough?</span>
+                    <span class="ev-tag">150 / 75 min</span>
+                  </span>
+                  <span class="ev-toggle" aria-hidden="true"></span>
+                </summary>
+                <div class="mv-expander-body ev-body">
+                  <div class="ev-col">
+                    <p class="ev-col-label">The data</p>
+                    <p>The 2026 ACC statement sets the aerobic floor at <strong>at least 150 minutes a week of moderate</strong> activity or <strong>75 minutes a week of vigorous</strong> activity — the two are interchangeable halves, so vigorous counts for twice the moderate time. Intensity can be set by heart rate, workload (METs), perceived exertion (RPE), symptoms or a lab test.</p>
+                    <p>For context, a 2025 ACC expert analysis of 4,137 adults followed for 24 years found each 1-MET increment in cardiorespiratory fitness associated with 11.6% lower all-cause, 16.1% lower cardiovascular and 14.0% lower cancer mortality (observational).</p>
+                  </div>
+                  <div class="ev-col">
+                    <p class="ev-col-label">In practice</p>
+                    <p>A simple talk test is a reasonable everyday guide: moderate effort lets you talk but not sing. Fitness is not a weekly target; the aerobic and strength anchors are.</p>
+                  </div>
                 </div>
               </details>
+
             </div>
           </section>
 
-          <aside class="mv-safety" aria-label="Safety check">
-            <div class="mv-safety-card">
-              <p class="mv-safety-kicker">Safety check</p>
+          <aside class="mv-safety pillar-safety" aria-label="Safety check">
+            <div class="mv-safety-card pillar-safety-card">
+              <p class="mv-safety-kicker pillar-safety-kicker">Safety check</p>
               <p><span>Ask a clinician before starting vigorous exercise if you have a heart condition, joint or balance problems, or you get chest pain, dizziness or unusual breathlessness. </span><span>Stop and seek care if symptoms appear.</span></p>
             </div>
           </aside>
